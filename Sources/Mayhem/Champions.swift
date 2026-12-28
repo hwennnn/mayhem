@@ -54,15 +54,15 @@ enum TierBadge {
         TierLabel.allCases.firstIndex(of: label) ?? TierLabel.allCases.count
     }
 
-    /// The badge's fill: warm for the top tiers, cooling down the list. Nil leaves the quiet grey.
-    static func fill(_ label: TierLabel) -> Color? {
+    /// The same ramp as the augment letters: the brighter, the stronger. Nil for a champion without a tier.
+    static func color(_ label: TierLabel) -> Color? {
         switch label {
-        case .op: return Color(red: 0.85, green: 0.72, blue: 1.0)
-        case .t1: return GradeColor.fill(.s)
-        case .t2: return GradeColor.fill(.a)
-        case .t3: return GradeColor.fill(.b)
-        case .t4: return GradeColor.fill(.c)
-        case .t5: return GradeColor.fill(.d)
+        case .op: return Palette.brightGold
+        case .t1: return Palette.gold
+        case .t2: return Palette.cream
+        case .t3: return Palette.steel
+        case .t4: return Palette.slate
+        case .t5: return Palette.ember
         case .unranked: return nil
         }
     }

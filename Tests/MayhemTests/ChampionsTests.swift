@@ -201,8 +201,8 @@ final class LobbyTests: XCTestCase {
         let capped = LobbyContent.make(championIDs: ["Ahri", "Garen", "Vi", "Lux", "Jinx"], store: store, tiers: tiers, maxRows: 2)
         XCTAssertEqual(capped.rows.map(\.name), ["Jinx", "Lux"], "the cap drops the weakest, not the last read")
         XCTAssertEqual(capped.more, 3)
-        XCTAssertNil(TierBadge.fill(.unranked))
-        XCTAssertEqual(Set(TierLabel.allCases.compactMap(TierBadge.fill)).count, 6, "every tier has its own colour")
+        XCTAssertNil(TierBadge.color(.unranked))
+        XCTAssertEqual(Set(TierLabel.allCases.compactMap(TierBadge.color)).count, 6, "every tier has its own colour")
     }
 
     func testRowsKeepReadingOrderAndOnlyTheOwnChampionHasARole() {

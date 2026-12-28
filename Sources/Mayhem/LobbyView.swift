@@ -137,16 +137,16 @@ struct LobbyListView: View {
                 HStack(spacing: 8) {
                     IconSquare(image: icons.image(.champion(row.id)), name: row.name, size: 24, corner: 12)
                     Text(row.name)
-                        .font(.system(size: metrics.leadSize, weight: row.role == nil ? .regular : .semibold))
-                        .foregroundStyle(.white)
+                        .font(.system(size: metrics.leadSize, weight: row.role == nil ? .regular : .semibold, design: .serif))
+                        .foregroundStyle(Palette.cream)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
+                    // The tier is set as type in the ramp's colour, not as a chip: the list stays quiet and the top stands out.
                     Text(TierBadge.text(row.tier))
-                        .font(.system(size: TierBadge.fill(row.tier) == nil ? metrics.captionSize : metrics.leadSize, weight: .semibold))
-                        .foregroundStyle(TierBadge.fill(row.tier) == nil ? Color.white.opacity(metrics.mutedOpacity) : Color.black)
-                        .frame(width: TierBadge.width, height: 20)
-                        .background(TierBadge.fill(row.tier) ?? Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 4))
+                        .font(TierBadge.color(row.tier) == nil ? .system(size: metrics.captionSize) : .system(size: metrics.leadSize + 2, weight: .bold, design: .serif))
+                        .foregroundStyle(TierBadge.color(row.tier) ?? Palette.slate)
+                        .frame(width: TierBadge.width, alignment: .trailing)
                 }
                 .frame(height: LobbyLayout.rowHeight)
                 .accessibilityElement(children: .combine)
@@ -183,6 +183,6 @@ struct LobbyListView: View {
         }
         .padding(LobbyLayout.inset)
         .frame(width: LobbyLayout.width, alignment: .leading)
-        .background(Color.black.opacity(metrics.backingOpacity), in: RoundedRectangle(cornerRadius: metrics.cornerRadius))
+        .background(Plate(metrics: metrics))
     }
 }

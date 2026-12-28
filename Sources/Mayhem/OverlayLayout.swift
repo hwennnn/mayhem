@@ -19,11 +19,13 @@ struct OverlayMetrics: Equatable {
     var badgeMaxWidth: CGFloat = 300
     var badgePadding: CGFloat = 8
     /// The square that holds the letter.
-    var gradeSize: CGFloat = 36
+    var gradeSize: CGFloat = 40
+    /// The diamond on the best card's badge, and the width of every frame line.
+    var diamondSize: CGFloat = 8
+    var edgeWidth: CGFloat = 1
     var gradeGap: CGFloat = 8
     var lineGap: CGFloat = 2
     var noteMaxLines = 3
-    var bestBorder: CGFloat = 2
 
     /// The build column starts below this share of the height, clear of the badges.
     var buildTopFraction: CGFloat = 0.18
@@ -37,14 +39,14 @@ struct OverlayMetrics: Equatable {
 
     var edgeInset: CGFloat = 8
     var cornerRadius: CGFloat = 6
-    /// Dark enough to read white text over a white backdrop as well as a dark one.
-    var backingOpacity: Double = 0.86
+    /// Dark enough to read light text over a white backdrop as well as a dark one.
+    var backingOpacity: Double = 0.94
 
     // One type scale: three sizes, two weights (regular and semibold). The letter is the one exception.
-    var leadSize: CGFloat = 12
+    var leadSize: CGFloat = 13
     var bodySize: CGFloat = 11
     var captionSize: CGFloat = 10
-    var gradeLetterSize: CGFloat = 22
+    var gradeLetterSize: CGFloat = 34
     var primaryOpacity: Double = 1
     var secondaryOpacity: Double = 0.82
     var mutedOpacity: Double = 0.58
@@ -69,6 +71,31 @@ struct OverlayMetrics: Equatable {
         standard.scaled(by: scale(for: window))
     }
 
+    /// Where three cards sit in the real game, measured from a real offer: the same spacing as four.
+    /// The reading rules' own three columns are wider apart, as the practice picker draws them.
+    static let realThree: [CGFloat] = [0.308, 0.5, 0.692]
+
+    /// The column centres that lie nearest the titles that were read.
+    static func centres(count: Int, titles: [CGFloat]) -> [CGFloat] {
+        let standard: [CGFloat] = WexiSlots.Layout.of(count: count).centres
+        guard count == 3, !titles.isEmpty else { return standard }
+        func miss(_ centres: [CGFloat]) -> CGFloat {
+            titles.reduce(0) { sum, x in sum + (centres.map { abs($0 - x) }.min() ?? 0) }
+        }
+        // Clearly nearer, not merely nearer: a title read a little off centre must not move every badge.
+        return miss(realThree) * 2 < miss(standard) ? realThree : standard
+    }
+
+    /// The same sizes with the columns at `centres`.
+    func columns(at centres: [CGFloat]) -> OverlayMetrics {
+        var next = columns(centres.count)
+        next.slotCentres = centres
+        if centres == Self.realThree {
+            next.badgeBottomFraction = 0.176
+        }
+        return next
+    }
+
     /// The same sizes with a column for each of `count` cards.
     func columns(_ count: Int) -> OverlayMetrics {
         var next = self
@@ -76,7 +103,7 @@ struct OverlayMetrics: Equatable {
         if count >= 4 {
             // Measured in a real four-card offer: the first card starts at 12.9% and the cards at 17.8% down.
             next.cardsStart = 0.125
-            next.badgeBottomFraction = 0.172
+            next.badgeBottomFraction = 0.176
         }
         return next
     }
@@ -88,8 +115,9 @@ struct OverlayMetrics: Equatable {
         next.badgePadding = (badgePadding * factor).rounded()
         next.gradeSize = (gradeSize * factor).rounded()
         next.gradeGap = (gradeGap * factor).rounded()
+        next.diamondSize = (diamondSize * factor).rounded()
+        next.edgeWidth = max(1, (edgeWidth * factor).rounded(.down))
         next.lineGap = (lineGap * factor).rounded()
-        next.bestBorder = (bestBorder * factor).rounded()
         next.buildMaxWidth = (buildMaxWidth * factor).rounded()
         next.buildPadding = (buildPadding * factor).rounded()
         next.portraitSize = (portraitSize * factor).rounded()
@@ -326,6 +354,8 @@ struct OverlayContent: Equatable {
     let windowLayer: Int
     /// One entry per slot, left to right; nil where no card was read.
     let slots: [Card?]
+    /// Where each slot's card sits across the window. Nil uses the standard columns for the slot count.
+    var centres: [CGFloat]?
     let champion: Champion?
     let builds: [Build]
     let simulation: Bool
@@ -355,6 +385,7 @@ struct OverlayContent: Equatable {
             frame: frame,
             windowLayer: state.windowLayer,
             slots: slots,
+            centres: OverlayMetrics.centres(count: offer.slotCount, titles: offer.cards.map(\.box.midX)),
             champion: champion,
             builds: builds(notes: notes, state: state).map { build($0, store: store) },
             simulation: state.simulation

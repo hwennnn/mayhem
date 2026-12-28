@@ -735,7 +735,8 @@ final class Rehearsal {
         hadFocus = hasFocus
         var hit = "not checked"
         if let content, let slot = content.slots.firstIndex(where: { $0 != nil }) {
-            let metrics = OverlayMetrics.fitted(to: content.frame.size).columns(content.slots.count)
+            let sized = OverlayMetrics.fitted(to: content.frame.size)
+            let metrics = content.centres.map { sized.columns(at: $0) } ?? sized.columns(content.slots.count)
             let badge = BadgeLayout.make(window: content.frame.size, height: metrics.gradeSize, metrics: metrics).frames[slot]
             let point = CGPoint(x: content.frame.minX + badge.midX, y: content.frame.maxY - badge.midY)
             let number = NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0)

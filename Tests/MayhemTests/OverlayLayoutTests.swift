@@ -80,9 +80,25 @@ final class OverlayLayoutTests: XCTestCase {
         }
     }
 
+    /// From the first real three-card offer: titles at 30.8%, 49.9% and 69.2% across, not where the practice picker has them.
+    func testThreeRealCardsGetTheirOwnColumns() {
+        XCTAssertEqual(OverlayMetrics.centres(count: 3, titles: [0.308, 0.499, 0.692]), [0.308, 0.5, 0.692])
+        XCTAssertEqual(OverlayMetrics.centres(count: 3, titles: [0.499, 0.692]), [0.308, 0.5, 0.692], "one card unread")
+        XCTAssertEqual(OverlayMetrics.centres(count: 3, titles: [0.26, 0.5, 0.74]), [0.26, 0.50, 0.74])
+        XCTAssertEqual(OverlayMetrics.centres(count: 3, titles: []), [0.26, 0.50, 0.74])
+        XCTAssertEqual(OverlayMetrics.centres(count: 3, titles: [0.284, 0.5, 0.716]), [0.26, 0.50, 0.74], "halfway keeps the standard columns")
+        XCTAssertEqual(OverlayMetrics.centres(count: 4, titles: [0.21, 0.40]), [0.212, 0.404, 0.596, 0.788])
+        let size = CGSize(width: 2304, height: 1296)
+        let metrics = OverlayMetrics.fitted(to: size).columns(at: OverlayMetrics.realThree)
+        let layout = BadgeLayout.make(window: size, height: 90, metrics: metrics)
+        XCTAssertEqual(layout.frames.map { ($0.midX / size.width * 1000).rounded() / 1000 }, [0.308, 0.5, 0.692])
+        XCTAssertLessThan(layout.frames[0].maxY, size.height * 0.178)
+        XCTAssertGreaterThan(layout.frames[0].maxY, size.height * 0.17, "the tab sits on the card")
+    }
+
     func testBadgeWithoutANoteIsOneLineTall() {
         let plain = OverlayContent.Card(augmentID: "a", title: "t", effect: "e", fitLabel: nil, fit: nil)
-        XCTAssertEqual(BadgePlan.make(plain, textWidth: 150), BadgePlan(noteLines: 0, height: 52, truncated: false))
+        XCTAssertEqual(BadgePlan.make(plain, textWidth: 150), BadgePlan(noteLines: 0, height: 56, truncated: false))
         XCTAssertEqual(BadgePlan.make(nil, textWidth: 150).noteLines, 0)
         let long = OverlayContent.Card(augmentID: "a", title: "t", effect: "e", fitLabel: "Synergy", fit: String(repeating: "word ", count: 80))
         let plan = BadgePlan.make(long, textWidth: 150)
@@ -111,7 +127,7 @@ final class OverlayLayoutTests: XCTestCase {
         }
         XCTAssertEqual(OverlayMetrics.fitted(to: CGSize(width: 1280, height: 720)), .standard)
         let large = OverlayMetrics.fitted(to: CGSize(width: 2304, height: 1296))
-        XCTAssertEqual(large.leadSize, 18)
+        XCTAssertEqual(large.leadSize, 19.5)
         XCTAssertEqual(large.captionSize, 15)
         XCTAssertEqual(large.iconSize, 36)
     }
