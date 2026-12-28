@@ -4,11 +4,13 @@ A small macOS companion for League of Legends ARAM Mayhem. When the augment pick
 
 The letters are a guide from other players' games, not an instruction. The choice stays yours, and Mayhem never clicks anything.
 
-![The demo picker with a slim band of three notes along the top and a build column on the left](docs/assets/picker.png)
+![The demo picker: a badge with a letter above each of three cards, the best one edged in gold, and a build column on the left](docs/assets/picker.png)
+
+![The same over four cards, as most real offers have](docs/assets/picker-four.png)
 
 *Demo mode. The picker is a drawn mock, not the game.*
 
-> **Status: not yet tried in a real game.** Everything below was checked against a drawn picker and a fake game server. See [What is real, and what is not](#what-is-real-and-what-is-not).
+> **Status: tried in a handful of real games on one Mac.** The pictures here are drawn mocks without game artwork. See [What is real, and what is not](#what-is-real-and-what-is-not).
 
 ## Quickstart
 
@@ -23,10 +25,10 @@ make run         # opens it
 ```
 
 1. Mayhem has no Dock icon. Look for the **M** in the menu bar. Running `make run` again brings its window back.
-2. Choose **Demo mode** from the menu. A mock picker opens with notes on top. This needs no permission and no network.
+2. Choose **Demo mode** from the menu. A mock picker opens with a badge above each card. This needs no permission and no network.
 3. In the Mayhem window, open **Setup** and grant Screen Recording. Then quit and reopen Mayhem: macOS applies the permission only when an app starts.
 4. In League, set the game to **Borderless** or **Windowed**. An overlay cannot draw over exclusive full screen.
-5. Start an ARAM Mayhem game. Notes appear when the augment picker opens and go away when it closes.
+5. Start an ARAM Mayhem game. Badges appear when the augment picker opens and go away when it closes.
 
 Good to know on a new Mac:
 
@@ -44,12 +46,15 @@ Good to know on a new Mac:
 
 | Where | What |
 | --- | --- |
-| Top band, one column per card | The augment's effect in one line, and at most one line on how it fits your champion |
-| Left column | Your champion and three build paths with item icons. A path you already own items for moves up |
-| Champion select | Portrait, name and tier label for champions Mayhem can read on screen |
+| A badge above each card | A letter from S to D for your champion, the grade in words, and at most one line on how the card fits your kit. The highest placed card has a gold edge |
+| Left column | Your champion and up to three item sets with icons. The set you have bought most into comes first and lists what you still lack |
+| Beside the item shop | The same item column, while the shop is open |
+| Champion select | Portrait, name and tier for your team and the bench, strongest first |
 | Mayhem window | Whether it is ready, a champion browser, and setup checks |
 
-The three card notes always look the same and stay in screen order. A fit line is marked as a synergy, a trade-off or a conflict; it describes an interaction and nothing more.
+Badges stay in screen order, one per card. A fit line is marked as a synergy, a trade-off or a conflict; it describes an interaction and nothing more.
+
+![Champion select: the list of champions with their tiers beside the client](docs/assets/champion-select.png)
 
 ## What it does and does not do
 
@@ -107,8 +112,10 @@ An augment's letter compares it with the champion's own average across all augme
 | Checked how | What |
 | --- | --- |
 | **Real, on this Mac** | The app builds from a clean checkout. Screen capture of a single window through ScreenCaptureKit. On-device text reading. The overlay window: position, click-through, no focus taken. CPU and memory while idle |
-| **Mocked** | The augment picker (a drawn window with the game's layout proportions). The Live Client server (a local fake that returns documented payloads). Champion select |
-| **Unknown until a real game** | The picker's real font, heading and spacing. What the Live Client returns in this mode, including the mode's name. Whether the overlay stays above the game. The real champion select layout |
+| **Real games, one Mac, one patch** | Three- and four-card offers are read, rerolls followed, and a pick is read in well under a second. The Live Client answers in this mode (it names the mode `KIWI`). Champion select is found with its two-line heading |
+| **Built from real traces, not yet seen working live** | The item column beside the shop. Naming the bench from its pictures (checked against one real lobby screenshot) |
+| **Mocked** | The pictures in this file. The rehearsal's picker, Live Client server and champion select |
+| **Unknown** | Other screen sizes and aspect ratios in a real game, other client languages, and whether the measured positions hold after a patch changes the picker |
 
 `make rehearse` plays a whole scripted match against the mocks: game start, offers, a single-card reroll, an unreadable card, picking, combat, the game losing connection, a second game, and several window sizes. It checks at every step that the notes match the cards and writes `build/rehearsal.json`.
 
@@ -116,7 +123,7 @@ An augment's letter compares it with the champion's own average across all augme
 
 1. `make app`, then `make self-test`. Every row should be ok, waiting or not run.
 2. `make run`. Grant Screen Recording in **Setup** if asked, then quit and reopen Mayhem.
-3. Choose **Demo mode**. Three notes should sit above the mock picker.
+3. Choose **Demo mode**. Three badges should sit above the mock picker's cards.
 4. Start League in borderless or windowed mode. The status changes from "Waiting for League" to "Client open".
 5. Start an ARAM Mayhem game. The status shows "In game" with your champion.
 6. At the first augment offer, notes appear along the top of the game window. They follow rerolls and go away about a second after the picker closes.

@@ -142,19 +142,23 @@ private struct Badge: View {
     }
 
     @ViewBuilder private var headline: some View {
-        HStack(alignment: .firstTextBaseline, spacing: metrics.gradeGap) {
-            Text(card == nil ? "Not read" : (card?.verdict ?? "No data yet"))
-                .font(.system(size: metrics.leadSize, weight: .semibold, design: .serif))
-                .foregroundStyle(card?.verdict == nil ? Palette.slate : Palette.cream)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+        let words = Text(card == nil ? "Not read" : (card?.verdict ?? "No data yet"))
+            .font(.system(size: metrics.leadSize, weight: .semibold, design: .serif))
+            .foregroundStyle(card?.verdict == nil ? Palette.slate : Palette.cream)
+            .lineLimit(1)
+        // The verdict is never squeezed: in a narrow badge the gold edge and the diamond alone mark the best card.
+        ViewThatFits(in: .horizontal) {
             if best {
-                Spacer(minLength: 0)
-                Text("Best of these")
-                    .font(.system(size: metrics.captionSize, weight: .medium, design: .serif).italic())
-                    .foregroundStyle(Palette.brightGold)
-                    .fixedSize()
+                HStack(alignment: .firstTextBaseline, spacing: metrics.gradeGap) {
+                    words.fixedSize()
+                    Spacer(minLength: 0)
+                    Text("Best of these")
+                        .font(.system(size: metrics.captionSize, weight: .medium, design: .serif).italic())
+                        .foregroundStyle(Palette.brightGold)
+                        .fixedSize()
+                }
             }
+            words.minimumScaleFactor(0.7)
         }
         .frame(height: NotePlan.lineHeight(metrics.leadSize), alignment: .leading)
     }
