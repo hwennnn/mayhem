@@ -136,9 +136,10 @@ public enum CardReader {
         var found = picker(in: lines, matcher: matcher)
         let again = slotsToReadAgain(lines: lines, found: found)
         defer { trace?(Self.trace(lines: lines, found: found, secondLooks: again)) }
+        let layout = Self.layout(for: lines, found: found)
         for slot in again {
-            let closer = await recognise(image, customWords: matcher.names, band: slotBand(slot))
-            let candidate = replacing(lines, slot: slot, with: closer)
+            let closer = await recognise(image, customWords: matcher.names, band: slotBand(slot, layout: layout))
+            let candidate = replacing(lines, slot: slot, with: closer, layout: layout)
             let again = picker(in: candidate, matcher: matcher)
             if reads(again, moreThan: found) {
                 lines = candidate
@@ -146,7 +147,8 @@ public enum CardReader {
             }
         }
         var reading = found?.reading
-        reading?.prints = SlotPrint.prints(of: image)
+        let slotCount = reading?.slots.count ?? WexiSlots.count
+        reading?.prints = SlotPrint.prints(of: image, count: slotCount)
         return DetailedReading(
             reading: reading,
             stats: ReadStats(
@@ -197,7 +199,7 @@ public enum CardReader {
     static func slotsToReadAgain(lines: [TextLine], found: Found?) -> [Int] {
         guard let found else {
             let heading = lines.contains { WexiSlots.isHeading($0.text, midY: $0.box.midY) }
-            return heading ? Array(0..<WexiSlots.count) : []
+            return heading ? Array(0..<layout(for: lines, found: nil).count) : []
         }
         return found.reading.slots.indices.filter { index in
             if case .matched = found.reading.slots[index] { return false }
@@ -206,17 +208,22 @@ public enum CardReader {
     }
 
     /// One slot's column across, the title band down.
-    static func slotBand(_ slot: Int) -> CGRect {
+    /// The layout the heading names; failing that, the one the reading was made with.
+    static func layout(for lines: [TextLine], found: Found?) -> WexiSlots.Layout {
+        WexiSlots.layout(named: lines.map { ($0.text, $0.box.midY) }) ?? .of(count: found?.reading.slots.count ?? WexiSlots.count)
+    }
+
+    static func slotBand(_ slot: Int, layout: WexiSlots.Layout = .three) -> CGRect {
         let range = WexiSlots.horizontalRange
-        let edges: [CGFloat] = [range.lowerBound] + WexiSlots.boundaries + [range.upperBound]
+        let edges: [CGFloat] = [range.lowerBound] + layout.boundaries + [range.upperBound]
         let band = WexiSlots.titleBand
         return CGRect(x: edges[slot], y: band.minY, width: edges[slot + 1] - edges[slot], height: band.height)
     }
 
     /// `lines` with one slot's title lines swapped for a closer reading of that slot.
     /// A closer line that touches the side of its band may be cut short, so it is left out.
-    static func replacing(_ lines: [TextLine], slot: Int, with closer: [TextLine]) -> [TextLine] {
-        let band = slotBand(slot)
+    static func replacing(_ lines: [TextLine], slot: Int, with closer: [TextLine], layout: WexiSlots.Layout = .three) -> [TextLine] {
+        let band = slotBand(slot, layout: layout)
         let margin = band.width * 0.02
         let whole = closer.filter { $0.box.minX > band.minX + margin && $0.box.maxX < band.maxX - margin }
         let kept = lines.filter { !band.contains(CGPoint(x: $0.box.midX, y: $0.box.midY)) }
@@ -246,22 +253,30 @@ public enum CardReader {
     static func picker(in lines: [TextLine], matcher: NameMatcher) -> Found? {
         let lines = lines.sorted { $0.box.minY < $1.box.minY }
         let headingVisible = lines.contains { WexiSlots.isHeading($0.text, midY: $0.box.midY) }
-        let row = WexiSlots.row(titles(in: lines, matcher: matcher), headingVisible: headingVisible)
+        let found = titles(in: lines, matcher: matcher)
+        // The heading says how many cards there are. Without one, three is tried first, then four.
+        let named = WexiSlots.layout(named: lines.map { ($0.text, $0.box.midY) })
+        var layout = named ?? .three
+        var row = WexiSlots.row(found, headingVisible: headingVisible, layout: layout)
+        if row.isEmpty, named == nil {
+            layout = .four
+            row = WexiSlots.rows(found.filter { WexiSlots.fullRowBand.contains($0.anchor.y) && $0.confidence >= WexiSlots.minimumConfidence }, layout: layout)
+        }
         guard let rowY = row.first?.anchor.y, let lineHeight = row.map(\.lineHeight).min() else { return nil }
 
-        let bySlot = WexiSlots.bySlot(row)
-        let slots = (0..<WexiSlots.count).map { slot -> SlotReading in
+        let bySlot = WexiSlots.bySlot(row, layout: layout)
+        let slots = (0..<layout.count).map { slot -> SlotReading in
             if let title = bySlot[slot] {
                 return .matched(ReadCard(augmentID: title.id, box: title.box, slot: slot))
             }
             let stray = lines.contains { line in
-                WexiSlots.slot(forX: line.box.midX) == slot && abs(line.box.midY - rowY) < WexiSlots.rowTolerance
+                layout.slot(forX: line.box.midX) == slot && abs(line.box.midY - rowY) < WexiSlots.rowTolerance
                     && line.box.height > lineHeight * 0.6 && !WexiSlots.isHeading(line.text, midY: line.box.midY)
                     && !row.contains { $0.box.intersects(line.box) }
             }
             return stray ? .unreadable : .empty
         }
-        let exactTriple = bySlot.count == WexiSlots.count && row.count == WexiSlots.count && row.allSatisfy(\.exact)
+        let exactTriple = bySlot.count == layout.count && row.count == layout.count && row.allSatisfy(\.exact)
         return Found(
             reading: PickerReading(slots: slots, exactTriple: exactTriple, headingVisible: headingVisible),
             lowestSimilarity: bySlot.values.map(\.similarity).min()

@@ -68,6 +68,13 @@ struct OverlayMetrics: Equatable {
         standard.scaled(by: scale(for: window))
     }
 
+    /// The same sizes with a column for each of `count` cards.
+    func columns(_ count: Int) -> OverlayMetrics {
+        var next = self
+        next.slotCentres = WexiSlots.Layout.of(count: count).centres
+        return next
+    }
+
     func scaled(by factor: CGFloat) -> OverlayMetrics {
         guard factor != 1 else { return self }
         var next = self
@@ -352,6 +359,8 @@ struct OverlayContent: Equatable {
               let frame = state.windowFrame, let offer = state.offer, let notes = state.notes
         else { return nil }
 
+        var metrics = metrics
+        metrics.slotCentres = WexiSlots.Layout.of(count: offer.slotCount).centres
         let slots = SlotLayout.assign(offer.cards, metrics: metrics).map { read -> Card? in
             guard let read, let note = notes.cards.first(where: { $0.augmentID == read.augmentID }) else { return nil }
             return card(note)

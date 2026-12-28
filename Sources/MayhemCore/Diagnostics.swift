@@ -166,7 +166,7 @@ public enum DiagnosticEvent: Equatable, Sendable {
     }
 
     private static func bits(_ flags: [Bool]) -> String {
-        flags.prefix(3).map { $0 ? "1" : "0" }.joined()
+        flags.prefix(4).map { $0 ? "1" : "0" }.joined()
     }
 
     private static func text(_ outcome: APIOutcome) -> String {

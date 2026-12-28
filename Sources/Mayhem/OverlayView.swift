@@ -10,7 +10,7 @@ struct OverlayView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let metrics = fixedMetrics ?? OverlayMetrics.fitted(to: proxy.size)
+            let metrics = (fixedMetrics ?? OverlayMetrics.fitted(to: proxy.size)).columns(content.slots.count)
             let resting = BandLayout.make(window: proxy.size, metrics: metrics)
             let textWidth = BandLayout.textWidth(columnWidth: resting.columnWidth, metrics: metrics)
             let plans = content.slots.map { NotePlan.make($0, textWidth: textWidth, metrics: metrics) }

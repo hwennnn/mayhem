@@ -13,6 +13,8 @@ public struct SessionTracker: Sendable {
     public struct Offer: Equatable, Sendable {
         public let cards: [ReadCard]
         public let unreadSlots: Int
+        /// How many cards the offer has, read or not.
+        public var slotCount: Int { cards.count + unreadSlots }
 
         public var augmentIDs: [String] { cards.map(\.augmentID) }
     }
@@ -95,7 +97,7 @@ public struct SessionTracker: Sendable {
 
         if let reading {
             let cards = stable.observe(reading.slots, exactTriple: reading.exactTriple, prints: reading.prints)
-            let next = cards.isEmpty ? nil : Offer(cards: cards, unreadSlots: Self.slots - cards.count)
+            let next = cards.isEmpty ? nil : Offer(cards: cards, unreadSlots: max(reading.slots.count, cards.count) - cards.count)
             if let next, offer?.augmentIDs != next.augmentIDs {
                 events.append(.overlay(shown: true, reason: offer == nil ? .newOffer : .offerChanged, cards: next.cards.count))
             } else if next == nil, offer != nil {

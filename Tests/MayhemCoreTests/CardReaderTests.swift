@@ -24,6 +24,61 @@ final class CardReaderTests: XCTestCase {
         CardReader.reading(in: lines, matcher: matcher)
     }
 
+    /// Line boxes as the real game gave them in a first ARAM Mayhem match (2304x1296 window): four cards
+    /// under "Choose from 4 Augments!", one of them set in capitals.
+    private func realFour(third: String = "Sap Magic") -> [TextLine] {
+        func real(_ text: String, cx: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat) -> TextLine {
+            TextLine(text: text, box: CGRect(x: cx - w / 2, y: y, width: w, height: h))
+        }
+        return [
+            real("Choose from 4 Augments!", cx: 0.495, y: 0.289, w: 0.161, h: 0.026),
+            real("It's Killing Time", cx: 0.212, y: 0.401, w: 0.079, h: 0.024),
+            real("CRIMSON COBALT", cx: 0.403, y: 0.401, w: 0.097, h: 0.019),
+            real(third, cx: 0.596, y: 0.401, w: 0.052, h: 0.024),
+            real("Upgrade Sheen", cx: 0.788, y: 0.401, w: 0.072, h: 0.024),
+            real("Damage", cx: 0.21, y: 0.43, w: 0.03, h: 0.014),
+            real("After casting your Ultimate, mark all", cx: 0.21, y: 0.47, w: 0.11, h: 0.014),
+        ]
+    }
+
+    func testRealFourCardOfferIsReadIntoFourSlots() throws {
+        let reading = try XCTUnwrap(CardReader.reading(in: realFour(), matcher: matcher))
+        XCTAssertTrue(reading.headingVisible)
+        XCTAssertEqual(reading.slots.count, 4)
+        XCTAssertEqual(names(reading), ["It's Killing Time", "CRIMSON COBALT", "Sap Magic", "Upgrade Sheen"])
+        XCTAssertEqual(reading.cards.map(\.slot), [0, 1, 2, 3])
+        XCTAssertTrue(reading.exactTriple)
+
+        // A title the content does not know leaves its own column unreadable and the others in place.
+        let unknown = realFour().map { $0.text == "CRIMSON COBALT" ? TextLine(text: "NOT A REAL NAME", box: $0.box) : $0 }
+        let partial = try XCTUnwrap(CardReader.reading(in: unknown, matcher: matcher))
+        XCTAssertEqual(partial.cards.map(\.slot), [0, 2, 3])
+        XCTAssertEqual(partial.slots[1], .unreadable)
+
+        var tracker = SessionTracker(pickLevels: store.pickLevels)
+        let snapshot = GameSnapshot(gameMode: "KIWI", gameTime: 60, championName: "Jarvan IV", rawChampionName: "", level: 3, items: [])
+        _ = tracker.apiResult(LiveFetch(state: .inGame(snapshot), outcome: .ok), now: 0)
+        _ = tracker.reading(reading, generation: 1, now: 1)
+        let offer = try XCTUnwrap(tracker.reading(reading, generation: 2, now: 2).offer)
+        XCTAssertEqual(offer.slotCount, 4)
+        XCTAssertEqual(offer.cards.map(\.slot), [0, 1, 2, 3])
+
+        // A reroll of one card changes that column only.
+        let rerolled = try XCTUnwrap(CardReader.reading(in: realFour(third: "Jeweled Gauntlet"), matcher: matcher))
+        _ = tracker.reading(rerolled, generation: 3, now: 3)
+        let after = try XCTUnwrap(tracker.reading(rerolled, generation: 4, now: 4).offer)
+        XCTAssertEqual(after.cards.first { $0.slot == 2 }?.augmentID, rerolled.cards.first { $0.slot == 2 }?.augmentID)
+        XCTAssertEqual(after.cards.map(\.slot), [0, 1, 2, 3])
+    }
+
+    func testFourLayoutColumnsSitOnTheMeasuredCentres() {
+        let layout = WexiSlots.Layout.four
+        XCTAssertEqual([0.212, 0.403, 0.596, 0.788].map { layout.slot(forX: $0) }, [0, 1, 2, 3])
+        XCTAssertEqual(WexiSlots.Layout.three.boundaries, WexiSlots.boundaries)
+        XCTAssertTrue(WexiSlots.isHeading("Choose from 4 Augments!", midY: 0.3))
+        XCTAssertEqual(WexiSlots.headingCount(NameMatcher.normalise("Choose from 3 Augments!")), 3)
+    }
+
     func testReadsThreeCardsIntoTheirSlots() async throws {
         let image = MockPicker.render(names: ["Get Excited!", "Big Brain", "Blunt Force"], size: size)
         XCTAssertEqual([image.width, image.height], [1920, 1080])
@@ -124,7 +179,7 @@ final class CardReaderTests: XCTestCase {
         XCTAssertEqual(CardReader.slotsToReadAgain(lines: [heading], found: nil), [0, 1, 2], "cards still fading in")
         XCTAssertEqual(CardReader.slotsToReadAgain(lines: [line("Shop", x: 0.5)], found: nil), [], "not a picker")
 
-        let bands = (0..<WexiSlots.count).map(CardReader.slotBand)
+        let bands = (0..<WexiSlots.count).map { CardReader.slotBand($0) }
         for (slot, centre) in WexiSlots.centres.enumerated() {
             XCTAssertTrue(bands[slot].contains(CGPoint(x: centre, y: WexiSlots.titleBand.midY)))
             XCTAssertEqual(WexiSlots.slot(forX: bands[slot].midX), slot)

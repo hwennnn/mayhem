@@ -349,8 +349,9 @@ final class AppModel: ObservableObject {
     /// Which of the three columns hold a card, and which changed, each time the offer changes.
     private func recordCards(from before: SessionTracker.Offer?, to after: SessionTracker.Offer?) {
         guard before != after else { return }
+        let count = max(before?.slotCount ?? 0, after?.slotCount ?? 0, SessionTracker.slots)
         func ids(_ offer: SessionTracker.Offer?) -> [String?] {
-            (0..<SessionTracker.slots).map { slot in offer?.cards.first { $0.slot == slot }?.augmentID }
+            (0..<count).map { slot in offer?.cards.first { $0.slot == slot }?.augmentID }
         }
         let old = ids(before)
         let new = ids(after)
