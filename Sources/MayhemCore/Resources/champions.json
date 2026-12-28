@@ -1,0 +1,1905 @@
+{
+  "Aatrox": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "ability haste"],
+    "traits": ["attackDamage", "areaDamage", "dashes", "manaless", "sustainedDamage"],
+    "role": "Drain fighter, area damage",
+    "summary": "Three wide sword swings hit areas; he heals from damage dealt to champions.",
+    "builds": [
+      {"name": "Drain fighter", "when": "Long fights where his healing keeps him alive.", "items": ["Sundered Sky", "Spear of Shojin", "Death's Dance", "Spirit Visage"]},
+      {"name": "Lethality", "when": "Enemies are squishy and die to the Q combo.", "items": ["Hubris", "Eclipse", "Serylda's Grudge"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor and health.", "items": ["Black Cleaver", "Sundered Sky", "Sterak's Gage"]}
+    ]
+  },
+  "Ahri": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "ability haste"],
+    "traits": ["abilityPower", "burst", "dashes", "crowdControl"],
+    "role": "Burst mage, mobile",
+    "summary": "Charm sets up orb and fox-fire burst; her ultimate is three short dashes.",
+    "builds": [
+      {"name": "Burst", "when": "Enemies are squishy and a charm means a kill.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Ult uptime", "when": "Fights are long and you want dashes more often.", "items": ["Malignance", "Cosmic Drive", "Rabadon's Deathcap"]},
+      {"name": "Safe dive", "when": "Enemy has divers aimed at you.", "items": ["Luden's Echo", "Zhonya's Hourglass", "Void Staff"]}
+    ]
+  },
+  "Akali": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "AD"],
+    "traits": ["abilityPower", "burst", "dashes", "stealth", "energy", "executes"],
+    "role": "Melee assassin, energy",
+    "summary": "Dives with dashes, hides in her shroud and finishes with the second ult cast.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy back line within reach.", "items": ["Stormsurge", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Drain brawl", "when": "Fights last and you need healing to stay in.", "items": ["Riftmaker", "Zhonya's Hourglass", "Void Staff"]},
+      {"name": "Empowered attacks", "when": "You weave the passive attack between spells.", "items": ["Hextech Rocketbelt", "Lich Bane", "Void Staff"]}
+    ]
+  },
+  "Akshan": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit", "attack speed"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "dashes"],
+    "role": "Marksman, swinging skirmisher",
+    "summary": "Attacks hit twice, his hook swings him around terrain, and R hits low targets.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage with a front line ahead of you.", "items": ["Kraken Slayer", "The Collector", "Infinity Edge"]},
+      {"name": "Lethality", "when": "Squishy enemies; Q and R do the work.", "items": ["Hubris", "The Collector", "Edge of Night"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks health.", "items": ["Blade of The Ruined King", "Kraken Slayer", "Lord Dominik's Regards"]}
+    ]
+  },
+  "Alistar": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "armor", "AP"],
+    "traits": ["tank", "crowdControl", "healer", "dashes"],
+    "role": "Engage tank, crowd control",
+    "summary": "Headbutt and Pulverize knock enemies around; his ult cuts damage taken.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the engage and the front line.", "items": ["Heartsteel", "Warmog's Armor", "Unending Despair"]},
+      {"name": "Team utility", "when": "Your team has carries to protect.", "items": ["Locket of the Iron Solari", "Knight's Vow", "Redemption"]},
+      {"name": "AP burst", "when": "Enemies are squishy and another ally tanks.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Ambessa": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "ability haste"],
+    "traits": ["attackDamage", "dashes", "energy", "crowdControl", "sustainedDamage"],
+    "role": "Diving fighter, energy",
+    "summary": "Every ability adds a short dash; her ult blinks to a far enemy and suppresses.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy targets behind a thin front line.", "items": ["Hubris", "Eclipse", "Serylda's Grudge"]},
+      {"name": "Bruiser", "when": "You need to survive after the dive.", "items": ["Eclipse", "Sundered Sky", "Death's Dance"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Black Cleaver", "Spear of Shojin", "Sterak's Gage"]}
+    ]
+  },
+  "Amumu": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "AP"],
+    "traits": ["tank", "crowdControl", "areaDamage", "dashes", "damageOverTime", "ultReliant"],
+    "role": "Engage tank, area stun",
+    "summary": "Bandage pulls him in, tears burn max health, and his ult stuns everyone nearby.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the main engage.", "items": ["Sunfire Aegis", "Jak'Sho, The Protean", "Thornmail"]},
+      {"name": "AP engage", "when": "Enemies are squishy and clumped.", "items": ["Malignance", "Liandry's Torment", "Rabadon's Deathcap"]},
+      {"name": "Burn tank", "when": "Enemy stacks health.", "items": ["Liandry's Torment", "Sunfire Aegis", "Abyssal Mask"]}
+    ]
+  },
+  "Anivia": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "mana"],
+    "traits": ["abilityPower", "immobile", "crowdControl", "areaDamage", "sustainedDamage"],
+    "role": "Control mage, zone",
+    "summary": "Storm zone slows and damages, her wall blocks paths, and the egg revives her.",
+    "builds": [
+      {"name": "Mana scaling", "when": "Long fights with the storm kept on.", "items": ["Rod of Ages", "Archangel's Staff", "Rabadon's Deathcap"]},
+      {"name": "Burn and slow", "when": "Enemy front line walks through your storm.", "items": ["Liandry's Torment", "Rylai's Crystal Scepter", "Void Staff"]},
+      {"name": "Burst", "when": "Squishy enemies caught by the stun.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Annie": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "crowdControl", "summons", "areaDamage", "shortRange", "shielder"],
+    "role": "Burst mage, area stun",
+    "summary": "Every fifth spell stuns; Tibbers lands as an area burst and keeps fighting.",
+    "builds": [
+      {"name": "Burst", "when": "A stunned group can be killed at once.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Ult uptime", "when": "You want Tibbers in every fight.", "items": ["Malignance", "Stormsurge", "Rabadon's Deathcap"]},
+      {"name": "Burn", "when": "Enemy stacks health; Tibbers burns nearby enemies.", "items": ["Liandry's Torment", "Rylai's Crystal Scepter", "Void Staff"]}
+    ]
+  },
+  "Aphelios": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit", "attack speed"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "immobile", "sustainedDamage"],
+    "role": "Marksman, five weapons",
+    "summary": "Rotates through five guns, each changing his attack and his one active ability.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage with a front line ahead of you.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "Multi-target", "when": "Enemies stand close together.", "items": ["Runaan's Hurricane", "Infinity Edge", "Bloodthirster"]},
+      {"name": "Survival", "when": "Divers reach you every fight.", "items": ["Immortal Shieldbow", "Infinity Edge", "Guardian Angel"]}
+    ]
+  },
+  "Ashe": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "attack speed", "crit"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "immobile", "crowdControl", "longRange", "onHit"],
+    "role": "Marksman, slows",
+    "summary": "Every attack slows, Volley pokes in a cone, and her arrow stuns from long range.",
+    "builds": [
+      {"name": "Attack speed", "when": "You can attack freely behind a front line.", "items": ["Kraken Slayer", "Runaan's Hurricane", "Infinity Edge"]},
+      {"name": "Utility arrows", "when": "Team needs slows and picks more than damage.", "items": ["Imperial Mandate", "Ionian Boots of Lucidity", "Axiom Arc"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks health.", "items": ["Blade of The Ruined King", "Yun Tal Wildarrows", "Lord Dominik's Regards"]}
+    ]
+  },
+  "AurelionSol": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "ability haste"],
+    "traits": ["abilityPower", "stacking", "sustainedDamage", "areaDamage", "crowdControl"],
+    "role": "Scaling mage, sustained",
+    "summary": "Breath channel and black hole build permanent Stardust that grows every spell.",
+    "builds": [
+      {"name": "Burn and slow", "when": "Long channels on a front line.", "items": ["Liandry's Torment", "Rylai's Crystal Scepter", "Rabadon's Deathcap"]},
+      {"name": "Mana and health", "when": "You get dived before you can scale.", "items": ["Rod of Ages", "Rylai's Crystal Scepter", "Zhonya's Hourglass"]},
+      {"name": "Burn burst", "when": "Squishy enemies inside the black hole.", "items": ["Blackfire Torch", "Shadowflame", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Aurora": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "dashes", "stealth"],
+    "role": "Burst mage, mobile",
+    "summary": "Curses then recalls them for burst, hops in and out, and her ult traps an area.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies in hop range.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Extended fight", "when": "Fights last past the first combo.", "items": ["Malignance", "Cosmic Drive", "Rabadon's Deathcap"]},
+      {"name": "Safe dive", "when": "Enemy has burst aimed at you.", "items": ["Luden's Echo", "Zhonya's Hourglass", "Void Staff"]}
+    ]
+  },
+  "Azir": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "attack speed"],
+    "traits": ["abilityPower", "summons", "sustainedDamage", "dashes", "crowdControl", "onHit"],
+    "role": "Soldier mage, sustained",
+    "summary": "Sand soldiers attack for him at range; his ult wall knocks enemies back.",
+    "builds": [
+      {"name": "Attack speed", "when": "Soldiers can attack freely from behind allies.", "items": ["Nashor's Tooth", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Burn", "when": "Enemy front line stacks health.", "items": ["Nashor's Tooth", "Liandry's Torment", "Void Staff"]},
+      {"name": "Survival", "when": "Divers reach you past the soldiers.", "items": ["Nashor's Tooth", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Bard": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "attack speed"],
+    "traits": ["abilityPower", "crowdControl", "healer", "onHit", "stacking"],
+    "role": "Roaming support, utility",
+    "summary": "Meeps add magic damage to attacks, Q can stun, and his ult freezes an area.",
+    "builds": [
+      {"name": "Meep attacks", "when": "You can attack often behind a front line.", "items": ["Nashor's Tooth", "Lich Bane", "Rabadon's Deathcap"]},
+      {"name": "Enchanter", "when": "Team has carries to heal and speed up.", "items": ["Moonstone Renewer", "Redemption", "Dawncore"]},
+      {"name": "Burst poke", "when": "Squishy enemies lined up for the stun.", "items": ["Luden's Echo", "Lich Bane", "Shadowflame"]}
+    ]
+  },
+  "Belveth": {
+    "damage": "physical", "range": "melee", "scalesWith": ["attack speed", "AD"],
+    "traits": ["autoAttacker", "onHit", "dashes", "stacking", "manaless", "crowdControl", "sustainedDamage"],
+    "role": "Attack-speed skirmisher",
+    "summary": "Gains permanent attack speed from takedowns and dashes in four directions.",
+    "builds": [
+      {"name": "On-hit", "when": "Standard damage through fast attacks.", "items": ["Kraken Slayer", "Blade of The Ruined King", "Wit's End"]},
+      {"name": "Durable on-hit", "when": "You get focused once you dash in.", "items": ["Blade of The Ruined King", "Death's Dance", "Jak'Sho, The Protean"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks resistances.", "items": ["Blade of The Ruined King", "Terminus", "Kraken Slayer"]}
+    ]
+  },
+  "Blitzcrank": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "mana", "AP"],
+    "traits": ["tank", "crowdControl", "burst"],
+    "role": "Hook tank, picks",
+    "summary": "Rocket Grab drags one enemy to him; fist knocks up and his ult silences nearby.",
+    "builds": [
+      {"name": "Mana tank", "when": "Shield scales with mana; you front line.", "items": ["Heartsteel", "Winter's Approach", "Warmog's Armor"]},
+      {"name": "Team utility", "when": "Your team has carries to protect.", "items": ["Locket of the Iron Solari", "Knight's Vow", "Zeke's Convergence"]},
+      {"name": "AP burst", "when": "A hooked squishy should die to you alone.", "items": ["Luden's Echo", "Lich Bane", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Brand": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "areaDamage", "damageOverTime", "crowdControl", "immobile", "sustainedDamage"],
+    "role": "Burn mage, area damage",
+    "summary": "Spells stack a burn on enemies; his ult bounces between grouped targets.",
+    "builds": [
+      {"name": "Burn", "when": "Enemy stacks health or groups up.", "items": ["Blackfire Torch", "Liandry's Torment", "Rylai's Crystal Scepter"]},
+      {"name": "Burst burn", "when": "Squishy enemies standing together.", "items": ["Blackfire Torch", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Survival", "when": "Divers reach you every fight.", "items": ["Liandry's Torment", "Zhonya's Hourglass", "Rylai's Crystal Scepter"]}
+    ]
+  },
+  "Braum": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "armor"],
+    "traits": ["tank", "crowdControl", "dashes"],
+    "role": "Protective tank, peel",
+    "summary": "Shield blocks projectiles, stacked hits stun, and his ult knocks up a line.",
+    "builds": [
+      {"name": "Full tank", "when": "You stand in front and block shots.", "items": ["Heartsteel", "Warmog's Armor", "Unending Despair"]},
+      {"name": "Team utility", "when": "Your team has carries to protect.", "items": ["Locket of the Iron Solari", "Knight's Vow", "Zeke's Convergence"]},
+      {"name": "Anti-heal tank", "when": "Enemy relies on healing or attacks.", "items": ["Thornmail", "Frozen Heart", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Briar": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "attack speed"],
+    "traits": ["autoAttacker", "attackDamage", "dashes", "crowdControl", "manaless", "damageOverTime", "sustainedDamage"],
+    "role": "Frenzy diver, self-heal",
+    "summary": "Frenzy forces her to chase the nearest enemy while her bleed heals her.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy targets for the global ult dive.", "items": ["Hubris", "The Collector", "Death's Dance"]},
+      {"name": "Drain fighter", "when": "Long fights where bleed healing matters.", "items": ["Blade of The Ruined King", "Sundered Sky", "Spirit Visage"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Black Cleaver", "Blade of The Ruined King", "Sterak's Gage"]}
+    ]
+  },
+  "Caitlyn": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit", "attack speed"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "longRange", "poke"],
+    "role": "Marksman, long range",
+    "summary": "Out-ranges other marksmen; traps and net set up empowered headshots.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage from maximum range.", "items": ["The Collector", "Infinity Edge", "Rapid Firecannon"]},
+      {"name": "Lethality poke", "when": "Squishy enemies; Q and R from far away.", "items": ["Hubris", "The Collector", "Serylda's Grudge"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks health.", "items": ["Kraken Slayer", "Infinity Edge", "Lord Dominik's Regards"]}
+    ]
+  },
+  "Camille": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "ability haste", "health"],
+    "traits": ["attackDamage", "dashes", "crowdControl", "sustainedDamage"],
+    "role": "Diving fighter, single target",
+    "summary": "Hookshot off walls to stun, then her ult locks one champion in a zone with her.",
+    "builds": [
+      {"name": "Sheen fighter", "when": "Standard dive with empowered Q attacks.", "items": ["Trinity Force", "Sundered Sky", "Death's Dance"]},
+      {"name": "Area sustain", "when": "Enemies stand together; you need healing.", "items": ["Ravenous Hydra", "Trinity Force", "Sterak's Gage"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Trinity Force", "Black Cleaver", "Spear of Shojin"]}
+    ]
+  },
+  "Cassiopeia": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "mana"],
+    "traits": ["abilityPower", "sustainedDamage", "damageOverTime", "crowdControl", "lowCooldowns", "immobile"],
+    "role": "Sustained mage, poison",
+    "summary": "Poisons then spams Twin Fang; her ult stuns enemies facing her.",
+    "builds": [
+      {"name": "Mana scaling", "when": "Long fights spamming Twin Fang.", "items": ["Rod of Ages", "Archangel's Staff", "Rabadon's Deathcap"]},
+      {"name": "Burn and slow", "when": "Enemy front line walks at you.", "items": ["Liandry's Torment", "Rylai's Crystal Scepter", "Void Staff"]},
+      {"name": "Anti-heal", "when": "Enemy relies on healing.", "items": ["Rod of Ages", "Morellonomicon", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Chogath": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "AP"],
+    "traits": ["tank", "healthScaling", "stacking", "crowdControl", "executes", "areaDamage"],
+    "role": "Scaling tank, true damage",
+    "summary": "Feast deals true damage and adds health on a kill; Rupture knocks up an area.",
+    "builds": [
+      {"name": "Full tank", "when": "You front line and Feast grows with health.", "items": ["Heartsteel", "Warmog's Armor", "Unending Despair"]},
+      {"name": "AP burst", "when": "Squishy enemies caught by Rupture.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Burn tank", "when": "Enemy stacks health.", "items": ["Liandry's Torment", "Heartsteel", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Corki": {
+    "damage": "mixed", "range": "ranged", "scalesWith": ["AD", "crit", "ability haste"],
+    "traits": ["mixedDamage", "attackDamage", "crit", "poke", "dashes", "areaDamage"],
+    "role": "Poke marksman, missiles",
+    "summary": "Stored missiles poke from range; attacks deal part true damage.",
+    "builds": [
+      {"name": "Crit", "when": "You can attack freely behind a front line.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "Missile poke", "when": "Fights are slow and fought at range.", "items": ["Essence Reaver", "The Collector", "Infinity Edge"]},
+      {"name": "Sheen poke", "when": "You mostly cast then attack once.", "items": ["Trinity Force", "Manamune", "Rapid Firecannon"]}
+    ]
+  },
+  "Darius": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "health"],
+    "traits": ["attackDamage", "executes", "damageOverTime", "crowdControl", "immobile", "sustainedDamage"],
+    "role": "Juggernaut, execute",
+    "summary": "Stacks bleed with every hit; his ult deals true damage and resets on a kill.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: enough damage and health to stay in.", "items": ["Trinity Force", "Sterak's Gage", "Death's Dance"]},
+      {"name": "Health stacking", "when": "You are the front line.", "items": ["Heartsteel", "Unending Despair", "Spirit Visage"]},
+      {"name": "Speed", "when": "You get kited before reaching anyone.", "items": ["Stridebreaker", "Dead Man's Plate", "Sterak's Gage"]}
+    ]
+  },
+  "Diana": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "attack speed"],
+    "traits": ["abilityPower", "burst", "dashes", "areaDamage", "onHit", "crowdControl"],
+    "role": "Diving mage, area burst",
+    "summary": "Dashes onto marked targets; her ult pulls enemies in and bursts the group.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies that clump.", "items": ["Stormsurge", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Attack speed", "when": "Longer fights using her three-hit cleave.", "items": ["Nashor's Tooth", "Riftmaker", "Zhonya's Hourglass"]},
+      {"name": "Dive and stall", "when": "You engage first and need to survive.", "items": ["Hextech Rocketbelt", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "DrMundo": {
+    "damage": "physical", "range": "melee", "scalesWith": ["health"],
+    "traits": ["tank", "healthScaling", "manaless", "immobile", "poke"],
+    "role": "Health tank, regeneration",
+    "summary": "His ult regenerates missing health and his damage scales with max health.",
+    "builds": [
+      {"name": "Health stacking", "when": "Standard: more health is more damage.", "items": ["Heartsteel", "Warmog's Armor", "Unending Despair"]},
+      {"name": "Healing boost", "when": "Enemy lacks anti-heal.", "items": ["Warmog's Armor", "Spirit Visage", "Overlord's Bloodmail"]},
+      {"name": "Split damage", "when": "You need to threaten carries.", "items": ["Heartsteel", "Titanic Hydra", "Sterak's Gage"]}
+    ]
+  },
+  "Draven": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "immobile", "stacking"],
+    "role": "Marksman, axe catching",
+    "summary": "Spinning axes add large attack damage if caught; kills cash in bonus gold.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "Lethality", "when": "Squishy enemies and early kills.", "items": ["Hubris", "The Collector", "Infinity Edge"]},
+      {"name": "Lifesteal", "when": "You need to heal through poke.", "items": ["Bloodthirster", "Infinity Edge", "Lord Dominik's Regards"]}
+    ]
+  },
+  "Ekko": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "dashes", "crowdControl"],
+    "role": "Diving assassin, rewind",
+    "summary": "Three hits proc bonus damage; his ult rewinds him, heals and bursts an area.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy back line within reach.", "items": ["Stormsurge", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Empowered attacks", "when": "You weave attacks between spells.", "items": ["Lich Bane", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Dive and stall", "when": "You need time for the rewind to be ready.", "items": ["Hextech Rocketbelt", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Elise": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "crowdControl", "summons"],
+    "role": "Burst mage, two forms",
+    "summary": "Human form stuns and pokes; spider form dives with spiderlings.",
+    "builds": [
+      {"name": "Burst", "when": "A stunned squishy should die.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Anti-tank", "when": "Enemy stacks health; Q scales with their health.", "items": ["Liandry's Torment", "Void Staff", "Rabadon's Deathcap"]},
+      {"name": "Dive and stall", "when": "You jump in and get focused.", "items": ["Stormsurge", "Zhonya's Hourglass", "Void Staff"]}
+    ]
+  },
+  "Evelynn": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "stealth", "crowdControl", "executes"],
+    "role": "Stealth assassin, burst",
+    "summary": "Camouflaged out of combat; charm into burst, and her ult hits low targets hard.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy targets you can reach unseen.", "items": ["Lich Bane", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Anti-magic resist", "when": "Enemies buy magic resist.", "items": ["Stormsurge", "Void Staff", "Rabadon's Deathcap"]},
+      {"name": "Dive and stall", "when": "You get focused after the combo.", "items": ["Hextech Rocketbelt", "Zhonya's Hourglass", "Shadowflame"]}
+    ]
+  },
+  "Ezreal": {
+    "damage": "mixed", "range": "ranged", "scalesWith": ["AD", "AP", "ability haste", "mana"],
+    "traits": ["mixedDamage", "poke", "dashes", "lowCooldowns", "longRange"],
+    "role": "Poke marksman, skillshots",
+    "summary": "Spams long-range Mystic Shot, which lowers his cooldowns, and blinks with E.",
+    "builds": [
+      {"name": "Sheen and mana", "when": "Standard Q spam with attack damage.", "items": ["Trinity Force", "Manamune", "Serylda's Grudge"]},
+      {"name": "AP poke", "when": "Team lacks magic damage; W and R scale with AP.", "items": ["Luden's Echo", "Horizon Focus", "Rabadon's Deathcap"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks health.", "items": ["Manamune", "Blade of The Ruined King", "Serylda's Grudge"]}
+    ]
+  },
+  "Fiddlesticks": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "crowdControl", "areaDamage", "ultReliant", "sustainedDamage", "executes"],
+    "role": "Ambush mage, area ult",
+    "summary": "Fears, drains health, and his ult damages everything around him each second.",
+    "builds": [
+      {"name": "Ult burst", "when": "You can land the ult on a group.", "items": ["Malignance", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Stall and burn", "when": "You ult in and need to survive it.", "items": ["Zhonya's Hourglass", "Liandry's Torment", "Rylai's Crystal Scepter"]},
+      {"name": "Anti-tank", "when": "Enemy stacks health.", "items": ["Liandry's Torment", "Void Staff", "Zhonya's Hourglass"]}
+    ]
+  },
+  "Fiora": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "ability haste"],
+    "traits": ["attackDamage", "dashes", "sustainedDamage", "crowdControl"],
+    "role": "Duelist, true damage",
+    "summary": "Hits vitals for healing and speed; Riposte blocks everything and can stun.",
+    "builds": [
+      {"name": "Sheen fighter", "when": "Standard duelling.", "items": ["Trinity Force", "Ravenous Hydra", "Death's Dance"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Black Cleaver", "Blade of The Ruined King", "Sterak's Gage"]},
+      {"name": "Durable", "when": "You get focused in team fights.", "items": ["Sundered Sky", "Death's Dance", "Maw of Malmortius"]}
+    ]
+  },
+  "Fizz": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "dashes", "onHit", "damageOverTime"],
+    "role": "Diving assassin, burst",
+    "summary": "Dashes through targets, hops untargetable, and his shark bursts an area.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies you can reach.", "items": ["Luden's Echo", "Lich Bane", "Shadowflame"]},
+      {"name": "On-hit", "when": "Longer fights using W bleed on attacks.", "items": ["Nashor's Tooth", "Lich Bane", "Zhonya's Hourglass"]},
+      {"name": "Dive and stall", "when": "You get focused after the combo.", "items": ["Hextech Rocketbelt", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Galio": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "health", "magic resist"],
+    "traits": ["tank", "crowdControl", "areaDamage", "shielder", "dashes"],
+    "role": "Magic tank, area engage",
+    "summary": "Taunts an area, knocks up with his dash, and his ult lands on a shielded ally.",
+    "builds": [
+      {"name": "Full tank", "when": "You front line into magic damage.", "items": ["Heartsteel", "Hollow Radiance", "Kaenic Rookern"]},
+      {"name": "AP burst", "when": "Enemies are squishy and clumped.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Mixed defence", "when": "Enemy deals physical damage.", "items": ["Sunfire Aegis", "Thornmail", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Gangplank": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "crit", "ability haste"],
+    "traits": ["attackDamage", "crit", "areaDamage", "poke", "immobile"],
+    "role": "Barrel fighter, area crit",
+    "summary": "Barrels spread his attack's damage, including crits, across an area.",
+    "builds": [
+      {"name": "Crit barrels", "when": "Standard: barrels crit groups.", "items": ["Essence Reaver", "The Collector", "Infinity Edge"]},
+      {"name": "Sheen", "when": "Q applies on-attack effects from range.", "items": ["Trinity Force", "Essence Reaver", "Infinity Edge"]},
+      {"name": "Lethality", "when": "Squishy enemies that clump.", "items": ["Hubris", "The Collector", "Lord Dominik's Regards"]}
+    ]
+  },
+  "Garen": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "crit", "attack speed", "health"],
+    "traits": ["attackDamage", "crit", "executes", "manaless", "immobile", "areaDamage"],
+    "role": "Juggernaut, execute",
+    "summary": "Spin can crit and scales with attack speed; his ult executes one champion.",
+    "builds": [
+      {"name": "Crit spin", "when": "Standard: fast, crit-heavy spins.", "items": ["Stridebreaker", "Phantom Dancer", "Infinity Edge"]},
+      {"name": "Tank", "when": "You are the front line.", "items": ["Heartsteel", "Dead Man's Plate", "Force of Nature"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Stridebreaker", "Black Cleaver", "Mortal Reminder"]}
+    ]
+  },
+  "Gnar": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "health", "attack speed"],
+    "traits": ["attackDamage", "crowdControl", "manaless", "dashes", "onHit"],
+    "role": "Two-form fighter",
+    "summary": "Small and ranged until rage fills, then a melee giant whose ult can stun.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard mix of damage and health.", "items": ["Trinity Force", "Black Cleaver", "Sterak's Gage"]},
+      {"name": "Tank", "when": "You are the front line and the engage.", "items": ["Heartsteel", "Warmog's Armor", "Overlord's Bloodmail"]},
+      {"name": "On-hit", "when": "You stay small and attack from range often.", "items": ["Blade of The Ruined King", "Wit's End", "Black Cleaver"]}
+    ]
+  },
+  "Gragas": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "health"],
+    "traits": ["abilityPower", "burst", "crowdControl", "dashes", "areaDamage"],
+    "role": "Burst mage, displacement",
+    "summary": "Body slam stuns, barrels burst an area, and his ult knocks enemies apart.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies; the combo should kill.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Tank", "when": "Team needs a front line with engage.", "items": ["Heartsteel", "Winter's Approach", "Unending Despair"]},
+      {"name": "Dive and stall", "when": "You slam in first.", "items": ["Hextech Rocketbelt", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Graves": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit"],
+    "traits": ["attackDamage", "crit", "burst", "dashes", "shortRange"],
+    "role": "Short-range marksman",
+    "summary": "Shotgun attacks hit harder up close; his dash adds armor and reloads a shell.",
+    "builds": [
+      {"name": "Crit", "when": "Standard: big single shots.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Edge of Night"]},
+      {"name": "Lifesteal", "when": "You trade at short range and need healing.", "items": ["Bloodthirster", "Infinity Edge", "Death's Dance"]}
+    ]
+  },
+  "Gwen": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "attack speed"],
+    "traits": ["abilityPower", "onHit", "dashes", "sustainedDamage", "autoAttacker"],
+    "role": "AP skirmisher, on-hit",
+    "summary": "Attacks and snips deal magic damage based on enemy health and heal her.",
+    "builds": [
+      {"name": "Attack speed", "when": "Standard: on-hit magic damage.", "items": ["Nashor's Tooth", "Riftmaker", "Rabadon's Deathcap"]},
+      {"name": "Anti-tank", "when": "Enemy stacks health.", "items": ["Nashor's Tooth", "Liandry's Torment", "Void Staff"]},
+      {"name": "Durable", "when": "You get focused inside the fight.", "items": ["Riftmaker", "Zhonya's Hourglass", "Nashor's Tooth"]}
+    ]
+  },
+  "Hecarim": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "move speed", "ability haste"],
+    "traits": ["attackDamage", "dashes", "crowdControl", "areaDamage", "lowCooldowns"],
+    "role": "Charging fighter",
+    "summary": "Gains attack damage from move speed; his charge knocks back and his ult fears.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: spam Q in the middle of the fight.", "items": ["Spear of Shojin", "Death's Dance", "Sterak's Gage"]},
+      {"name": "Mana and haste", "when": "Long fights with Q on a short cooldown.", "items": ["Manamune", "Spear of Shojin", "Death's Dance"]},
+      {"name": "Lethality", "when": "Squishy enemies to charge.", "items": ["Hubris", "Eclipse", "Serylda's Grudge"]}
+    ]
+  },
+  "Heimerdinger": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "summons", "areaDamage", "crowdControl", "immobile", "sustainedDamage"],
+    "role": "Turret mage, zone",
+    "summary": "Turrets hold an area for him; grenade stuns and his ult upgrades one spell.",
+    "builds": [
+      {"name": "Burn", "when": "Turrets and rockets hit a front line over time.", "items": ["Blackfire Torch", "Liandry's Torment", "Rylai's Crystal Scepter"]},
+      {"name": "Burst", "when": "Squishy enemies caught by the grenade.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Survival", "when": "Divers jump past your turrets.", "items": ["Liandry's Torment", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Hwei": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "poke", "longRange", "areaDamage", "crowdControl", "immobile", "shielder"],
+    "role": "Artillery mage, versatile",
+    "summary": "Ten spells across damage, utility and control books; long-range area damage.",
+    "builds": [
+      {"name": "Burn", "when": "Area spells hit several enemies over time.", "items": ["Blackfire Torch", "Liandry's Torment", "Rabadon's Deathcap"]},
+      {"name": "Burst poke", "when": "Squishy enemies at long range.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks health and magic resist.", "items": ["Liandry's Torment", "Void Staff", "Rylai's Crystal Scepter"]}
+    ]
+  },
+  "Illaoi": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "health"],
+    "traits": ["attackDamage", "areaDamage", "summons", "sustainedDamage"],
+    "role": "Juggernaut, tentacles",
+    "summary": "Tentacles slam around her; her ult spawns one per champion hit.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: damage with enough health to stay.", "items": ["Black Cleaver", "Sundered Sky", "Sterak's Gage"]},
+      {"name": "Health stacking", "when": "You are the front line.", "items": ["Heartsteel", "Spirit Visage", "Unending Despair"]},
+      {"name": "Lethality", "when": "Squishy enemies that fight inside your ult.", "items": ["Hubris", "Serylda's Grudge", "Death's Dance"]}
+    ]
+  },
+  "Irelia": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "attack speed"],
+    "traits": ["attackDamage", "onHit", "dashes", "crowdControl", "autoAttacker", "sustainedDamage"],
+    "role": "Diving skirmisher, resets",
+    "summary": "Bladesurge resets on marked or dying targets; full stacks add on-hit damage.",
+    "builds": [
+      {"name": "On-hit", "when": "Standard: attack speed and healing.", "items": ["Blade of The Ruined King", "Sundered Sky", "Death's Dance"]},
+      {"name": "Durable", "when": "You get focused after dashing in.", "items": ["Blade of The Ruined King", "Death's Dance", "Jak'Sho, The Protean"]},
+      {"name": "Anti-magic", "when": "Enemy deals mostly magic damage.", "items": ["Blade of The Ruined King", "Wit's End", "Maw of Malmortius"]}
+    ]
+  },
+  "Ivern": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "heal and shield power"],
+    "traits": ["shielder", "summons", "crowdControl"],
+    "role": "Enchanter, summons Daisy",
+    "summary": "Shields allies, roots with a vine allies can dash to, and summons Daisy.",
+    "builds": [
+      {"name": "Enchanter", "when": "Team has carries to shield.", "items": ["Moonstone Renewer", "Ardent Censer", "Staff of Flowing Water"]},
+      {"name": "AP Daisy", "when": "Team needs damage; Daisy and shield blast scale with AP.", "items": ["Malignance", "Rylai's Crystal Scepter", "Liandry's Torment"]},
+      {"name": "Team utility", "when": "Team fights grouped.", "items": ["Locket of the Iron Solari", "Redemption", "Dawncore"]}
+    ]
+  },
+  "Janna": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "heal and shield power", "move speed"],
+    "traits": ["shielder", "healer", "crowdControl"],
+    "role": "Enchanter, disengage",
+    "summary": "Shield adds attack damage, tornado knocks up, and her ult pushes away and heals.",
+    "builds": [
+      {"name": "Enchanter", "when": "Team has attack-based carries.", "items": ["Moonstone Renewer", "Ardent Censer", "Dawncore"]},
+      {"name": "Poke", "when": "Team needs damage more than shields.", "items": ["Luden's Echo", "Horizon Focus", "Shadowflame"]},
+      {"name": "Team utility", "when": "Team fights grouped.", "items": ["Imperial Mandate", "Redemption", "Locket of the Iron Solari"]}
+    ]
+  },
+  "JarvanIV": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "health"],
+    "traits": ["attackDamage", "dashes", "crowdControl", "burst"],
+    "role": "Diving fighter, engage",
+    "summary": "Flag and lance pull him in with a knock-up; his ult walls enemies in.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy targets to trap in the ult.", "items": ["Hubris", "The Collector", "Axiom Arc"]},
+      {"name": "Bruiser", "when": "You engage and need to survive it.", "items": ["Sundered Sky", "Black Cleaver", "Sterak's Gage"]},
+      {"name": "Tank", "when": "Team has no front line.", "items": ["Heartsteel", "Sunfire Aegis", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Jax": {
+    "damage": "mixed", "range": "melee", "scalesWith": ["AD", "attack speed", "AP"],
+    "traits": ["mixedDamage", "autoAttacker", "onHit", "dashes", "crowdControl", "sustainedDamage"],
+    "role": "Duelist, attack speed",
+    "summary": "Attacks speed up as he fights; Counter Strike dodges attacks then stuns.",
+    "builds": [
+      {"name": "Sheen fighter", "when": "Standard duelling.", "items": ["Trinity Force", "Sundered Sky", "Death's Dance"]},
+      {"name": "On-hit", "when": "Long fights against high health.", "items": ["Blade of The Ruined King", "Wit's End", "Death's Dance"]},
+      {"name": "AP hybrid", "when": "Team lacks magic damage; W and R scale with AP.", "items": ["Nashor's Tooth", "Lich Bane", "Zhonya's Hourglass"]}
+    ]
+  },
+  "Jayce": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "ability haste"],
+    "traits": ["attackDamage", "poke", "burst", "dashes", "crowdControl", "longRange"],
+    "role": "Poke fighter, two forms",
+    "summary": "Cannon form pokes with a sped-up orb; hammer form leaps in and knocks back.",
+    "builds": [
+      {"name": "Lethality poke", "when": "Squishy enemies at range.", "items": ["Eclipse", "Manamune", "Serylda's Grudge"]},
+      {"name": "Burst", "when": "You follow poke with a hammer dive.", "items": ["Hubris", "The Collector", "Voltaic Cyclosword"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Manamune", "Black Cleaver", "Lord Dominik's Regards"]}
+    ]
+  },
+  "Jhin": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "immobile", "longRange", "executes"],
+    "role": "Marksman, four shots",
+    "summary": "Fixed attack rate turns attack speed into damage; the fourth shot always crits.",
+    "builds": [
+      {"name": "Crit", "when": "Standard: big single shots.", "items": ["The Collector", "Infinity Edge", "Rapid Firecannon"]},
+      {"name": "Lethality", "when": "Squishy enemies; W and R from far away.", "items": ["Hubris", "The Collector", "Lord Dominik's Regards"]},
+      {"name": "Lifesteal", "when": "You get poked down between fights.", "items": ["Bloodthirster", "Infinity Edge", "Rapid Firecannon"]}
+    ]
+  },
+  "Jinx": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "attack speed", "crit"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "immobile", "areaDamage", "longRange"],
+    "role": "Marksman, resets",
+    "summary": "Rockets splash at long range; a takedown gives a large speed burst.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage behind a front line.", "items": ["Yun Tal Wildarrows", "Runaan's Hurricane", "Infinity Edge"]},
+      {"name": "Lethality start", "when": "Squishy enemies and early kills.", "items": ["The Collector", "Runaan's Hurricane", "Infinity Edge"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks health.", "items": ["Kraken Slayer", "Runaan's Hurricane", "Lord Dominik's Regards"]}
+    ]
+  },
+  "KSante": {
+    "damage": "physical", "range": "melee", "scalesWith": ["health", "armor", "magic resist"],
+    "traits": ["tank", "crowdControl", "dashes", "healthScaling", "shielder"],
+    "role": "Tank, turns duelist",
+    "summary": "Tank with knockbacks until his ult trades defences for damage.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the front line.", "items": ["Heartsteel", "Unending Despair", "Jak'Sho, The Protean"]},
+      {"name": "Slow tank", "when": "Enemies kite you.", "items": ["Iceborn Gauntlet", "Sunfire Aegis", "Jak'Sho, The Protean"]},
+      {"name": "Anti-attack", "when": "Enemy relies on attacks and crits.", "items": ["Randuin's Omen", "Thornmail", "Frozen Heart"]}
+    ]
+  },
+  "Kaisa": {
+    "damage": "mixed", "range": "ranged", "scalesWith": ["AD", "AP", "attack speed"],
+    "traits": ["mixedDamage", "autoAttacker", "onHit", "dashes", "stealth", "burst"],
+    "role": "Marksman, hybrid diver",
+    "summary": "Attacks stack Plasma for magic damage; her ult dashes to a marked champion.",
+    "builds": [
+      {"name": "On-hit", "when": "Standard attack-based damage.", "items": ["Kraken Slayer", "Guinsoo's Rageblade", "Nashor's Tooth"]},
+      {"name": "AP poke", "when": "Team has a front line; W pokes from long range.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Crit", "when": "Team needs physical damage.", "items": ["Statikk Shiv", "Infinity Edge", "Lord Dominik's Regards"]}
+    ]
+  },
+  "Kalista": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "attack speed"],
+    "traits": ["autoAttacker", "onHit", "attackDamage", "dashes", "executes", "sustainedDamage"],
+    "role": "Hopping marksman",
+    "summary": "Hops after every attack; Rend rips out stacked spears for escalating damage.",
+    "builds": [
+      {"name": "On-hit", "when": "Standard: fast attacks stack spears.", "items": ["Blade of The Ruined King", "Guinsoo's Rageblade", "Runaan's Hurricane"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks resistances.", "items": ["Blade of The Ruined King", "Terminus", "Guinsoo's Rageblade"]},
+      {"name": "Durable", "when": "Divers reach you despite the hops.", "items": ["Blade of The Ruined King", "Wit's End", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Karma": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "ability haste"],
+    "traits": ["abilityPower", "poke", "shielder", "crowdControl", "lowCooldowns"],
+    "role": "Poke mage, shields",
+    "summary": "Mantra empowers her next spell: a bigger Q, a root that heals, or a team shield.",
+    "builds": [
+      {"name": "Poke", "when": "Team needs damage; empowered Q is the main tool.", "items": ["Malignance", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Enchanter", "when": "Team has carries to shield and speed up.", "items": ["Moonstone Renewer", "Ardent Censer", "Staff of Flowing Water"]},
+      {"name": "Team utility", "when": "Team fights grouped.", "items": ["Imperial Mandate", "Shurelya's Battlesong", "Redemption"]}
+    ]
+  },
+  "Karthus": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "areaDamage", "sustainedDamage", "immobile", "ultReliant", "lowCooldowns"],
+    "role": "Sustained mage, global ult",
+    "summary": "Spams delayed blasts, keeps casting after death, and his ult hits every enemy.",
+    "builds": [
+      {"name": "Burn", "when": "Standard: constant area damage.", "items": ["Blackfire Torch", "Liandry's Torment", "Shadowflame"]},
+      {"name": "Ult burst", "when": "Squishy enemies; ult to finish.", "items": ["Malignance", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Anti-tank", "when": "Enemy stacks health and magic resist.", "items": ["Liandry's Torment", "Void Staff", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Kassadin": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "mana"],
+    "traits": ["abilityPower", "burst", "dashes", "lowCooldowns"],
+    "role": "Blink assassin, scaling",
+    "summary": "Riftwalk blinks on a short cooldown; repeat casts cost more and hit harder.",
+    "builds": [
+      {"name": "Mana scaling", "when": "Standard: mana feeds repeated blinks.", "items": ["Rod of Ages", "Archangel's Staff", "Rabadon's Deathcap"]},
+      {"name": "Burst", "when": "Squishy back line.", "items": ["Lich Bane", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Survival", "when": "You get focused after blinking in.", "items": ["Rod of Ages", "Zhonya's Hourglass", "Void Staff"]}
+    ]
+  },
+  "Katarina": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "AD", "attack speed"],
+    "traits": ["burst", "abilityPower", "dashes", "manaless", "areaDamage", "onHit"],
+    "role": "Reset assassin",
+    "summary": "Takedowns cut her cooldowns; daggers and her spinning ult apply on-hit effects.",
+    "builds": [
+      {"name": "AP burst", "when": "Squishy enemies that clump.", "items": ["Hextech Rocketbelt", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "On-hit", "when": "Ult applies on-hit effects to three enemies.", "items": ["Blade of The Ruined King", "Kraken Slayer", "Terminus"]},
+      {"name": "Drain hybrid", "when": "You need healing to keep resetting.", "items": ["Riftmaker", "Nashor's Tooth", "Zhonya's Hourglass"]}
+    ]
+  },
+  "Kayle": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "attack speed"],
+    "traits": ["abilityPower", "autoAttacker", "onHit", "healer", "immobile", "sustainedDamage"],
+    "role": "Scaling attacker, hybrid",
+    "summary": "Melee early, then ranged with area attacks; her ult makes one ally invulnerable.",
+    "builds": [
+      {"name": "AP on-hit", "when": "Standard: attack speed with AP.", "items": ["Nashor's Tooth", "Guinsoo's Rageblade", "Rabadon's Deathcap"]},
+      {"name": "AD on-hit", "when": "Team lacks physical damage.", "items": ["Blade of The Ruined King", "Guinsoo's Rageblade", "Terminus"]},
+      {"name": "AP burst", "when": "Squishy enemies; spells and the empowered attack.", "items": ["Nashor's Tooth", "Lich Bane", "Shadowflame"]}
+    ]
+  },
+  "Kayn": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD"],
+    "traits": ["attackDamage", "dashes", "burst"],
+    "role": "Diver, two paths",
+    "summary": "Walks through walls, then transforms into an assassin or a drain fighter.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies; assassin form.", "items": ["Hubris", "The Collector", "Axiom Arc"]},
+      {"name": "Drain fighter", "when": "Tanky enemies; darkin form.", "items": ["Eclipse", "Spear of Shojin", "Death's Dance"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Black Cleaver", "Serylda's Grudge", "Sterak's Gage"]}
+    ]
+  },
+  "Kennen": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "crowdControl", "areaDamage", "energy", "burst", "ultReliant", "onHit"],
+    "role": "Engage mage, area stun",
+    "summary": "Three marks stun; his storm ult marks everyone around him.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies that clump.", "items": ["Hextech Rocketbelt", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Dive and stall", "when": "You run in first and get focused.", "items": ["Hextech Rocketbelt", "Zhonya's Hourglass", "Rabadon's Deathcap"]},
+      {"name": "Attack speed", "when": "W marks on attacks; you stay at range.", "items": ["Nashor's Tooth", "Shadowflame", "Zhonya's Hourglass"]}
+    ]
+  },
+  "Khazix": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD"],
+    "traits": ["attackDamage", "burst", "dashes", "stealth"],
+    "role": "Assassin, isolation",
+    "summary": "Extra damage to isolated targets; leaps in and turns invisible with his ult.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies caught alone.", "items": ["Hubris", "The Collector", "Serylda's Grudge"]},
+      {"name": "Poke spikes", "when": "Fights are grouped; evolved W pokes.", "items": ["Manamune", "Eclipse", "Serylda's Grudge"]},
+      {"name": "Shield break", "when": "Enemy has shields or one key spell to block.", "items": ["Edge of Night", "Serpent's Fang", "The Collector"]}
+    ]
+  },
+  "Kindred": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "attack speed", "crit"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "onHit", "dashes", "stacking", "healer"],
+    "role": "Marksman, marks",
+    "summary": "Completed hunts permanently add power; her ult zone prevents all deaths.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "On-hit", "when": "Enemy front line stacks health.", "items": ["Blade of The Ruined King", "Kraken Slayer", "Wit's End"]},
+      {"name": "Mixed crit", "when": "Tanks and squishies both.", "items": ["Blade of The Ruined King", "The Collector", "Infinity Edge"]}
+    ]
+  },
+  "Kled": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "health", "attack speed"],
+    "traits": ["attackDamage", "dashes", "manaless", "crowdControl", "sustainedDamage"],
+    "role": "Mounted fighter, engage",
+    "summary": "Skaarl absorbs damage as a second health bar; his ult charges in with the team.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: health and damage.", "items": ["Titanic Hydra", "Black Cleaver", "Death's Dance"]},
+      {"name": "Health stacking", "when": "You are the engage and front line.", "items": ["Heartsteel", "Titanic Hydra", "Overlord's Bloodmail"]},
+      {"name": "Lethality", "when": "Squishy enemies to charge.", "items": ["Hubris", "Eclipse", "Serylda's Grudge"]}
+    ]
+  },
+  "KogMaw": {
+    "damage": "mixed", "range": "ranged", "scalesWith": ["attack speed", "AD", "AP"],
+    "traits": ["mixedDamage", "autoAttacker", "onHit", "immobile", "longRange", "sustainedDamage"],
+    "role": "Marksman, anti-tank",
+    "summary": "W adds range and max-health magic damage on hit; his ult is artillery.",
+    "builds": [
+      {"name": "On-hit", "when": "Standard: fast attacks melt health.", "items": ["Blade of The Ruined King", "Guinsoo's Rageblade", "Runaan's Hurricane"]},
+      {"name": "Magic on-hit", "when": "Enemy stacks armor.", "items": ["Guinsoo's Rageblade", "Wit's End", "Terminus"]},
+      {"name": "AP artillery", "when": "Team has a front line; you poke with the ult.", "items": ["Luden's Echo", "Malignance", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Leblanc": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "dashes", "crowdControl"],
+    "role": "Burst assassin, mobile",
+    "summary": "Dashes in and back, detonates her sigil, and copies a spell with her ult.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Anti-magic resist", "when": "Enemies buy magic resist.", "items": ["Luden's Echo", "Stormsurge", "Void Staff"]},
+      {"name": "Survival", "when": "You get caught after dashing in.", "items": ["Luden's Echo", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "LeeSin": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD"],
+    "traits": ["attackDamage", "dashes", "energy", "crowdControl", "burst", "shielder"],
+    "role": "Mobile fighter, energy",
+    "summary": "Dashes to marked enemies and allies; his kick launches a target into others.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Eclipse"]},
+      {"name": "Bruiser", "when": "You dive and need to survive.", "items": ["Eclipse", "Sundered Sky", "Death's Dance"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Black Cleaver", "Sundered Sky", "Sterak's Gage"]}
+    ]
+  },
+  "Leona": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "armor", "magic resist"],
+    "traits": ["tank", "crowdControl", "dashes"],
+    "role": "Engage tank, stuns",
+    "summary": "Dashes to an enemy, stuns with her shield, and her ult stuns an area from range.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the engage and front line.", "items": ["Heartsteel", "Warmog's Armor", "Unending Despair"]},
+      {"name": "Team utility", "when": "Your team has carries to protect.", "items": ["Locket of the Iron Solari", "Knight's Vow", "Zeke's Convergence"]},
+      {"name": "Anti-attack", "when": "Enemy relies on attacks and healing.", "items": ["Thornmail", "Frozen Heart", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Lillia": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "move speed", "ability haste"],
+    "traits": ["abilityPower", "damageOverTime", "areaDamage", "crowdControl", "sustainedDamage", "lowCooldowns"],
+    "role": "Kiting mage, burn",
+    "summary": "Spells burn max health and build move speed; her ult sleeps marked enemies.",
+    "builds": [
+      {"name": "Burn", "when": "Standard: burn while circling.", "items": ["Blackfire Torch", "Liandry's Torment", "Rylai's Crystal Scepter"]},
+      {"name": "Drain", "when": "You stay in the middle of the fight.", "items": ["Liandry's Torment", "Riftmaker", "Cosmic Drive"]},
+      {"name": "Stall", "when": "You get focused while the sleep lands.", "items": ["Liandry's Torment", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Lissandra": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "crowdControl", "areaDamage", "dashes", "burst"],
+    "role": "Control mage, engage",
+    "summary": "Claw moves her in, W roots around her, and her ult stuns one enemy.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies that clump.", "items": ["Malignance", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Dive and stall", "when": "You go in first and get focused.", "items": ["Hextech Rocketbelt", "Zhonya's Hourglass", "Rabadon's Deathcap"]},
+      {"name": "Poke", "when": "Fights are slow; Q passes through the first target.", "items": ["Luden's Echo", "Shadowflame", "Void Staff"]}
+    ]
+  },
+  "Locke": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "attack speed"],
+    "traits": ["abilityPower", "onHit", "dashes", "executes", "burst"],
+    "role": "Melee assassin, on-hit",
+    "summary": "Attacks add magic damage that grows on low targets; his ult can execute.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies.", "items": ["Lich Bane", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Attack speed", "when": "Longer fights using on-hit damage.", "items": ["Nashor's Tooth", "Lich Bane", "Zhonya's Hourglass"]},
+      {"name": "Anti-magic resist", "when": "Enemies buy magic resist.", "items": ["Stormsurge", "Void Staff", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Lucian": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit", "ability haste"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "dashes", "burst", "shortRange"],
+    "role": "Marksman, short range",
+    "summary": "Every ability makes his next attack a double shot; his dash resets from them.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "Cooldown crit", "when": "You chain abilities and double shots.", "items": ["Essence Reaver", "Navori Flickerblade", "Infinity Edge"]},
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Axiom Arc"]}
+    ]
+  },
+  "Lulu": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "heal and shield power"],
+    "traits": ["shielder", "crowdControl", "immobile"],
+    "role": "Enchanter, protect one",
+    "summary": "Polymorphs a diver, shields an ally, and her ult adds health and a knock-up.",
+    "builds": [
+      {"name": "Enchanter", "when": "Team has an attack-based carry.", "items": ["Moonstone Renewer", "Ardent Censer", "Staff of Flowing Water"]},
+      {"name": "Team utility", "when": "Team fights grouped.", "items": ["Locket of the Iron Solari", "Redemption", "Dawncore"]},
+      {"name": "AP poke", "when": "Team needs damage more than shields.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Lux": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "poke", "longRange", "crowdControl", "shielder", "immobile"],
+    "role": "Burst mage, long range",
+    "summary": "Binds up to two enemies, then bursts with a slow zone and a long laser.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies; a bind means a kill.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Ult uptime", "when": "You want the laser as often as possible.", "items": ["Malignance", "Horizon Focus", "Rabadon's Deathcap"]},
+      {"name": "Enchanter", "when": "Team needs shields more than damage.", "items": ["Moonstone Renewer", "Staff of Flowing Water", "Dawncore"]}
+    ]
+  },
+  "Malphite": {
+    "damage": "magic", "range": "melee", "scalesWith": ["armor", "AP", "health"],
+    "traits": ["tank", "crowdControl", "areaDamage", "ultReliant", "dashes"],
+    "role": "Engage tank, area knock-up",
+    "summary": "Ult charges in and knocks up an area; E scales with armor and slows attacks.",
+    "builds": [
+      {"name": "Armor tank", "when": "Enemy deals physical damage.", "items": ["Sunfire Aegis", "Thornmail", "Frozen Heart"]},
+      {"name": "AP burst", "when": "Squishy enemies that clump.", "items": ["Malignance", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Mixed tank", "when": "Enemy deals magic damage too.", "items": ["Heartsteel", "Kaenic Rookern", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Malzahar": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "damageOverTime", "summons", "crowdControl", "immobile", "sustainedDamage"],
+    "role": "Burn mage, suppression",
+    "summary": "Spreading damage over time, voidlings, and an ult that suppresses one champion.",
+    "builds": [
+      {"name": "Burn", "when": "Standard: damage over time and slows.", "items": ["Blackfire Torch", "Liandry's Torment", "Rylai's Crystal Scepter"]},
+      {"name": "Ult uptime", "when": "You want the suppression often.", "items": ["Malignance", "Liandry's Torment", "Rabadon's Deathcap"]},
+      {"name": "Anti-tank", "when": "Enemy stacks health and magic resist.", "items": ["Liandry's Torment", "Void Staff", "Rylai's Crystal Scepter"]}
+    ]
+  },
+  "Maokai": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "AP"],
+    "traits": ["tank", "crowdControl", "dashes", "poke", "areaDamage"],
+    "role": "Engage tank, saplings",
+    "summary": "Dashes to root a target, pokes with saplings, and his ult roots a wide line.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the front line.", "items": ["Heartsteel", "Unending Despair", "Spirit Visage"]},
+      {"name": "Sapling poke", "when": "Fights are slow; saplings do the damage.", "items": ["Liandry's Torment", "Malignance", "Rabadon's Deathcap"]},
+      {"name": "Team utility", "when": "Your team has carries to protect.", "items": ["Locket of the Iron Solari", "Knight's Vow", "Redemption"]}
+    ]
+  },
+  "MasterYi": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "attack speed", "crit"],
+    "traits": ["autoAttacker", "onHit", "attackDamage", "dashes", "crit", "sustainedDamage"],
+    "role": "Attack-speed skirmisher",
+    "summary": "Alpha Strike makes him untargetable; attacks add true damage.",
+    "builds": [
+      {"name": "On-hit", "when": "Standard: fast attacks with true damage.", "items": ["Blade of The Ruined King", "Guinsoo's Rageblade", "Wit's End"]},
+      {"name": "Crit", "when": "Squishy enemies.", "items": ["The Collector", "Infinity Edge", "Navori Flickerblade"]},
+      {"name": "Durable", "when": "You get focused mid-fight.", "items": ["Blade of The Ruined King", "Death's Dance", "Guardian Angel"]}
+    ]
+  },
+  "Mel": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "poke", "executes", "crowdControl"],
+    "role": "Burst mage, reflect",
+    "summary": "Ability hits stack Overwhelm, which executes; W reflects enemy projectiles.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Burn", "when": "Enemy front line stacks health.", "items": ["Blackfire Torch", "Liandry's Torment", "Void Staff"]},
+      {"name": "Survival", "when": "Divers reach you.", "items": ["Luden's Echo", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Milio": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "heal and shield power"],
+    "traits": ["healer", "shielder", "immobile"],
+    "role": "Enchanter, range boost",
+    "summary": "Zone heals and adds attack range, shield has two charges, ult cleanses allies.",
+    "builds": [
+      {"name": "Enchanter", "when": "Team has attack-based carries.", "items": ["Moonstone Renewer", "Ardent Censer", "Staff of Flowing Water"]},
+      {"name": "Team utility", "when": "Team fights grouped.", "items": ["Redemption", "Dawncore", "Locket of the Iron Solari"]},
+      {"name": "Poke", "when": "Team needs damage more than healing.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]}
+    ]
+  },
+  "MissFortune": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit", "AP"],
+    "traits": ["attackDamage", "crit", "areaDamage", "immobile", "ultReliant", "autoAttacker"],
+    "role": "Marksman, area ult",
+    "summary": "Bullet Time channels waves into a cone and can crit; E slows an area.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "Lethality ult", "when": "Squishy enemies that clump for the ult.", "items": ["Hubris", "The Collector", "Axiom Arc"]},
+      {"name": "AP burn", "when": "Team lacks magic damage; E applies burns.", "items": ["Blackfire Torch", "Liandry's Torment", "Rylai's Crystal Scepter"]}
+    ]
+  },
+  "MonkeyKing": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "health"],
+    "traits": ["attackDamage", "dashes", "crowdControl", "stealth", "areaDamage", "burst"],
+    "role": "Diving fighter, knock-ups",
+    "summary": "Clone and invisibility fake out enemies; his spinning ult knocks up twice.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies that clump.", "items": ["Hubris", "The Collector", "Death's Dance"]},
+      {"name": "Bruiser", "when": "You engage and need to survive it.", "items": ["Black Cleaver", "Sundered Sky", "Sterak's Gage"]},
+      {"name": "Tank", "when": "Team has no front line.", "items": ["Heartsteel", "Warmog's Armor", "Overlord's Bloodmail"]}
+    ]
+  },
+  "Mordekaiser": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "health"],
+    "traits": ["abilityPower", "immobile", "sustainedDamage", "areaDamage", "manaless"],
+    "role": "Juggernaut, isolates one",
+    "summary": "Damage aura after three hits; his ult isolates one enemy and steals stats.",
+    "builds": [
+      {"name": "AP bruiser", "when": "Standard: damage and health.", "items": ["Riftmaker", "Liandry's Torment", "Rylai's Crystal Scepter"]},
+      {"name": "Health stacking", "when": "You are the front line.", "items": ["Heartsteel", "Unending Despair", "Spirit Visage"]},
+      {"name": "Durable AP", "when": "You get focused before the ult.", "items": ["Rylai's Crystal Scepter", "Zhonya's Hourglass", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Morgana": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "crowdControl", "areaDamage", "damageOverTime", "shielder", "immobile"],
+    "role": "Control mage, spell shield",
+    "summary": "Long root, a damage pool, a shield that blocks crowd control, and a stun ult.",
+    "builds": [
+      {"name": "Burn", "when": "Standard: pool damage over time.", "items": ["Blackfire Torch", "Liandry's Torment", "Rylai's Crystal Scepter"]},
+      {"name": "Dive and stall", "when": "You walk in with the ult.", "items": ["Zhonya's Hourglass", "Liandry's Torment", "Rylai's Crystal Scepter"]},
+      {"name": "Team utility", "when": "Team needs shields more than damage.", "items": ["Imperial Mandate", "Redemption", "Zhonya's Hourglass"]}
+    ]
+  },
+  "Naafiri": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD"],
+    "traits": ["attackDamage", "burst", "dashes", "summons"],
+    "role": "Pack assassin",
+    "summary": "Packmates attack whatever she hits; she dashes in with E and her ult.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Serylda's Grudge"]},
+      {"name": "Bruiser", "when": "You get focused after the dive.", "items": ["Eclipse", "Black Cleaver", "Death's Dance"]},
+      {"name": "Shield break", "when": "Enemy has shields or a key spell to block.", "items": ["Edge of Night", "Serpent's Fang", "Axiom Arc"]}
+    ]
+  },
+  "Nami": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "heal and shield power"],
+    "traits": ["healer", "crowdControl", "immobile"],
+    "role": "Enchanter, engage ult",
+    "summary": "Bubble stuns, a bouncing heal, attack buffs for an ally, and a wave knock-up.",
+    "builds": [
+      {"name": "Enchanter", "when": "Team has attack-based carries.", "items": ["Moonstone Renewer", "Ardent Censer", "Staff of Flowing Water"]},
+      {"name": "Team utility", "when": "Team fights grouped; E marks many enemies.", "items": ["Imperial Mandate", "Redemption", "Dawncore"]},
+      {"name": "Poke", "when": "Team needs damage more than healing.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Nasus": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "health", "AP"],
+    "traits": ["attackDamage", "stacking", "immobile", "sustainedDamage"],
+    "role": "Scaling juggernaut",
+    "summary": "Q gains permanent damage from kills; Wither slows movement and attack speed.",
+    "builds": [
+      {"name": "Sheen tank", "when": "Standard: Q damage with resistances.", "items": ["Trinity Force", "Frozen Heart", "Spirit Visage"]},
+      {"name": "AP burn", "when": "Few minions to stack on; E and R scale with AP.", "items": ["Blackfire Torch", "Liandry's Torment", "Rylai's Crystal Scepter"]},
+      {"name": "Full tank", "when": "You are the front line.", "items": ["Heartsteel", "Thornmail", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Nautilus": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "armor"],
+    "traits": ["tank", "crowdControl", "dashes"],
+    "role": "Engage tank, crowd control",
+    "summary": "Hook, a root on his first attack per target, and an ult that knocks up a line.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the engage and front line.", "items": ["Heartsteel", "Warmog's Armor", "Unending Despair"]},
+      {"name": "Team utility", "when": "Your team has carries to protect.", "items": ["Locket of the Iron Solari", "Knight's Vow", "Zeke's Convergence"]},
+      {"name": "Anti-attack", "when": "Enemy relies on attacks and healing.", "items": ["Thornmail", "Frozen Heart", "Spirit Visage"]}
+    ]
+  },
+  "Neeko": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "crowdControl", "areaDamage", "stealth", "onHit"],
+    "role": "Burst mage, area engage",
+    "summary": "Disguises as an ally, roots a line, and her ult stuns everything around her.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies that clump.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Dive and stall", "when": "You walk in with the ult.", "items": ["Hextech Rocketbelt", "Zhonya's Hourglass", "Rabadon's Deathcap"]},
+      {"name": "On-hit", "when": "W adds magic damage every third attack.", "items": ["Nashor's Tooth", "Lich Bane", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Nidalee": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "poke", "longRange", "dashes", "healer", "executes"],
+    "role": "Poke mage, two forms",
+    "summary": "Spears hit harder the farther they fly; cougar form pounces on low targets.",
+    "builds": [
+      {"name": "Poke", "when": "Standard: long spears.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Anti-magic resist", "when": "Enemies buy magic resist.", "items": ["Luden's Echo", "Stormsurge", "Void Staff"]},
+      {"name": "Enchanter", "when": "Team has attack-based carries; E heals and speeds.", "items": ["Moonstone Renewer", "Ardent Censer", "Dawncore"]}
+    ]
+  },
+  "Nilah": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "crit"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "dashes", "areaDamage"],
+    "role": "Melee marksman",
+    "summary": "Short-range crit attacker; W dodges attacks and her ult pulls enemies in.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "Lifesteal", "when": "You fight in melee and need healing.", "items": ["Bloodthirster", "Infinity Edge", "Immortal Shieldbow"]},
+      {"name": "Cooldown crit", "when": "You want E and W more often.", "items": ["Essence Reaver", "Navori Flickerblade", "Infinity Edge"]}
+    ]
+  },
+  "Nocturne": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "attack speed"],
+    "traits": ["attackDamage", "autoAttacker", "dashes", "crowdControl", "ultReliant"],
+    "role": "Diving assassin",
+    "summary": "Ult cuts enemy vision and launches him at one target; tether fears.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Axiom Arc"]},
+      {"name": "Bruiser", "when": "You dive and need to survive.", "items": ["Stridebreaker", "Black Cleaver", "Death's Dance"]},
+      {"name": "On-hit", "when": "Enemy front line stacks health.", "items": ["Blade of The Ruined King", "Kraken Slayer", "Sterak's Gage"]}
+    ]
+  },
+  "Nunu": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "health"],
+    "traits": ["abilityPower", "crowdControl", "areaDamage", "burst", "ultReliant"],
+    "role": "Engage mage, snowball",
+    "summary": "Rolls a growing snowball for a knock-up; channels a large area blast.",
+    "builds": [
+      {"name": "AP burst", "when": "Squishy enemies that clump.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Tank", "when": "Team has no front line.", "items": ["Heartsteel", "Sunfire Aegis", "Unending Despair"]},
+      {"name": "Dive and stall", "when": "You channel the ult in the middle.", "items": ["Hextech Rocketbelt", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Olaf": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "attack speed", "health"],
+    "traits": ["attackDamage", "autoAttacker", "immobile", "sustainedDamage"],
+    "role": "Juggernaut, unstoppable",
+    "summary": "Attack speed and lifesteal rise as he loses health; his ult ignores disables.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: run at the back line.", "items": ["Stridebreaker", "Experimental Hexplate", "Death's Dance"]},
+      {"name": "Drain", "when": "Long fights at low health.", "items": ["Blade of The Ruined King", "Sundered Sky", "Spirit Visage"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Black Cleaver", "Blade of The Ruined King", "Sterak's Gage"]}
+    ]
+  },
+  "Orianna": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "areaDamage", "crowdControl", "shielder", "immobile", "ultReliant"],
+    "role": "Control mage, ball",
+    "summary": "Moves a ball that damages, shields and slows; her ult pulls enemies to it.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies that clump.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Ult uptime", "when": "You want Shockwave every fight.", "items": ["Malignance", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Survival", "when": "Divers reach you.", "items": ["Luden's Echo", "Zhonya's Hourglass", "Void Staff"]}
+    ]
+  },
+  "Ornn": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "armor", "magic resist"],
+    "traits": ["tank", "crowdControl", "dashes", "areaDamage"],
+    "role": "Engage tank, forge",
+    "summary": "Gains extra resistances from items; his ult ram knocks up twice.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the front line.", "items": ["Heartsteel", "Warmog's Armor", "Unending Despair"]},
+      {"name": "Burn tank", "when": "You stand in the middle of the fight.", "items": ["Sunfire Aegis", "Thornmail", "Jak'Sho, The Protean"]},
+      {"name": "Anti-magic", "when": "Enemy deals mostly magic damage.", "items": ["Hollow Radiance", "Kaenic Rookern", "Force of Nature"]}
+    ]
+  },
+  "Pantheon": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD"],
+    "traits": ["attackDamage", "burst", "dashes", "crowdControl"],
+    "role": "Diving fighter, burst",
+    "summary": "Stuns with a dash, blocks damage from the front, and drops in with his ult.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Eclipse"]},
+      {"name": "Bruiser", "when": "You dive and need to survive.", "items": ["Eclipse", "Black Cleaver", "Death's Dance"]},
+      {"name": "Spear poke", "when": "Fights are slow; thrown Q does the work.", "items": ["Eclipse", "Spear of Shojin", "Serylda's Grudge"]}
+    ]
+  },
+  "Poppy": {
+    "damage": "physical", "range": "melee", "scalesWith": ["health", "armor", "AD"],
+    "traits": ["tank", "crowdControl", "dashes"],
+    "role": "Tank, anti-dash",
+    "summary": "W stops enemy dashes, E stuns against walls, and her ult knocks enemies away.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the front line.", "items": ["Heartsteel", "Unending Despair", "Warmog's Armor"]},
+      {"name": "Bruiser", "when": "Team needs damage from you.", "items": ["Trinity Force", "Sundered Sky", "Sterak's Gage"]},
+      {"name": "Anti-attack", "when": "Enemy relies on attacks and healing.", "items": ["Thornmail", "Randuin's Omen", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Pyke": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD"],
+    "traits": ["attackDamage", "executes", "dashes", "stealth", "crowdControl", "burst"],
+    "role": "Execute assassin, hook",
+    "summary": "Hooks and stuns, then his ult executes low enemies and recasts on a kill.",
+    "builds": [
+      {"name": "Lethality", "when": "Standard: execute threshold scales with it.", "items": ["Hubris", "Axiom Arc", "The Collector"]},
+      {"name": "Mobility", "when": "You roam for hooks.", "items": ["Youmuu's Ghostblade", "Voltaic Cyclosword", "Edge of Night"]},
+      {"name": "Armor break", "when": "Enemies buy armor.", "items": ["Hubris", "Serylda's Grudge", "Axiom Arc"]}
+    ]
+  },
+  "Qiyana": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD"],
+    "traits": ["attackDamage", "burst", "dashes", "stealth", "crowdControl"],
+    "role": "Burst assassin",
+    "summary": "Enchants her weapon for a root, stealth or more damage; her ult stuns.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Axiom Arc"]},
+      {"name": "Armor break", "when": "Enemies buy armor.", "items": ["Hubris", "Serylda's Grudge", "Edge of Night"]},
+      {"name": "Area sustain", "when": "Fights are grouped and long.", "items": ["Profane Hydra", "Eclipse", "Death's Dance"]}
+    ]
+  },
+  "Quinn": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "dashes", "burst"],
+    "role": "Marksman, roaming",
+    "summary": "Marked targets take a burst attack; she dashes off targets and flies fast.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Edge of Night"]},
+      {"name": "Anti-heal", "when": "Enemy relies on healing.", "items": ["The Collector", "Infinity Edge", "Mortal Reminder"]}
+    ]
+  },
+  "Rakan": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "heal and shield power", "health"],
+    "traits": ["crowdControl", "dashes", "shielder", "healer"],
+    "role": "Engage support, mobile",
+    "summary": "Dashes in to knock up, charms with his ult, then flies back to shield an ally.",
+    "builds": [
+      {"name": "Tank", "when": "You are the engage.", "items": ["Heartsteel", "Winter's Approach", "Unending Despair"]},
+      {"name": "Enchanter", "when": "Team has carries to shield.", "items": ["Moonstone Renewer", "Redemption", "Dawncore"]},
+      {"name": "AP burst", "when": "Squishy enemies that clump.", "items": ["Hextech Rocketbelt", "Shadowflame", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Rammus": {
+    "damage": "magic", "range": "melee", "scalesWith": ["armor", "health"],
+    "traits": ["tank", "crowdControl", "dashes"],
+    "role": "Armor tank, taunt",
+    "summary": "Rolls in fast, taunts one enemy, and returns damage to attackers.",
+    "builds": [
+      {"name": "Armor tank", "when": "Enemy deals physical damage.", "items": ["Thornmail", "Sunfire Aegis", "Randuin's Omen"]},
+      {"name": "Full tank", "when": "Enemy damage is mixed.", "items": ["Heartsteel", "Thornmail", "Jak'Sho, The Protean"]},
+      {"name": "Anti-magic", "when": "Enemy deals mostly magic damage.", "items": ["Hollow Radiance", "Kaenic Rookern", "Thornmail"]}
+    ]
+  },
+  "RekSai": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "health"],
+    "traits": ["attackDamage", "dashes", "crowdControl", "manaless", "burst"],
+    "role": "Burrowing fighter",
+    "summary": "Burrows for a knock-up and tunnels; her ult lunges at a marked target.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: damage and health.", "items": ["Titanic Hydra", "Black Cleaver", "Sterak's Gage"]},
+      {"name": "Tank", "when": "You are the front line.", "items": ["Heartsteel", "Unending Despair", "Spirit Visage"]},
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "Eclipse", "Serylda's Grudge"]}
+    ]
+  },
+  "Rell": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "armor", "magic resist"],
+    "traits": ["tank", "crowdControl", "dashes", "areaDamage"],
+    "role": "Engage tank, area pull",
+    "summary": "Crashes down for a knock-up, stuns a line, and her ult drags enemies to her.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the engage and front line.", "items": ["Heartsteel", "Warmog's Armor", "Unending Despair"]},
+      {"name": "Team utility", "when": "Your team has carries to protect.", "items": ["Locket of the Iron Solari", "Knight's Vow", "Zeke's Convergence"]},
+      {"name": "Anti-attack", "when": "Enemy relies on attacks and crits.", "items": ["Randuin's Omen", "Thornmail", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Renata": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "heal and shield power", "ability haste"],
+    "traits": ["shielder", "crowdControl", "immobile"],
+    "role": "Enchanter, team ult",
+    "summary": "Roots and throws an enemy, delays an ally's death; her ult berserks enemies.",
+    "builds": [
+      {"name": "Team utility", "when": "Team fights grouped.", "items": ["Imperial Mandate", "Shurelya's Battlesong", "Redemption"]},
+      {"name": "Enchanter", "when": "Team has attack-based carries.", "items": ["Moonstone Renewer", "Ardent Censer", "Staff of Flowing Water"]},
+      {"name": "Ult uptime", "when": "You want the berserk wave often.", "items": ["Malignance", "Imperial Mandate", "Dawncore"]}
+    ]
+  },
+  "Renekton": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "health"],
+    "traits": ["attackDamage", "dashes", "crowdControl", "manaless", "areaDamage"],
+    "role": "Diving fighter, fury",
+    "summary": "Fury empowers one ability; dashes twice, stuns, and gains health with his ult.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: dive and heal with Q.", "items": ["Sundered Sky", "Eclipse", "Death's Dance"]},
+      {"name": "Health stacking", "when": "You are the front line.", "items": ["Heartsteel", "Sundered Sky", "Spirit Visage"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Black Cleaver", "Spear of Shojin", "Sterak's Gage"]}
+    ]
+  },
+  "Rengar": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "crit"],
+    "traits": ["attackDamage", "burst", "stealth", "manaless", "crit"],
+    "role": "Stealth assassin, leaps",
+    "summary": "Leaps from brush or from his ult's camouflage; ferocity empowers one ability.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Edge of Night"]},
+      {"name": "Crit", "when": "One empowered Q should kill.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "Bruiser", "when": "You get focused after the leap.", "items": ["Eclipse", "Sterak's Gage", "Death's Dance"]}
+    ]
+  },
+  "Riven": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "ability haste"],
+    "traits": ["attackDamage", "dashes", "crowdControl", "manaless", "lowCooldowns", "burst"],
+    "role": "Mobile fighter, combos",
+    "summary": "Three-part Q with a knock-up, a stun, a shield dash, and a ranged wave.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: haste and damage.", "items": ["Eclipse", "Sundered Sky", "Death's Dance"]},
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "Eclipse", "Serylda's Grudge"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Black Cleaver", "Spear of Shojin", "Sterak's Gage"]}
+    ]
+  },
+  "Rumble": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "areaDamage", "damageOverTime", "manaless", "sustainedDamage"],
+    "role": "Burn mage, short range",
+    "summary": "Flamethrower cone and a long line of fire as his ult; overheats instead of mana.",
+    "builds": [
+      {"name": "Burn", "when": "Standard: sustained area damage.", "items": ["Liandry's Torment", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Ult uptime", "when": "You want the fire line every fight.", "items": ["Malignance", "Liandry's Torment", "Shadowflame"]},
+      {"name": "Dive and stall", "when": "You stand in the middle with Q.", "items": ["Liandry's Torment", "Zhonya's Hourglass", "Riftmaker"]}
+    ]
+  },
+  "Ryze": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "mana"],
+    "traits": ["abilityPower", "sustainedDamage", "lowCooldowns", "crowdControl", "shortRange"],
+    "role": "Sustained mage, mana",
+    "summary": "Spells scale with bonus mana; other spells reset Q for constant casting.",
+    "builds": [
+      {"name": "Mana scaling", "when": "Standard: mana is damage.", "items": ["Rod of Ages", "Archangel's Staff", "Rabadon's Deathcap"]},
+      {"name": "Durable mana", "when": "You fight at short range and get dived.", "items": ["Rod of Ages", "Fimbulwinter", "Riftmaker"]},
+      {"name": "Anti-magic resist", "when": "Enemies buy magic resist.", "items": ["Rod of Ages", "Archangel's Staff", "Void Staff"]}
+    ]
+  },
+  "Samira": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit"],
+    "traits": ["attackDamage", "crit", "dashes", "areaDamage", "ultReliant", "shortRange"],
+    "role": "Diving marksman, combos",
+    "summary": "Builds a combo with varied hits to unlock an area ult; W destroys missiles.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "Lifesteal", "when": "You fight in melee and need healing.", "items": ["Bloodthirster", "Immortal Shieldbow", "Infinity Edge"]},
+      {"name": "Durable", "when": "You get focused after dashing in.", "items": ["The Collector", "Death's Dance", "Immortal Shieldbow"]}
+    ]
+  },
+  "Sejuani": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "armor", "magic resist"],
+    "traits": ["tank", "crowdControl", "dashes", "healthScaling"],
+    "role": "Engage tank, stuns",
+    "summary": "Charge knocks up, frost stacks stun, and her ult stuns from long range.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the engage and front line.", "items": ["Heartsteel", "Warmog's Armor", "Unending Despair"]},
+      {"name": "Burn tank", "when": "You stand in the middle of the fight.", "items": ["Sunfire Aegis", "Thornmail", "Jak'Sho, The Protean"]},
+      {"name": "Team utility", "when": "Your team has carries to protect.", "items": ["Locket of the Iron Solari", "Knight's Vow", "Abyssal Mask"]}
+    ]
+  },
+  "Senna": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit"],
+    "traits": ["autoAttacker", "attackDamage", "healer", "stacking", "longRange", "immobile", "crowdControl", "shielder", "stealth"],
+    "role": "Scaling marksman, healer",
+    "summary": "Collected souls permanently strengthen her; Q heals allies; her ult is global.",
+    "builds": [
+      {"name": "Crit", "when": "You are the main attack damage.", "items": ["The Collector", "Rapid Firecannon", "Infinity Edge"]},
+      {"name": "Enchanter", "when": "Team has another carry to support.", "items": ["Diadem of Songs", "Echoes of Helia", "Dawncore"]},
+      {"name": "Lethality", "when": "Squishy enemies; Q and R poke.", "items": ["Hubris", "The Collector", "Lord Dominik's Regards"]}
+    ]
+  },
+  "Seraphine": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "heal and shield power"],
+    "traits": ["abilityPower", "shielder", "healer", "crowdControl", "areaDamage", "immobile", "poke"],
+    "role": "Area mage, enchanter",
+    "summary": "Every third spell casts twice; her ult charms and extends through champions hit.",
+    "builds": [
+      {"name": "Burn", "when": "Team needs damage.", "items": ["Blackfire Torch", "Liandry's Torment", "Rylai's Crystal Scepter"]},
+      {"name": "Enchanter", "when": "Team has carries to shield and heal.", "items": ["Moonstone Renewer", "Staff of Flowing Water", "Dawncore"]},
+      {"name": "Ult uptime", "when": "You want the charm every fight.", "items": ["Malignance", "Rylai's Crystal Scepter", "Liandry's Torment"]}
+    ]
+  },
+  "Sett": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "health"],
+    "traits": ["attackDamage", "healthScaling", "crowdControl", "manaless"],
+    "role": "Juggernaut, true damage",
+    "summary": "Stores damage taken as Grit, then spends it on a shield and a true-damage punch.",
+    "builds": [
+      {"name": "Health stacking", "when": "Standard: more damage taken, bigger W.", "items": ["Heartsteel", "Overlord's Bloodmail", "Warmog's Armor"]},
+      {"name": "Bruiser", "when": "Team needs attack damage from you.", "items": ["Titanic Hydra", "Sterak's Gage", "Death's Dance"]},
+      {"name": "Speed", "when": "You get kited.", "items": ["Stridebreaker", "Sterak's Gage", "Dead Man's Plate"]}
+    ]
+  },
+  "Shaco": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "AP", "crit"],
+    "traits": ["attackDamage", "stealth", "burst", "summons", "crowdControl"],
+    "role": "Stealth assassin, traps",
+    "summary": "Blinks invisible for a guaranteed crit; boxes fear and his clone explodes.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Voltaic Cyclosword"]},
+      {"name": "Crit", "when": "One backstab should kill.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "AP boxes", "when": "Fights are slow; boxes and shivs scale with AP.", "items": ["Liandry's Torment", "Malignance", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Shen": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "armor", "magic resist"],
+    "traits": ["tank", "crowdControl", "dashes", "energy", "shielder", "healthScaling"],
+    "role": "Protective tank, energy",
+    "summary": "Taunts with a dash, blocks attacks in a zone; his ult shields a distant ally.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the front line.", "items": ["Heartsteel", "Unending Despair", "Warmog's Armor"]},
+      {"name": "Burn tank", "when": "You stand in the middle of the fight.", "items": ["Sunfire Aegis", "Thornmail", "Spirit Visage"]},
+      {"name": "Split damage", "when": "Team needs damage; Q scales with enemy health.", "items": ["Titanic Hydra", "Heartsteel", "Sterak's Gage"]}
+    ]
+  },
+  "Shyvana": {
+    "damage": "mixed", "range": "melee", "scalesWith": ["AP", "AD", "attack speed"],
+    "traits": ["mixedDamage", "areaDamage", "stacking", "manaless", "dashes"],
+    "role": "Dragon fighter, hybrid",
+    "summary": "Transforms and leaps in as a dragon; fireball scales with AP, attacks with AD.",
+    "builds": [
+      {"name": "AP fireball", "when": "Team has a front line; E pokes.", "items": ["Liandry's Torment", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Hybrid bruiser", "when": "You fight in the middle.", "items": ["Dusk and Dawn", "Riftmaker", "Death's Dance"]},
+      {"name": "Health stacking", "when": "Team has no front line.", "items": ["Heartsteel", "Riftmaker", "Spirit Visage"]}
+    ]
+  },
+  "Singed": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "health", "move speed"],
+    "traits": ["abilityPower", "damageOverTime", "crowdControl", "sustainedDamage", "tank"],
+    "role": "Kiting tank, poison",
+    "summary": "Leaves a poison trail, flings enemies behind him, and grounds with adhesive.",
+    "builds": [
+      {"name": "AP tank", "when": "Standard: health and poison damage.", "items": ["Rod of Ages", "Rylai's Crystal Scepter", "Liandry's Torment"]},
+      {"name": "Speed tank", "when": "You run through the enemy team.", "items": ["Rod of Ages", "Dead Man's Plate", "Force of Nature"]},
+      {"name": "Full damage", "when": "Team has a front line already.", "items": ["Liandry's Torment", "Riftmaker", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Sion": {
+    "damage": "physical", "range": "melee", "scalesWith": ["health", "AD"],
+    "traits": ["tank", "healthScaling", "stacking", "crowdControl"],
+    "role": "Scaling tank, engage",
+    "summary": "Kills add permanent max health; charged Q knocks up and his ult charges in.",
+    "builds": [
+      {"name": "Full tank", "when": "Standard: health stacks on health.", "items": ["Heartsteel", "Unending Despair", "Warmog's Armor"]},
+      {"name": "Lethality", "when": "Squishy enemies; a charged Q should kill.", "items": ["Hubris", "Eclipse", "Serylda's Grudge"]},
+      {"name": "Split damage", "when": "Team needs damage from the front line.", "items": ["Heartsteel", "Titanic Hydra", "Overlord's Bloodmail"]}
+    ]
+  },
+  "Sivir": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit", "attack speed"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "areaDamage", "immobile"],
+    "role": "Marksman, bouncing attacks",
+    "summary": "Attacks bounce between enemies; a shield blocks one spell; ult speeds allies.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["Yun Tal Wildarrows", "Navori Flickerblade", "Infinity Edge"]},
+      {"name": "Lethality poke", "when": "Squishy enemies; Q does the work.", "items": ["Hubris", "The Collector", "Infinity Edge"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks health.", "items": ["Blade of The Ruined King", "Infinity Edge", "Lord Dominik's Regards"]}
+    ]
+  },
+  "Skarner": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "armor"],
+    "traits": ["tank", "crowdControl", "healthScaling", "dashes"],
+    "role": "Engage tank, suppression",
+    "summary": "Charges through walls to slam a target; his ult suppresses and drags champions.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the engage and front line.", "items": ["Heartsteel", "Warmog's Armor", "Unending Despair"]},
+      {"name": "Burn tank", "when": "You stand in the middle of the fight.", "items": ["Sunfire Aegis", "Spirit Visage", "Jak'Sho, The Protean"]},
+      {"name": "Bruiser", "when": "Team needs damage from you.", "items": ["Black Cleaver", "Sundered Sky", "Sterak's Gage"]}
+    ]
+  },
+  "Smolder": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit", "ability haste"],
+    "traits": ["attackDamage", "stacking", "poke", "areaDamage", "crit"],
+    "role": "Scaling marksman, spells",
+    "summary": "Stacks from ability hits permanently make Q and his other damage stronger.",
+    "builds": [
+      {"name": "Cooldown crit", "when": "Standard: Q spam.", "items": ["Essence Reaver", "Navori Flickerblade", "Infinity Edge"]},
+      {"name": "Haste poke", "when": "Fights are slow and at range.", "items": ["Essence Reaver", "Spear of Shojin", "Rapid Firecannon"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Essence Reaver", "Infinity Edge", "Lord Dominik's Regards"]}
+    ]
+  },
+  "Sona": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "heal and shield power", "ability haste"],
+    "traits": ["healer", "shielder", "stacking", "crowdControl", "immobile", "lowCooldowns"],
+    "role": "Aura enchanter, scaling",
+    "summary": "Auras heal, speed up and add damage; permanent haste stacks; her ult stuns.",
+    "builds": [
+      {"name": "Enchanter", "when": "Team has carries to heal.", "items": ["Moonstone Renewer", "Ardent Censer", "Dawncore"]},
+      {"name": "AP poke", "when": "Team needs damage; Q and empowered attacks hit hard.", "items": ["Luden's Echo", "Lich Bane", "Shadowflame"]},
+      {"name": "Team utility", "when": "Team fights grouped.", "items": ["Redemption", "Staff of Flowing Water", "Shurelya's Battlesong"]}
+    ]
+  },
+  "Soraka": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "heal and shield power", "health"],
+    "traits": ["healer", "crowdControl", "immobile", "lowCooldowns"],
+    "role": "Healer, global ult",
+    "summary": "Spends her own health to heal an ally; silences a zone and heals all allies.",
+    "builds": [
+      {"name": "Enchanter", "when": "Team has carries to heal.", "items": ["Moonstone Renewer", "Ardent Censer", "Dawncore"]},
+      {"name": "Health pool", "when": "Heals cost your health; you get dived.", "items": ["Moonstone Renewer", "Warmog's Armor", "Redemption"]},
+      {"name": "Team utility", "when": "Team fights grouped.", "items": ["Redemption", "Staff of Flowing Water", "Mikael's Blessing"]}
+    ]
+  },
+  "Swain": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "health"],
+    "traits": ["abilityPower", "healthScaling", "stacking", "sustainedDamage", "crowdControl", "areaDamage", "shortRange"],
+    "role": "Drain mage, front line",
+    "summary": "Soul fragments add permanent health; his ult drains everyone around him.",
+    "builds": [
+      {"name": "Health stacking", "when": "You are the front line.", "items": ["Heartsteel", "Unending Despair", "Spirit Visage"]},
+      {"name": "AP drain", "when": "Team has a front line; you add damage.", "items": ["Riftmaker", "Liandry's Torment", "Zhonya's Hourglass"]},
+      {"name": "Burn and slow", "when": "Enemies walk away from your ult.", "items": ["Rylai's Crystal Scepter", "Liandry's Torment", "Spirit Visage"]}
+    ]
+  },
+  "Sylas": {
+    "damage": "magic", "range": "melee", "scalesWith": ["AP", "health"],
+    "traits": ["abilityPower", "dashes", "burst", "crowdControl", "sustainedDamage"],
+    "role": "Diving mage, steals ults",
+    "summary": "Dashes twice, heals with W, and casts a stolen enemy ultimate.",
+    "builds": [
+      {"name": "AP bruiser", "when": "Standard: health and healing.", "items": ["Rod of Ages", "Riftmaker", "Zhonya's Hourglass"]},
+      {"name": "Burst", "when": "Squishy enemies.", "items": ["Lich Bane", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Health stacking", "when": "Team has no front line.", "items": ["Heartsteel", "Riftmaker", "Spirit Visage"]}
+    ]
+  },
+  "Syndra": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "crowdControl", "stacking", "immobile", "executes"],
+    "role": "Burst mage, spheres",
+    "summary": "Places spheres, stuns by pushing them; her ult throws them all at one enemy.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Anti-magic resist", "when": "Enemies buy magic resist.", "items": ["Luden's Echo", "Stormsurge", "Void Staff"]},
+      {"name": "Survival", "when": "Divers reach you.", "items": ["Luden's Echo", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "TahmKench": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "AP"],
+    "traits": ["tank", "healthScaling", "crowdControl", "shielder"],
+    "role": "Health tank, devour",
+    "summary": "Attacks scale with his health; he dives for a knock-up and can swallow an ally.",
+    "builds": [
+      {"name": "Full tank", "when": "Standard: health is damage.", "items": ["Heartsteel", "Warmog's Armor", "Unending Despair"]},
+      {"name": "Healing tank", "when": "Long fights; Q heals him.", "items": ["Heartsteel", "Spirit Visage", "Jak'Sho, The Protean"]},
+      {"name": "AP tank", "when": "Team needs magic damage.", "items": ["Heartsteel", "Riftmaker", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Taliyah": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "poke", "crowdControl", "areaDamage", "lowCooldowns"],
+    "role": "Control mage, terrain",
+    "summary": "Rock volleys poke, W throws enemies into mines, and her ult is a very long wall.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies thrown into mines.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Burn", "when": "Enemy front line stacks health.", "items": ["Blackfire Torch", "Liandry's Torment", "Shadowflame"]},
+      {"name": "Slow and burn", "when": "Enemies run at you.", "items": ["Liandry's Torment", "Rylai's Crystal Scepter", "Void Staff"]}
+    ]
+  },
+  "Talon": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD"],
+    "traits": ["attackDamage", "burst", "dashes", "stealth", "damageOverTime"],
+    "role": "Burst assassin",
+    "summary": "Three ability hits then an attack cause a bleed; his ult turns him invisible.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Axiom Arc"]},
+      {"name": "Armor break", "when": "Enemies buy armor.", "items": ["Hubris", "Serylda's Grudge", "Edge of Night"]},
+      {"name": "Area sustain", "when": "Fights are grouped and long.", "items": ["Profane Hydra", "Eclipse", "Death's Dance"]}
+    ]
+  },
+  "Taric": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "armor", "ability haste"],
+    "traits": ["tank", "healer", "shielder", "crowdControl", "immobile"],
+    "role": "Protective tank, healer",
+    "summary": "Heals nearby allies, shields one, stuns a line; ult makes allies invulnerable.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the front line.", "items": ["Heartsteel", "Winter's Approach", "Unending Despair"]},
+      {"name": "Team utility", "when": "Team fights grouped.", "items": ["Locket of the Iron Solari", "Knight's Vow", "Redemption"]},
+      {"name": "Healing", "when": "Team has carries to heal.", "items": ["Moonstone Renewer", "Fimbulwinter", "Spirit Visage"]}
+    ]
+  },
+  "Teemo": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "attack speed"],
+    "traits": ["abilityPower", "onHit", "damageOverTime", "stealth", "poke", "immobile"],
+    "role": "Poison mage, traps",
+    "summary": "Attacks poison on hit, Q blinds, and stored mushrooms slow and burn.",
+    "builds": [
+      {"name": "Mushroom burn", "when": "Fights are slow; traps do the work.", "items": ["Malignance", "Liandry's Torment", "Shadowflame"]},
+      {"name": "On-hit", "when": "You can attack freely behind a front line.", "items": ["Nashor's Tooth", "Liandry's Torment", "Rabadon's Deathcap"]},
+      {"name": "Anti-tank", "when": "Enemy stacks health.", "items": ["Liandry's Torment", "Blackfire Torch", "Void Staff"]}
+    ]
+  },
+  "Thresh": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["health", "armor", "AP"],
+    "traits": ["tank", "crowdControl", "shielder", "stacking", "dashes"],
+    "role": "Hook support, utility",
+    "summary": "Hook pulls a target, lantern shields an ally, and souls add permanent stats.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the engage.", "items": ["Heartsteel", "Warmog's Armor", "Unending Despair"]},
+      {"name": "Team utility", "when": "Your team has carries to protect.", "items": ["Locket of the Iron Solari", "Knight's Vow", "Zeke's Convergence"]},
+      {"name": "Mana tank", "when": "You cast often and need health.", "items": ["Heartsteel", "Winter's Approach", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Tristana": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "attack speed", "crit"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "dashes", "burst", "longRange"],
+    "role": "Marksman, jump resets",
+    "summary": "Range grows with level; she jumps in or out and her ult knocks a target back.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["The Collector", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "Cooldown crit", "when": "You want the jump and bomb more often.", "items": ["Yun Tal Wildarrows", "Navori Flickerblade", "Infinity Edge"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks health.", "items": ["Blade of The Ruined King", "Kraken Slayer", "Lord Dominik's Regards"]}
+    ]
+  },
+  "Trundle": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "attack speed", "health"],
+    "traits": ["attackDamage", "autoAttacker", "immobile", "sustainedDamage"],
+    "role": "Juggernaut, anti-tank",
+    "summary": "Ult steals a target's health and resistances; pillar blocks a path and slows.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: attack on your frozen ground.", "items": ["Blade of The Ruined King", "Black Cleaver", "Sterak's Gage"]},
+      {"name": "Tank", "when": "You are the front line.", "items": ["Heartsteel", "Iceborn Gauntlet", "Thornmail"]},
+      {"name": "Healing", "when": "W boosts all healing on him.", "items": ["Blade of The Ruined King", "Spirit Visage", "Sundered Sky"]}
+    ]
+  },
+  "Tryndamere": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "crit", "attack speed"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "dashes", "manaless", "sustainedDamage"],
+    "role": "Crit fighter, undying",
+    "summary": "Fury adds crit chance; his ult stops him dying for a few seconds.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["Blade of The Ruined King", "Phantom Dancer", "Infinity Edge"]},
+      {"name": "Cooldown crit", "when": "You want the ult and spin more often.", "items": ["Navori Flickerblade", "Infinity Edge", "Lord Dominik's Regards"]},
+      {"name": "Health start", "when": "You die before the ult is back.", "items": ["Heartsteel", "Blade of The Ruined King", "Navori Flickerblade"]}
+    ]
+  },
+  "TwistedFate": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "attack speed"],
+    "traits": ["abilityPower", "poke", "crowdControl", "onHit"],
+    "role": "Pick mage, card stun",
+    "summary": "Picks a card for his next attack, throws three cards; his ult teleports him.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies; stun then cards.", "items": ["Luden's Echo", "Lich Bane", "Shadowflame"]},
+      {"name": "Poke", "when": "Fights are slow; Q does the work.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Attack speed", "when": "You attack often behind a front line.", "items": ["Nashor's Tooth", "Lich Bane", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Twitch": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "attack speed", "crit", "AP"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "onHit", "stealth", "damageOverTime", "immobile"],
+    "role": "Stealth marksman",
+    "summary": "Attacks stack true-damage poison; his ult makes bolts pierce at long range.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["The Collector", "Runaan's Hurricane", "Infinity Edge"]},
+      {"name": "On-hit", "when": "Enemy front line stacks health.", "items": ["Blade of The Ruined King", "Runaan's Hurricane", "Guinsoo's Rageblade"]},
+      {"name": "AP poison", "when": "Team lacks magic damage; poison scales with AP.", "items": ["Nashor's Tooth", "Blackfire Torch", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Udyr": {
+    "damage": "mixed", "range": "melee", "scalesWith": ["AD", "AP", "health", "attack speed"],
+    "traits": ["mixedDamage", "autoAttacker", "crowdControl", "sustainedDamage", "lowCooldowns"],
+    "role": "Stance fighter, hybrid",
+    "summary": "Four stances: attack speed, shield and heal, a stun, or a slowing storm.",
+    "builds": [
+      {"name": "AP storm", "when": "Team has a front line; R is the damage.", "items": ["Liandry's Torment", "Malignance", "Shadowflame"]},
+      {"name": "Tank", "when": "You are the front line.", "items": ["Heartsteel", "Unending Despair", "Spirit Visage"]},
+      {"name": "AD attacks", "when": "Team lacks physical damage; Q empowers attacks.", "items": ["Trinity Force", "Blade of The Ruined King", "Sterak's Gage"]}
+    ]
+  },
+  "Urgot": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "health"],
+    "traits": ["attackDamage", "executes", "crowdControl", "sustainedDamage", "areaDamage", "shortRange"],
+    "role": "Juggernaut, execute",
+    "summary": "W unloads on nearby enemies; his ult executes below a health threshold.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: damage and health.", "items": ["Black Cleaver", "Titanic Hydra", "Sterak's Gage"]},
+      {"name": "Health stacking", "when": "You are the front line.", "items": ["Heartsteel", "Titanic Hydra", "Overlord's Bloodmail"]},
+      {"name": "Durable", "when": "Enemy focuses you first.", "items": ["Black Cleaver", "Jak'Sho, The Protean", "Death's Dance"]}
+    ]
+  },
+  "Varus": {
+    "damage": "mixed", "range": "ranged", "scalesWith": ["AD", "AP", "attack speed"],
+    "traits": ["mixedDamage", "poke", "longRange", "onHit", "crowdControl", "immobile"],
+    "role": "Marksman, poke or on-hit",
+    "summary": "Charged arrow pokes from far; attacks stack Blight that abilities detonate.",
+    "builds": [
+      {"name": "Lethality poke", "when": "Squishy enemies; charged Q.", "items": ["Hubris", "The Collector", "Serylda's Grudge"]},
+      {"name": "On-hit", "when": "Enemy front line stacks health.", "items": ["Blade of The Ruined King", "Guinsoo's Rageblade", "Terminus"]},
+      {"name": "AP Blight", "when": "Team lacks magic damage; Blight scales with AP.", "items": ["Nashor's Tooth", "Shadowflame", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Vayne": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "attack speed"],
+    "traits": ["autoAttacker", "onHit", "attackDamage", "dashes", "stealth", "shortRange", "sustainedDamage"],
+    "role": "Marksman, anti-tank",
+    "summary": "Every third hit on one target deals bonus damage; she tumbles between shots.",
+    "builds": [
+      {"name": "On-hit", "when": "Standard: fast third hits.", "items": ["Blade of The Ruined King", "Guinsoo's Rageblade", "Terminus"]},
+      {"name": "Anti-magic", "when": "Enemy deals mostly magic damage.", "items": ["Blade of The Ruined King", "Guinsoo's Rageblade", "Wit's End"]},
+      {"name": "Crit", "when": "Squishy enemies.", "items": ["Kraken Slayer", "Phantom Dancer", "Infinity Edge"]}
+    ]
+  },
+  "Veigar": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "stacking", "crowdControl", "immobile", "executes"],
+    "role": "Scaling burst mage",
+    "summary": "Gains permanent power from spell hits; cage stuns; ult hits low targets harder.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Mana and health", "when": "You get dived before scaling.", "items": ["Rod of Ages", "Archangel's Staff", "Rabadon's Deathcap"]},
+      {"name": "Survival", "when": "Divers reach you past the cage.", "items": ["Luden's Echo", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Velkoz": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "poke", "longRange", "areaDamage", "crowdControl", "immobile"],
+    "role": "Artillery mage",
+    "summary": "Three ability hits add true damage; his ult is a long channelled beam.",
+    "builds": [
+      {"name": "Burst poke", "when": "Squishy enemies at range.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Burn", "when": "Enemy front line stacks health.", "items": ["Blackfire Torch", "Liandry's Torment", "Shadowflame"]},
+      {"name": "Anti-tank", "when": "Enemy stacks health and magic resist.", "items": ["Liandry's Torment", "Void Staff", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Vex": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "crowdControl", "dashes", "areaDamage"],
+    "role": "Burst mage, anti-dash",
+    "summary": "Her empowered spell fears and stops dashes; her ult dashes to a marked enemy.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Anti-magic resist", "when": "Enemies buy magic resist.", "items": ["Luden's Echo", "Stormsurge", "Void Staff"]},
+      {"name": "Dive and stall", "when": "You follow the ult in.", "items": ["Hextech Rocketbelt", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Vi": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "health"],
+    "traits": ["attackDamage", "dashes", "crowdControl", "burst"],
+    "role": "Diving fighter, lockdown",
+    "summary": "Charged punch knocks back; her ult runs down one champion and knocks it up.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Eclipse"]},
+      {"name": "Bruiser", "when": "You dive and need to survive.", "items": ["Trinity Force", "Sundered Sky", "Sterak's Gage"]},
+      {"name": "Anti-tank", "when": "W breaks armor; enemy front line stacks it.", "items": ["Black Cleaver", "Sundered Sky", "Death's Dance"]}
+    ]
+  },
+  "Viego": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "attack speed", "crit"],
+    "traits": ["autoAttacker", "onHit", "attackDamage", "crit", "dashes", "stealth", "manaless", "crowdControl"],
+    "role": "Skirmisher, possession",
+    "summary": "Possesses fallen enemies to heal; his ult teleports and executes.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["Kraken Slayer", "The Collector", "Infinity Edge"]},
+      {"name": "On-hit", "when": "Enemy front line stacks health.", "items": ["Blade of The Ruined King", "Kraken Slayer", "Sundered Sky"]},
+      {"name": "Durable", "when": "You get focused before the first reset.", "items": ["Blade of The Ruined King", "Death's Dance", "Sterak's Gage"]}
+    ]
+  },
+  "Viktor": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "areaDamage", "stacking", "crowdControl", "immobile", "sustainedDamage"],
+    "role": "Control mage, scaling",
+    "summary": "Kills upgrade his spells; a laser line, a stun field and a storm that follows.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies that clump.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Burn", "when": "Enemy front line stacks health.", "items": ["Blackfire Torch", "Liandry's Torment", "Shadowflame"]},
+      {"name": "Survival", "when": "Divers reach you.", "items": ["Luden's Echo", "Zhonya's Hourglass", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Vladimir": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "health"],
+    "traits": ["abilityPower", "healthScaling", "manaless", "sustainedDamage", "areaDamage", "shortRange"],
+    "role": "Drain mage, scaling",
+    "summary": "Health and AP convert into each other; pools untargetable and drains with Q.",
+    "builds": [
+      {"name": "AP drain", "when": "Standard: damage and healing.", "items": ["Riftmaker", "Cosmic Drive", "Rabadon's Deathcap"]},
+      {"name": "Health stacking", "when": "Team has no front line.", "items": ["Heartsteel", "Riftmaker", "Spirit Visage"]},
+      {"name": "Burst", "when": "Squishy enemies that clump for the ult.", "items": ["Hextech Rocketbelt", "Shadowflame", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Volibear": {
+    "damage": "mixed", "range": "melee", "scalesWith": ["health", "AP", "attack speed"],
+    "traits": ["mixedDamage", "tank", "onHit", "crowdControl", "healthScaling"],
+    "role": "Diving juggernaut",
+    "summary": "Stuns with a charge, bites to heal, and his ult leaps in for bonus health.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the front line.", "items": ["Heartsteel", "Unending Despair", "Spirit Visage"]},
+      {"name": "AP on-hit", "when": "Team needs magic damage.", "items": ["Nashor's Tooth", "Riftmaker", "Rabadon's Deathcap"]},
+      {"name": "Bruiser", "when": "Team needs attack damage from you.", "items": ["Trinity Force", "Titanic Hydra", "Sterak's Gage"]}
+    ]
+  },
+  "Warwick": {
+    "damage": "mixed", "range": "melee", "scalesWith": ["attack speed", "AD", "health"],
+    "traits": ["mixedDamage", "autoAttacker", "onHit", "crowdControl", "dashes", "sustainedDamage"],
+    "role": "Drain fighter, lockdown",
+    "summary": "Heals from attacks when low, speeds toward weak enemies, and his ult suppresses.",
+    "builds": [
+      {"name": "On-hit bruiser", "when": "Standard: attack speed and healing.", "items": ["Blade of The Ruined King", "Sundered Sky", "Spirit Visage"]},
+      {"name": "Tank", "when": "You are the front line.", "items": ["Heartsteel", "Thornmail", "Spirit Visage"]},
+      {"name": "Titanic", "when": "Team needs damage from the front line.", "items": ["Heartsteel", "Titanic Hydra", "Death's Dance"]}
+    ]
+  },
+  "Xayah": {
+    "damage": "physical", "range": "ranged", "scalesWith": ["AD", "crit", "attack speed"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "crowdControl", "areaDamage"],
+    "role": "Marksman, feathers",
+    "summary": "Attacks drop feathers; recalling them damages and roots; ult is untargetable.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["Yun Tal Wildarrows", "Navori Flickerblade", "Infinity Edge"]},
+      {"name": "Lethality start", "when": "Squishy enemies.", "items": ["The Collector", "Navori Flickerblade", "Infinity Edge"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks health.", "items": ["Blade of The Ruined King", "Infinity Edge", "Lord Dominik's Regards"]}
+    ]
+  },
+  "Xerath": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "poke", "longRange", "crowdControl", "immobile", "areaDamage"],
+    "role": "Artillery mage",
+    "summary": "Long-range beam, barrage and stun; his ult fires several long-range shots.",
+    "builds": [
+      {"name": "Burst poke", "when": "Squishy enemies at range.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Long-range poke", "when": "Fights are slow and far apart.", "items": ["Luden's Echo", "Horizon Focus", "Rabadon's Deathcap"]},
+      {"name": "Anti-tank", "when": "Enemy stacks health.", "items": ["Liandry's Torment", "Void Staff", "Rabadon's Deathcap"]}
+    ]
+  },
+  "XinZhao": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "attack speed", "AP"],
+    "traits": ["attackDamage", "autoAttacker", "dashes", "crowdControl", "sustainedDamage"],
+    "role": "Diving fighter",
+    "summary": "Charges in, knocks up on the third hit, and his ult hits everyone around him.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: dive and heal.", "items": ["Blade of The Ruined King", "Sundered Sky", "Death's Dance"]},
+      {"name": "Attack speed", "when": "Third-hit heal comes faster.", "items": ["Statikk Shiv", "Dusk and Dawn", "Death's Dance"]},
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "Eclipse", "Serylda's Grudge"]}
+    ]
+  },
+  "Yasuo": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "crit", "attack speed"],
+    "traits": ["autoAttacker", "crit", "attackDamage", "dashes", "manaless", "crowdControl", "lowCooldowns"],
+    "role": "Crit skirmisher",
+    "summary": "Doubled crit chance, dashes through enemies, a wall that blocks projectiles.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["Blade of The Ruined King", "Infinity Edge", "Death's Dance"]},
+      {"name": "Shield crit", "when": "You get burst before fighting.", "items": ["Yun Tal Wildarrows", "Immortal Shieldbow", "Infinity Edge"]},
+      {"name": "Durable", "when": "You dive first.", "items": ["Blade of The Ruined King", "Death's Dance", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Yone": {
+    "damage": "mixed", "range": "melee", "scalesWith": ["AD", "crit", "attack speed"],
+    "traits": ["mixedDamage", "autoAttacker", "crit", "dashes", "manaless", "crowdControl", "lowCooldowns"],
+    "role": "Crit skirmisher",
+    "summary": "Doubled crit chance and mixed damage; E sends his spirit in and snaps him back.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["Blade of The Ruined King", "Infinity Edge", "Death's Dance"]},
+      {"name": "Shield crit", "when": "You get burst before fighting.", "items": ["Yun Tal Wildarrows", "Immortal Shieldbow", "Infinity Edge"]},
+      {"name": "Anti-magic", "when": "Enemy deals mostly magic damage.", "items": ["Blade of The Ruined King", "Wit's End", "Infinity Edge"]}
+    ]
+  },
+  "Yorick": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "health"],
+    "traits": ["attackDamage", "summons", "immobile", "sustainedDamage"],
+    "role": "Summoner juggernaut",
+    "summary": "Raises Mist Walkers from graves and the Maiden; his wall traps enemies.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: damage and health.", "items": ["Trinity Force", "Sundered Sky", "Sterak's Gage"]},
+      {"name": "Tank", "when": "You are the front line.", "items": ["Heartsteel", "Iceborn Gauntlet", "Spirit Visage"]},
+      {"name": "Lethality", "when": "Squishy enemies; summons deal more damage.", "items": ["Hubris", "Serylda's Grudge", "Black Cleaver"]}
+    ]
+  },
+  "Yunara": {
+    "damage": "mixed", "range": "ranged", "scalesWith": ["AD", "crit", "attack speed"],
+    "traits": ["mixedDamage", "autoAttacker", "crit", "onHit", "areaDamage", "ultReliant"],
+    "role": "Marksman, spreading attacks",
+    "summary": "Q adds attack speed, on-hit damage and spreading attacks; ult upgrades spells.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["Yun Tal Wildarrows", "Runaan's Hurricane", "Infinity Edge"]},
+      {"name": "On-hit", "when": "Enemy front line stacks health.", "items": ["Blade of The Ruined King", "Kraken Slayer", "Guinsoo's Rageblade"]},
+      {"name": "Lethality start", "when": "Squishy enemies.", "items": ["The Collector", "Runaan's Hurricane", "Infinity Edge"]}
+    ]
+  },
+  "Yuumi": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "heal and shield power"],
+    "traits": ["healer", "shielder"],
+    "role": "Attached enchanter",
+    "summary": "Rides an ally untargetable, shielding and speeding them; her ult heals in waves.",
+    "builds": [
+      {"name": "Enchanter", "when": "Your ally attacks a lot.", "items": ["Moonstone Renewer", "Ardent Censer", "Staff of Flowing Water"]},
+      {"name": "Cleanse support", "when": "Enemy has heavy crowd control.", "items": ["Moonstone Renewer", "Mikael's Blessing", "Dawncore"]},
+      {"name": "AP poke", "when": "Team needs damage; Q scales with AP.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Zaahen": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD", "health"],
+    "traits": ["attackDamage", "dashes", "sustainedDamage", "crowdControl"],
+    "role": "Diving fighter, self-heal",
+    "summary": "Champion hits stack attack damage; Q and his ult heal him, W pulls enemies in.",
+    "builds": [
+      {"name": "Bruiser", "when": "Standard: dive and heal.", "items": ["Sundered Sky", "Spear of Shojin", "Death's Dance"]},
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "Eclipse", "Serylda's Grudge"]},
+      {"name": "Anti-tank", "when": "Enemy front line stacks armor.", "items": ["Black Cleaver", "Sundered Sky", "Sterak's Gage"]}
+    ]
+  },
+  "Zac": {
+    "damage": "magic", "range": "melee", "scalesWith": ["health", "AP"],
+    "traits": ["tank", "healthScaling", "crowdControl", "dashes", "manaless", "areaDamage"],
+    "role": "Engage tank, long leap",
+    "summary": "Launches in from far, knocks up with four bounces, and heals from his blobs.",
+    "builds": [
+      {"name": "Full tank", "when": "You are the engage and front line.", "items": ["Heartsteel", "Spirit Visage", "Unending Despair"]},
+      {"name": "Burn tank", "when": "You stand in the middle of the fight.", "items": ["Sunfire Aegis", "Spirit Visage", "Jak'Sho, The Protean"]},
+      {"name": "AP burn", "when": "Team has another tank; W hits by max health.", "items": ["Liandry's Torment", "Riftmaker", "Spirit Visage"]}
+    ]
+  },
+  "Zed": {
+    "damage": "physical", "range": "melee", "scalesWith": ["AD"],
+    "traits": ["attackDamage", "burst", "dashes", "energy", "lowCooldowns"],
+    "role": "Shadow assassin, energy",
+    "summary": "Shadows copy his spells; his ult marks a target and repeats part of his damage.",
+    "builds": [
+      {"name": "Lethality", "when": "Squishy enemies.", "items": ["Hubris", "The Collector", "Axiom Arc"]},
+      {"name": "Armor break", "when": "Enemies buy armor.", "items": ["Hubris", "Serylda's Grudge", "Edge of Night"]},
+      {"name": "Area sustain", "when": "Fights are grouped and long.", "items": ["Profane Hydra", "Eclipse", "Death's Dance"]}
+    ]
+  },
+  "Zeri": {
+    "damage": "mixed", "range": "ranged", "scalesWith": ["AD", "attack speed", "crit"],
+    "traits": ["mixedDamage", "autoAttacker", "crit", "dashes", "onHit", "sustainedDamage"],
+    "role": "Mobile marksman",
+    "summary": "Her attack is a skillshot burst; her ult adds stacking speed and chaining shots.",
+    "builds": [
+      {"name": "Crit", "when": "Standard attack damage.", "items": ["Yun Tal Wildarrows", "Runaan's Hurricane", "Infinity Edge"]},
+      {"name": "Shiv start", "when": "Enemies stand close together.", "items": ["Statikk Shiv", "Runaan's Hurricane", "Infinity Edge"]},
+      {"name": "Durable", "when": "You fight at the front.", "items": ["Blade of The Ruined King", "Immortal Shieldbow", "Jak'Sho, The Protean"]}
+    ]
+  },
+  "Ziggs": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "poke", "longRange", "areaDamage"],
+    "role": "Artillery mage, bombs",
+    "summary": "Bouncing bombs and mines poke an area; his ult is a huge long-range blast.",
+    "builds": [
+      {"name": "Burn", "when": "Standard: area poke over time.", "items": ["Blackfire Torch", "Liandry's Torment", "Shadowflame"]},
+      {"name": "Burst poke", "when": "Squishy enemies.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Anti-tank", "when": "Enemy stacks health and magic resist.", "items": ["Liandry's Torment", "Void Staff", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Zilean": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP", "ability haste"],
+    "traits": ["abilityPower", "crowdControl", "burst", "immobile", "lowCooldowns"],
+    "role": "Utility mage, revive",
+    "summary": "Two bombs on one target stun; he speeds or slows, and his ult revives an ally.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies; double bomb.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Team utility", "when": "Team fights grouped.", "items": ["Imperial Mandate", "Shurelya's Battlesong", "Redemption"]},
+      {"name": "Ult uptime", "when": "You want the revive every fight.", "items": ["Malignance", "Cosmic Drive", "Rabadon's Deathcap"]}
+    ]
+  },
+  "Zoe": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "poke", "longRange", "crowdControl"],
+    "role": "Burst mage, long range",
+    "summary": "Q hits harder the farther it flies; sleep bubble sets up one large hit.",
+    "builds": [
+      {"name": "Burst", "when": "Squishy enemies.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Empowered attacks", "when": "You follow spells with her passive attack.", "items": ["Luden's Echo", "Lich Bane", "Rabadon's Deathcap"]},
+      {"name": "Anti-magic resist", "when": "Enemies buy magic resist.", "items": ["Luden's Echo", "Stormsurge", "Void Staff"]}
+    ]
+  },
+  "Zyra": {
+    "damage": "magic", "range": "ranged", "scalesWith": ["AP"],
+    "traits": ["abilityPower", "summons", "areaDamage", "crowdControl", "immobile", "sustainedDamage"],
+    "role": "Plant mage, zone",
+    "summary": "Seeds grow into plants that attack; she roots a line and knocks up an area.",
+    "builds": [
+      {"name": "Burn", "when": "Standard: plants apply burns.", "items": ["Blackfire Torch", "Liandry's Torment", "Rylai's Crystal Scepter"]},
+      {"name": "Burst", "when": "Squishy enemies that clump.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap"]},
+      {"name": "Survival", "when": "Divers reach you.", "items": ["Liandry's Torment", "Zhonya's Hourglass", "Rylai's Crystal Scepter"]}
+    ]
+  }
+}

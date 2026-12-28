@@ -1,0 +1,51 @@
+{
+  "activePlayer": {
+    "abilities": {},
+    "championStats": { "attackRange": 175.0, "currentHealth": 1200.5 },
+    "currentGold": 812.4,
+    "level": 7,
+    "riotId": "Paper Lantern#TEST",
+    "riotIdGameName": "Paper Lantern",
+    "riotIdTagLine": "TEST",
+    "summonerName": "Paper Lantern#TEST"
+  },
+  "allPlayers": [
+    {
+      "championName": "Ahri",
+      "rawChampionName": "game_character_displayname_Ahri",
+      "isBot": false,
+      "isDead": false,
+      "items": [],
+      "level": 6,
+      "riotId": "Quiet Harbor#TEST",
+      "riotIdGameName": "Quiet Harbor",
+      "riotIdTagLine": "TEST",
+      "summonerName": "Quiet Harbor#TEST",
+      "team": "CHAOS"
+    },
+    {
+      "championName": "Wukong",
+      "rawChampionName": "game_character_displayname_MonkeyKing",
+      "isBot": false,
+      "isDead": false,
+      "items": [
+        { "canUse": false, "consumable": false, "count": 1, "displayName": "Trinity Force", "itemID": 3078, "price": 3333, "slot": 0 },
+        { "canUse": false, "consumable": false, "count": 1, "displayName": "Mercury's Treads", "itemID": 3111, "price": 1250, "slot": 1 }
+      ],
+      "level": 7,
+      "riotId": "Paper Lantern#TEST",
+      "riotIdGameName": "Paper Lantern",
+      "riotIdTagLine": "TEST",
+      "summonerName": "Paper Lantern#TEST",
+      "team": "ORDER"
+    }
+  ],
+  "events": { "Events": [ { "EventID": 0, "EventName": "GameStart", "EventTime": 0.02 } ] },
+  "gameData": {
+    "gameMode": "KIWI",
+    "gameTime": 412.75,
+    "mapName": "Map12",
+    "mapNumber": 12,
+    "mapTerrain": "Default"
+  }
+}

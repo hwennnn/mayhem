@@ -1,0 +1,1542 @@
+{
+  "ARAM_ADAPt": {
+    "effect": "Converts bonus attack damage into ability power and adds extra ability power.",
+    "rules": [
+      {"when": ["abilityPower"], "kind": "synergy", "weight": 2, "note": "Stray attack damage from items or anvils turns into ability power."},
+      {"when": ["attackDamage"], "kind": "conflict", "weight": 3, "note": "Bonus attack damage is converted away, so attack damage ratios lose their source."},
+      {"when": ["autoAttacker", "physical"], "kind": "conflict", "weight": 2, "note": "Basic attacks lose the bonus attack damage they rely on."}
+    ]
+  },
+  "ARAM_AllForYou": {
+    "effect": "Your heals and shields are 30% stronger when used on an ally.",
+    "rules": [
+      {"when": ["healer"], "kind": "synergy", "weight": 3, "note": "Every heal cast on an ally is 30% larger."},
+      {"when": ["shielder"], "kind": "synergy", "weight": 3, "note": "Every shield cast on an ally is 30% larger."},
+      {"when": [], "unless": ["healer", "shielder"], "kind": "conflict", "weight": 2, "note": "Your kit has no heal or shield to use on an ally."}
+    ]
+  },
+  "ARAM_ApexInventor": {
+    "effect": "Gain 100 item haste, which shortens the cooldown of item actives."
+  },
+  "ARAM_Archmage": {
+    "effect": "Casting a spell cuts another random spell's cooldown by 30% of the cast spell's cooldown.",
+    "rules": [
+      {"when": ["lowCooldowns"], "kind": "synergy", "weight": 3, "note": "Frequent casts keep shaving time off the longer cooldowns."},
+      {"when": ["ultReliant"], "kind": "synergy", "weight": 2, "note": "A long-cooldown ultimate gives back a large amount of time to a basic ability."}
+    ]
+  },
+  "ARAM_BacktoBasics": {
+    "effect": "More ability damage, healing, shielding and haste, but your ultimate is disabled.",
+    "rules": [
+      {"when": ["ultReliant"], "kind": "conflict", "weight": 3, "note": "The ultimate cannot be cast at all for the rest of the game."},
+      {"when": ["lowCooldowns"], "kind": "synergy", "weight": 2, "note": "Basic abilities that are cast often gain the most from the damage and haste."}
+    ]
+  },
+  "ARAM_BangBang": {
+    "effect": "Quest: hit champions with abilities from long range. Reward: a meteor on such hits.",
+    "rules": [
+      {"when": ["longRange", "poke"], "kind": "synergy", "weight": 3, "note": "Long-range ability hits count toward the quest and later call the meteor."}
+    ]
+  },
+  "ARAM_BigBrain": {
+    "effect": "Gain a shield equal to 300% of ability power. Returns on death or 70s after breaking.",
+    "rules": [
+      {"when": ["abilityPower"], "kind": "synergy", "weight": 3, "note": "The shield is three times your ability power, so it grows with every item."},
+      {"when": ["attackDamage"], "kind": "conflict", "weight": 3, "note": "With little ability power the shield is very small."}
+    ]
+  },
+  "ARAM_BladeWaltz": {
+    "effect": "Summoner spell: become untargetable and strike enemies 8 times, with on-hit at 50%.",
+    "rules": [
+      {"when": ["onHit"], "kind": "synergy", "weight": 3, "note": "Each of the 8 strikes applies on-hit effects at half strength."},
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 2, "note": "Untargetable time inside the enemy team covers the gap after a dive."},
+      {"when": ["longRange"], "kind": "tradeoff", "note": "The dash carries a back-line champion into the enemy team."}
+    ]
+  },
+  "ARAM_BluntForce": {
+    "effect": "Gain 20% attack damage.",
+    "rules": [
+      {"when": ["attackDamage"], "kind": "synergy", "weight": 2, "note": "Abilities and attacks that scale with attack damage all rise together."},
+      {"when": ["abilityPower"], "kind": "conflict", "weight": 2, "note": "Attack damage adds little to a kit that scales with ability power."}
+    ]
+  },
+  "ARAM_BreadAndButter": {
+    "effect": "One chosen basic ability gains 100 ability haste."
+  },
+  "ARAM_BreadAndCheese": {
+    "effect": "One chosen basic ability gains 100 ability haste."
+  },
+  "ARAM_BreadAndJam": {
+    "effect": "One chosen basic ability gains 100 ability haste."
+  },
+  "ARAM_CantTouchThis": {
+    "effect": "Casting your ultimate makes you invulnerable for 2 seconds. 8 second cooldown.",
+    "rules": [
+      {"when": ["ultReliant", "melee"], "kind": "synergy", "weight": 3, "note": "An ultimate cast inside the enemy team comes with 2 seconds of safety."}
+    ]
+  },
+  "ARAM_CelestialBody": {
+    "effect": "Gain 1500 health, but deal 10% less damage.",
+    "rules": [
+      {"when": ["tank"], "kind": "synergy", "weight": 2, "note": "A front-liner uses all 1500 health and gives up 10% of modest damage."},
+      {"when": ["healthScaling"], "kind": "synergy", "weight": 2, "note": "Health-scaling abilities gain from the 1500 health, partly offsetting the penalty."},
+      {"when": ["burst"], "kind": "tradeoff", "weight": 2, "note": "All damage is cut by 10%, which hurts a kit that lives on one combo."}
+    ]
+  },
+  "ARAM_CircleofDeath": {
+    "effect": "Your healing and health regen deal 70% of their value as magic damage to a nearby enemy."
+  },
+  "ARAM_ClownCollege": {
+    "effect": "Gain a backstab passive, an invisibility blink, and a fear with true damage on death.",
+    "rules": [
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 3, "note": "Invisible approach plus a bonus hit from behind opens a combo on a back-line target."},
+      {"when": ["longRange"], "kind": "tradeoff", "note": "Backstabs need you behind the target, which a back-line champion rarely is."}
+    ]
+  },
+  "ARAM_CourageoftheColossus": {
+    "effect": "Gain a shield after immobilizing or grounding an enemy champion.",
+    "rules": [
+      {"when": ["crowdControl"], "kind": "synergy", "weight": 3, "note": "Each immobilizing ability that lands gives a shield."},
+      {"when": ["crowdControl", "healthScaling"], "kind": "synergy", "weight": 3, "note": "The shield grows with your health, so a tank build makes it larger."}
+    ]
+  },
+  "ARAM_CriticalHealing": {
+    "effect": "Your heals and shields can critically strike for 40% more. Gain 25% crit chance.",
+    "rules": [
+      {"when": ["healer"], "kind": "synergy", "weight": 3, "note": "Heals can crit for 40% more, and crit chance from items raises the odds."},
+      {"when": ["shielder"], "kind": "synergy", "weight": 3, "note": "Shields can crit for 40% more."},
+      {"when": ["crit"], "kind": "synergy", "weight": 2, "note": "A crit build already has the crit chance that makes self-heals and shields crit often."}
+    ]
+  },
+  "ARAM_Cruelty": {
+    "effect": "Immobilizing or grounding an enemy calls a comet that hits the area after 1 second.",
+    "rules": [
+      {"when": ["crowdControl", "areaDamage"], "kind": "synergy", "weight": 3, "note": "Area control triggers a comet on every enemy caught."},
+      {"when": ["crowdControl", "abilityPower"], "kind": "synergy", "weight": 2, "note": "The comet scales with ability power and lands while the target is still held."}
+    ]
+  },
+  "ARAM_Dashing": {
+    "effect": "Your dash, leap, blink and teleport abilities gain 175 ability haste.",
+    "rules": [
+      {"when": ["dashes"], "kind": "synergy", "weight": 3, "note": "Mobility abilities come back in a fraction of their normal cooldown."},
+      {"when": ["dashes", "burst"], "kind": "synergy", "weight": 3, "note": "A dash that also deals damage becomes a far more frequent damage source."},
+      {"when": ["immobile"], "kind": "conflict", "weight": 3, "note": "No ability counts as a dash, so nothing gains the haste."}
+    ]
+  },
+  "ARAM_DawnbringersResolve": {
+    "effect": "Below 50% health, heal 35% of max health over 3 seconds. Returns every 45 seconds.",
+    "rules": [
+      {"when": ["tank"], "kind": "synergy", "weight": 3, "note": "The heal is a share of max health, so a large health pool heals for more."},
+      {"when": ["healthScaling"], "kind": "synergy", "weight": 2, "note": "Health items raise both your abilities and the size of the heal."},
+      {"when": ["burst"], "kind": "tradeoff", "note": "A fragile champion can be killed before the 3 second heal finishes."}
+    ]
+  },
+  "ARAM_Deft": {
+    "effect": "Gain 60% attack speed.",
+    "rules": [
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 3, "note": "Attack speed raises the main damage source directly."},
+      {"when": ["onHit"], "kind": "synergy", "weight": 3, "note": "More attacks per second means more on-hit triggers."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "A spell-based kit seldom attacks, so attack speed goes unused."}
+    ]
+  },
+  "ARAM_DiveBomber": {
+    "effect": "On death you explode, dealing 20% of each nearby enemy's max health as true damage.",
+    "rules": [
+      {"when": ["melee", "tank"], "kind": "synergy", "weight": 2, "note": "A front-liner usually dies among enemies, where the explosion hits several of them."},
+      {"when": ["longRange"], "kind": "conflict", "weight": 2, "note": "A back-line champion often dies with no enemy close enough to be hit."}
+    ]
+  },
+  "ARAM_DivineDomain": {
+    "effect": "Takedowns leave an essence. Attacking it blinks you there, heals and resets basics.",
+    "rules": [
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 3, "note": "A takedown lets you blink on, heal and cast basic abilities again at once."},
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 2, "note": "The essence is consumed by attacking it, which an attacker does naturally."},
+      {"when": ["longRange"], "kind": "tradeoff", "note": "Consuming an essence blinks you to where the enemy died, often into their team."}
+    ]
+  },
+  "ARAM_DivineIntervention": {
+    "effect": "Every 35 seconds a star lands, making you and nearby allies invulnerable for 2.5 seconds.",
+    "rules": [
+      {"when": ["longRange"], "kind": "tradeoff", "note": "From the back line the star often covers only you."}
+    ]
+  },
+  "ARAM_DontBlink": {
+    "effect": "Deal 1% more damage for every 10 movement speed you have over the target."
+  },
+  "ARAM_DoubleTap": {
+    "effect": "Your critical strikes apply on-hit effects one more time. Gain 25% crit chance.",
+    "rules": [
+      {"when": ["crit", "onHit"], "kind": "synergy", "weight": 3, "note": "Every crit applies on-hit effects twice."},
+      {"when": ["autoAttacker", "crit"], "kind": "synergy", "weight": 2, "note": "A crit build attacks often enough to double on-hit effects constantly."},
+      {"when": ["abilityPower"], "unless": ["crit", "autoAttacker"], "kind": "conflict", "weight": 2, "note": "Spell damage does not crit by default, so the second on-hit never happens."}
+    ]
+  },
+  "ARAM_DrawYourSword": {
+    "effect": "You become melee and gain attack damage, health, attack speed, lifesteal and move speed.",
+    "rules": [
+      {"when": ["ranged", "autoAttacker"], "kind": "synergy", "weight": 3, "note": "The bonuses grow with the attack range given up, so long-range attackers gain the most."},
+      {"when": ["ranged", "longRange"], "kind": "tradeoff", "weight": 3, "note": "You lose the safety of range and must fight in melee."},
+      {"when": ["melee"], "kind": "conflict", "weight": 3, "note": "A melee champion has almost no range to give up, so the scaling part is lost."}
+    ]
+  },
+  "ARAM_DualWield": {
+    "effect": "Attacks fire an extra bolt for 40% damage with on-hit at 40%. Gain 10% attack speed.",
+    "rules": [
+      {"when": ["onHit"], "kind": "synergy", "weight": 3, "note": "The bolt applies on-hit effects again at 40% strength on every attack."},
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 2, "note": "Every attack deals 40% more damage through the bolt."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "A spell-based kit seldom attacks, so the bolt rarely fires."}
+    ]
+  },
+  "ARAM_Earthwake": {
+    "effect": "Your dash, leap, blink and teleport abilities leave a trail that explodes after 1 second.",
+    "rules": [
+      {"when": ["dashes"], "kind": "synergy", "weight": 3, "note": "Every mobility ability adds an area explosion along its path."},
+      {"when": ["dashes", "attackDamage"], "kind": "synergy", "weight": 2, "note": "The explosion scales strongly with bonus attack damage."},
+      {"when": ["immobile"], "kind": "conflict", "weight": 3, "note": "No ability counts as a dash, so no trail is ever made."}
+    ]
+  },
+  "ARAM_EmpoweredByTheFaithful": {
+    "effect": "Healing or shielding allies builds devotion that releases a damaging, executing shockwave.",
+    "rules": [
+      {"when": ["healer"], "kind": "synergy", "weight": 3, "note": "Heals bless allies, and their damage charges the shockwave."},
+      {"when": ["shielder"], "kind": "synergy", "weight": 3, "note": "Shields bless allies, and their damage charges the shockwave."},
+      {"when": [], "unless": ["healer", "shielder"], "kind": "conflict", "weight": 3, "note": "Your kit has no heal or shield for allies to build devotion with."}
+    ]
+  },
+  "ARAM_EndlessHunt": {
+    "effect": "Enemies show vitals. Hitting one deals max health true damage, heals and speeds you up."
+  },
+  "ARAM_Erosion": {
+    "effect": "Damaging enemies shreds 1.5% of their armor and magic resist per stack for 4 seconds.",
+    "rules": [
+      {"when": ["sustainedDamage"], "kind": "synergy", "weight": 2, "note": "Many separate hits build the 20 stacks quickly and keep them up."},
+      {"when": ["burst"], "kind": "tradeoff", "weight": 2, "note": "One short combo adds few stacks before the fight is decided."}
+    ]
+  },
+  "ARAM_EtherealWeapon": {
+    "effect": "Your abilities apply on-hit effects. 1 second cooldown per target.",
+    "rules": [
+      {"when": ["onHit", "lowCooldowns"], "kind": "synergy", "weight": 3, "note": "Frequent ability hits apply on-hit effects without needing to attack."},
+      {"when": ["areaDamage"], "kind": "synergy", "weight": 3, "note": "An area ability applies on-hit effects to every enemy it hits."},
+      {"when": ["damageOverTime"], "kind": "tradeoff", "weight": 2, "note": "The 1 second cooldown per target limits how often rapid ticks can apply on-hit."}
+    ]
+  },
+  "ARAM_Eureka": {
+    "effect": "Gain ability haste equal to 30% of your ability power.",
+    "rules": [
+      {"when": ["abilityPower"], "kind": "synergy", "weight": 3, "note": "Every ability power item also shortens cooldowns."},
+      {"when": ["abilityPower", "ultReliant"], "kind": "synergy", "weight": 2, "note": "High ability power brings the ultimate back noticeably sooner."},
+      {"when": ["attackDamage"], "kind": "conflict", "weight": 3, "note": "With little ability power almost no haste is gained."}
+    ]
+  },
+  "ARAM_FeyMagic": {
+    "effect": "Damaging with your ultimate polymorphs enemies for 2 seconds. 15 second cooldown.",
+    "rules": [
+      {"when": ["ultReliant", "areaDamage"], "kind": "synergy", "weight": 3, "note": "An area ultimate polymorphs every enemy it damages."}
+    ]
+  },
+  "ARAM_Firebrand": {
+    "effect": "Attacks burn for 0.4% max health magic damage per second over 5 seconds. Stacks endlessly.",
+    "rules": [
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 3, "note": "Each attack adds a burn stack, so fast attacks build large damage on high-health targets."},
+      {"when": ["onHit"], "kind": "synergy", "weight": 2, "note": "Extra hits from on-hit sources add burn stacks faster."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "A spell-based kit seldom attacks, so few stacks are applied."}
+    ]
+  },
+  "ARAM_Firefox": {
+    "effect": "Every 7 seconds gain 25% move speed and three orbiting flames that hit the closest enemy.",
+    "rules": [
+      {"when": ["melee"], "kind": "synergy", "weight": 2, "note": "Fighting at close range keeps enemies inside the flames' reach."},
+      {"when": ["longRange"], "kind": "tradeoff", "note": "From far away the flames often find no enemy in range."}
+    ]
+  },
+  "ARAM_FirstAidKit": {
+    "effect": "Gain 20% heal and shield power.",
+    "rules": [
+      {"when": ["healer"], "kind": "synergy", "weight": 3, "note": "All heals on allies are 20% larger."},
+      {"when": ["shielder"], "kind": "synergy", "weight": 3, "note": "All shields are 20% larger."}
+    ]
+  },
+  "ARAM_Flashbang": {
+    "effect": "Your Flash causes an explosion that damages and slows. Returns on death.",
+    "rules": [
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 2, "note": "Flashing onto a target adds damage and a slow at the start of a combo."}
+    ]
+  },
+  "ARAM_Flashy": {
+    "effect": "Your Flash has 3 charges. All charges return after 120 seconds.",
+    "rules": [
+      {"when": ["immobile"], "kind": "synergy", "weight": 2, "note": "Three Flash charges give repositioning to a kit that has none."},
+      {"when": ["crowdControl", "melee"], "kind": "synergy", "weight": 2, "note": "Extra Flashes create more chances to land a short-range control ability."}
+    ]
+  },
+  "ARAM_FromBeginningToEnd": {
+    "effect": "Gain the First Strike and Dark Harvest keystone runes.",
+    "rules": [
+      {"when": ["burst"], "kind": "synergy", "weight": 2, "note": "Dark Harvest adds damage on low-health targets, which a combo creates."}
+    ]
+  },
+  "ARAM_GetExcited": {
+    "effect": "On takedown gain 100% movement speed and 15% attack speed for 4 seconds.",
+    "rules": [
+      {"when": ["melee", "autoAttacker"], "kind": "synergy", "weight": 2, "note": "The speed carries a melee attacker to the next target after each takedown."}
+    ]
+  },
+  "ARAM_GiantSlayer": {
+    "effect": "Become tiny, gain 20% move speed, and deal 10% to 30% more damage to larger champions.",
+    "rules": [
+      {"when": ["sustainedDamage"], "kind": "synergy", "weight": 2, "note": "The bonus applies to all damage and is largest against big front-liners."},
+      {"when": ["tank"], "kind": "tradeoff", "weight": 2, "note": "Size from health stacking augments works against the bonus, which needs you smaller."}
+    ]
+  },
+  "ARAM_Goliath": {
+    "effect": "Become large, gaining 35% health and 15% adaptive force.",
+    "rules": [
+      {"when": ["healthScaling"], "kind": "synergy", "weight": 3, "note": "35% more health raises every ability that scales with your health."},
+      {"when": ["tank"], "kind": "synergy", "weight": 2, "note": "A front-liner gains 35% on an already large health pool."}
+    ]
+  },
+  "ARAM_Goredrink": {
+    "effect": "Gain 15% omnivamp.",
+    "rules": [
+      {"when": ["sustainedDamage"], "kind": "synergy", "weight": 2, "note": "Steady damage over a long fight turns into steady healing."},
+      {"when": ["areaDamage"], "kind": "synergy", "weight": 2, "note": "Omnivamp heals from area damage on several targets at once."},
+      {"when": ["poke"], "kind": "tradeoff", "note": "Healing from occasional poke hits is small."}
+    ]
+  },
+  "ARAM_HeavyHitter": {
+    "effect": "Your attacks deal extra physical damage equal to 3.5% of your max health.",
+    "rules": [
+      {"when": ["autoAttacker", "healthScaling"], "kind": "synergy", "weight": 3, "note": "A health build that attacks often adds its health to every hit."},
+      {"when": ["tank", "melee"], "kind": "synergy", "weight": 2, "note": "A tank's large health pool turns basic attacks into real damage."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "Few attacks mean the health-based bonus is seldom dealt."}
+    ]
+  },
+  "ARAM_Hellbent": {
+    "effect": "Hitting champions builds stacks. At 10 stacks, dying revives you with bonus stats.",
+    "rules": [
+      {"when": ["melee", "sustainedDamage"], "kind": "synergy", "weight": 2, "note": "Constant hits in a brawl hold 10 stacks, so the revive is ready when you fall."},
+      {"when": ["poke"], "unless": ["lowCooldowns", "sustainedDamage", "autoAttacker"], "kind": "tradeoff", "weight": 2, "note": "Stacks last 6 seconds, so occasional poke hits rarely reach 10."}
+    ]
+  },
+  "ARAM_Homeguard": {
+    "effect": "Gain 100% movement speed, disabled for 6 seconds after taking damage."
+  },
+  "ARAM_IceCold": {
+    "effect": "Your slows reduce movement speed by an extra 75."
+  },
+  "ARAM_ImTheJuggernaut": {
+    "effect": "Dealing and taking champion damage stacks adaptive force, resistances and tenacity.",
+    "rules": [
+      {"when": ["melee", "sustainedDamage"], "kind": "synergy", "weight": 3, "note": "Trading hits in a long fight stacks quickly from both dealing and taking damage."},
+      {"when": ["tank"], "kind": "synergy", "weight": 2, "note": "A front-liner takes damage constantly, which keeps the stacks high."},
+      {"when": ["poke"], "unless": ["lowCooldowns", "sustainedDamage", "autoAttacker"], "kind": "tradeoff", "weight": 2, "note": "Stacks fall off between occasional poke hits."}
+    ]
+  },
+  "ARAM_Impassable": {
+    "effect": "Gain the Aftershock and Glacial Augment keystone runes."
+  },
+  "ARAM_InfernalConduit": {
+    "effect": "Abilities apply a stacking burn. Your burns on champions cut basic ability cooldowns.",
+    "rules": [
+      {"when": ["areaDamage", "lowCooldowns"], "kind": "synergy", "weight": 3, "note": "Area abilities burn several champions, and each burn tick shortens cooldowns."},
+      {"when": ["autoAttacker"], "kind": "tradeoff", "note": "Only abilities apply the burn, so an attack-based kit stacks it slowly."}
+    ]
+  },
+  "ARAM_InfernalSoul": {
+    "effect": "Gain the Infernal Dragon Soul: attacks and abilities deal bonus damage on hit."
+  },
+  "ARAM_InfernoTriggered": {
+    "effect": "Alternating attacks and abilities builds style for speed, then fires a burst of shots.",
+    "rules": [
+      {"when": ["melee", "lowCooldowns"], "kind": "synergy", "weight": 3, "note": "Weaving attacks between frequent abilities raises style quickly."},
+      {"when": ["mixedDamage"], "kind": "synergy", "weight": 2, "note": "The shots scale with both attack damage and ability power."},
+      {"when": ["longRange"], "kind": "tradeoff", "weight": 2, "note": "The shots hit nearby enemies only, so a back-line champion wastes them."}
+    ]
+  },
+  "ARAM_ItsCritical": {
+    "effect": "Gain 50% crit chance.",
+    "rules": [
+      {"when": ["autoAttacker", "crit"], "kind": "synergy", "weight": 3, "note": "Half of the crit chance cap arrives at once, freeing item slots."},
+      {"when": ["abilityPower"], "unless": ["crit", "autoAttacker"], "kind": "conflict", "weight": 3, "note": "Spells do not crit by default, so the crit chance only affects basic attacks."}
+    ]
+  },
+  "ARAM_ItsKillingTime": {
+    "effect": "After your ultimate, store 40% of damage dealt to enemies and detonate it after 5 seconds.",
+    "rules": [
+      {"when": ["ultReliant", "burst"], "kind": "synergy", "weight": 3, "note": "A combo that starts with the ultimate is repeated at 40% five seconds later."}
+    ]
+  },
+  "ARAM_JeweledGauntlet": {
+    "effect": "Abilities can crit for 45% more damage. Gain 25% crit chance, more with ability power.",
+    "rules": [
+      {"when": ["abilityPower", "burst"], "kind": "synergy", "weight": 3, "note": "Ability power raises crit chance, so spells crit more with every item."},
+      {"when": ["crit"], "kind": "synergy", "weight": 3, "note": "A crit build already has the chance to make every ability crit often."},
+      {"when": ["autoAttacker"], "kind": "tradeoff", "note": "A kit that deals damage mostly with attacks gains little from ability crits."}
+    ]
+  },
+  "ARAM_Juiced": {
+    "effect": "Attacks deal bonus magic damage on-hit based on max mana. This damage can crit.",
+    "rules": [
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 3, "note": "Every attack adds damage from the mana pool."},
+      {"when": ["crit"], "kind": "synergy", "weight": 2, "note": "The bonus damage can crit, so crit chance raises it further."},
+      {"when": ["manaless"], "kind": "conflict", "weight": 3, "note": "With no mana pool the bonus damage is zero."}
+    ]
+  },
+  "ARAM_LegDay": {
+    "effect": "Gain 50 movement speed and 50% slow resist.",
+    "rules": [
+      {"when": ["melee", "immobile"], "kind": "synergy", "weight": 2, "note": "A melee champion with no dash reaches targets sooner and shrugs off slows."}
+    ]
+  },
+  "ARAM_LightemUp": {
+    "effect": "Every 4th attack fires 4 missiles that deal magic damage.",
+    "rules": [
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 3, "note": "Fast attacks reach every 4th hit often."},
+      {"when": ["onHit"], "kind": "synergy", "weight": 2, "note": "Attack speed from an on-hit build shortens the time between missile volleys."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "A spell-based kit seldom reaches a 4th attack."}
+    ]
+  },
+  "ARAM_MadScientist": {
+    "effect": "Each revive makes you large with more force and health, or tiny with more haste and speed."
+  },
+  "ARAM_MagicMissile": {
+    "effect": "Ability damage fires 3 missiles per enemy hit, dealing max health true damage by distance.",
+    "rules": [
+      {"when": ["longRange", "areaDamage"], "kind": "synergy", "weight": 3, "note": "Missiles deal more the farther they travel and fire at every enemy an ability hits."},
+      {"when": ["poke"], "kind": "synergy", "weight": 2, "note": "Long-range ability hits add true damage that ignores resistances."},
+      {"when": ["shortRange"], "kind": "tradeoff", "weight": 2, "note": "Missiles fired at point-blank range deal their lowest damage."}
+    ]
+  },
+  "ARAM_Marksmage": {
+    "effect": "Your attacks deal extra physical damage equal to 75% of your ability power.",
+    "rules": [
+      {"when": ["abilityPower", "autoAttacker"], "kind": "synergy", "weight": 3, "note": "An ability power build that attacks often adds 75% of it to every hit."},
+      {"when": ["abilityPower", "onHit"], "kind": "synergy", "weight": 2, "note": "Attack-based ability power kits gain a large flat bonus per attack."},
+      {"when": ["attackDamage"], "kind": "conflict", "weight": 3, "note": "With little ability power the bonus damage is close to nothing."}
+    ]
+  },
+  "ARAM_MasterofDuality": {
+    "effect": "Attacks grant stacking ability power. Damaging abilities grant stacking attack damage.",
+    "rules": [
+      {"when": ["mixedDamage"], "kind": "synergy", "weight": 3, "note": "A kit with both scalings uses both stats while weaving attacks and abilities."},
+      {"when": ["abilityPower", "autoAttacker"], "kind": "synergy", "weight": 3, "note": "Attacks stack ability power for a kit that scales with it."},
+      {"when": ["poke"], "unless": ["lowCooldowns", "sustainedDamage", "autoAttacker"], "kind": "tradeoff", "weight": 2, "note": "Stacks last 5 seconds, so they drop between occasional hits."}
+    ]
+  },
+  "ARAM_MindtoMatter": {
+    "effect": "Increase max health by half of your mana.",
+    "rules": [
+      {"when": ["abilityPower"], "kind": "synergy", "weight": 3, "note": "Mana items add health as well, which makes a fragile mage sturdier."},
+      {"when": ["manaless"], "kind": "conflict", "weight": 3, "note": "With no mana pool no health is gained."}
+    ]
+  },
+  "ARAM_Minionmancer": {
+    "effect": "Your summons gain 40% size, health and damage.",
+    "rules": [
+      {"when": ["summons"], "kind": "synergy", "weight": 3, "note": "Every summoned unit hits harder and lives longer."}
+    ]
+  },
+  "ARAM_MountainSoul": {
+    "effect": "Gain the Mountain Soul: a shield after a short time out of combat.",
+    "rules": [
+      {"when": ["poke"], "kind": "synergy", "weight": 2, "note": "Trading from range leaves time out of combat for the shield to return."},
+      {"when": ["melee", "sustainedDamage"], "kind": "tradeoff", "note": "In a long brawl the shield does not come back."}
+    ]
+  },
+  "ARAM_Multishot": {
+    "effect": "Quest: hit champions with a chosen ability. Reward: it fires extra missiles per level.",
+    "rules": [
+      {"when": ["poke"], "kind": "synergy", "note": "A missile ability used for poke completes the quest quickly."}
+    ]
+  },
+  "ARAM_MysticPunch": {
+    "effect": "Your attacks reduce the cooldown of your abilities by 1.25 seconds on-hit.",
+    "rules": [
+      {"when": ["autoAttacker", "lowCooldowns"], "kind": "synergy", "weight": 3, "note": "Fast attacks bring already short cooldowns back almost at once."},
+      {"when": ["onHit"], "kind": "synergy", "weight": 3, "note": "Abilities that apply on-hit effects also trigger the cooldown cut."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "A kit that seldom attacks gets few cooldown cuts."}
+    ]
+  },
+  "ARAM_OceanSoul": {
+    "effect": "Gain the Ocean Soul: strong health and mana regen after damaging enemies.",
+    "rules": [
+      {"when": ["poke"], "kind": "synergy", "weight": 2, "note": "Regular poke hits keep the regen running between fights."},
+      {"when": ["manaless"], "kind": "tradeoff", "weight": 2, "note": "The mana regen half is unused."}
+    ]
+  },
+  "ARAM_OkBoomerang": {
+    "effect": "Every 7 seconds a boomerang is thrown at a nearby enemy, dealing adaptive damage."
+  },
+  "ARAM_OmniSoul": {
+    "effect": "Gain 3 random Dragon Souls."
+  },
+  "ARAM_OutlawsGrit": {
+    "effect": "After a dash, blink or teleport ability gain 12 armor and magic resist, up to 5 stacks.",
+    "rules": [
+      {"when": ["dashes", "melee"], "kind": "synergy", "weight": 3, "note": "Frequent dashes into a fight hold up to 60 of each resistance."},
+      {"when": ["dashes", "lowCooldowns"], "kind": "synergy", "weight": 2, "note": "A short dash cooldown builds the 5 stacks quickly."},
+      {"when": ["immobile"], "kind": "conflict", "weight": 3, "note": "No ability counts as a dash, so no stacks are gained."}
+    ]
+  },
+  "ARAM_Overflow": {
+    "effect": "Mana costs double. Ability damage, heals and shields grow with your max mana.",
+    "rules": [
+      {"when": ["abilityPower"], "kind": "synergy", "weight": 3, "note": "A large mana pool from items raises all ability output."},
+      {"when": ["lowCooldowns"], "kind": "tradeoff", "weight": 3, "note": "Doubled costs drain mana fast on a kit that casts constantly."}
+    ]
+  },
+  "ARAM_PandorasBox": {
+    "effect": "All of your augments become random prismatic augments."
+  },
+  "ARAM_PhenomenalEvil": {
+    "effect": "Gain 1 permanent ability power each time you damage enemy champions with abilities.",
+    "rules": [
+      {"when": ["abilityPower", "areaDamage"], "kind": "synergy", "weight": 3, "note": "Area abilities hit several champions and stack ability power faster."},
+      {"when": ["abilityPower", "lowCooldowns"], "kind": "synergy", "weight": 3, "note": "Frequent ability hits add permanent ability power all game."},
+      {"when": ["attackDamage"], "kind": "conflict", "weight": 3, "note": "The reward is ability power, which an attack damage kit barely uses."}
+    ]
+  },
+  "ARAM_ProteinShake": {
+    "effect": "Gain heal and shield power: 25% plus 35% of bonus armor and bonus magic resist.",
+    "rules": [
+      {"when": ["tank", "healer"], "kind": "synergy", "weight": 3, "note": "Resistances from tank items multiply the heals given to allies."},
+      {"when": ["tank", "shielder"], "kind": "synergy", "weight": 3, "note": "Resistances from tank items multiply shields."}
+    ]
+  },
+  "ARAM_Purist_Caster": {
+    "effect": "Gain 10% cooldown reduction and convert all attack speed into ability haste.",
+    "rules": [
+      {"when": ["abilityPower", "lowCooldowns"], "kind": "synergy", "weight": 3, "note": "Attack speed from passives or items becomes ability haste for a caster."},
+      {"when": ["autoAttacker"], "kind": "conflict", "weight": 3, "note": "All attack speed is converted away, which guts basic attack damage."},
+      {"when": ["onHit"], "kind": "conflict", "weight": 3, "note": "On-hit effects trigger far less often once attack speed is gone."}
+    ]
+  },
+  "ARAM_Quest_SteelYourHeart": {
+    "effect": "Quest: hold a Heartsteel with 300 or more stacks. Reward: its stacks are tripled.",
+    "rules": [
+      {"when": ["healthScaling"], "kind": "synergy", "weight": 3, "note": "Tripled Heartsteel health feeds every health-scaling ability."}
+    ]
+  },
+  "ARAM_Quest_UrfsChampion": {
+    "effect": "Quest: score takedowns. Reward: a Golden Spatula.",
+    "rules": [
+      {"when": ["areaDamage"], "kind": "synergy", "note": "Damaging many enemies earns takedown credit on more kills."}
+    ]
+  },
+  "ARAM_Quest_VoidImmolation": {
+    "effect": "Gain Bami's Cinder. Sunfire Aegis plus Hollow Radiance merge into Void Immolation.",
+    "rules": [
+      {"when": ["tank", "melee"], "kind": "synergy", "weight": 3, "note": "Both quest items are tank items whose burn needs enemies next to you."}
+    ]
+  },
+  "ARAM_Quest_WoogletsWitchcap": {
+    "effect": "Gain a large rod. Rabadon's Deathcap plus Zhonya's Hourglass give Wooglet's Witchcap.",
+    "rules": [
+      {"when": ["abilityPower"], "kind": "synergy", "weight": 3, "note": "Both quest items give ability power."}
+    ]
+  },
+  "ARAM_Quickstep": {
+    "effect": "Using one chosen ability also dashes you toward your cursor.",
+    "rules": [
+      {"when": ["immobile"], "kind": "synergy", "weight": 2, "note": "Adds a dash to a kit that has none."}
+    ]
+  },
+  "ARAM_RabbleRousing": {
+    "effect": "Using one chosen ability heals you. The heal is larger on longer cooldowns."
+  },
+  "ARAM_Recursion": {
+    "effect": "Gain 60 ability haste.",
+    "rules": [
+      {"when": ["ultReliant"], "kind": "synergy", "weight": 2, "note": "60 haste brings a long ultimate cooldown back much sooner."},
+      {"when": ["autoAttacker"], "kind": "tradeoff", "note": "A kit that fights mostly with attacks gains less from haste."}
+    ]
+  },
+  "ARAM_ScopedWeapons": {
+    "effect": "Gain attack range: 75 for melee, about 50 for ranged.",
+    "rules": [
+      {"when": ["melee", "autoAttacker"], "kind": "synergy", "weight": 2, "note": "A melee attacker reaches targets from a safer distance."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "Attack range goes unused by a kit that seldom attacks."}
+    ]
+  },
+  "ARAM_ScopierWeapons": {
+    "effect": "Gain attack range: 150 for melee, about 100 for ranged.",
+    "rules": [
+      {"when": ["melee", "autoAttacker"], "kind": "synergy", "weight": 3, "note": "150 range lets a melee attacker hit without standing on the target."},
+      {"when": ["ranged", "autoAttacker"], "kind": "synergy", "weight": 2, "note": "About 100 more range adds safety to every attack."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "Attack range goes unused by a kit that seldom attacks."}
+    ]
+  },
+  "ARAM_ScopiestWeapons": {
+    "effect": "Gain attack range: 250 for melee, 150 for ranged.",
+    "rules": [
+      {"when": ["melee", "autoAttacker"], "kind": "synergy", "weight": 3, "note": "250 range turns a melee attacker into a short-range ranged one."},
+      {"when": ["ranged", "autoAttacker"], "kind": "synergy", "weight": 2, "note": "150 more range lets a marksman attack from beyond most threats."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "Attack range goes unused by a kit that seldom attacks."}
+    ]
+  },
+  "ARAM_SearingDawn": {
+    "effect": "Abilities mark enemies. An ally's next attack or ability on them deals bonus magic damage.",
+    "rules": [
+      {"when": ["areaDamage", "crowdControl"], "kind": "synergy", "weight": 3, "note": "Area abilities mark several enemies for allies to detonate."},
+      {"when": ["poke"], "kind": "synergy", "weight": 2, "note": "Frequent ability hits keep marks ready for allies."},
+      {"when": ["stealth"], "kind": "tradeoff", "note": "The bonus needs an ally to hit the same target, which a lone flanker lacks."}
+    ]
+  },
+  "ARAM_ShadowRunner": {
+    "effect": "After a dash, blink or teleport, or leaving stealth, gain 300 move speed for 2 seconds.",
+    "rules": [
+      {"when": ["dashes"], "kind": "synergy", "weight": 3, "note": "Each mobility cast adds a 2 second burst of speed."},
+      {"when": ["stealth"], "kind": "synergy", "weight": 3, "note": "Leaving stealth also gives the speed burst."},
+      {"when": ["immobile"], "unless": ["stealth"], "kind": "conflict", "weight": 3, "note": "Your kit has no dash, blink or stealth to trigger the speed."}
+    ]
+  },
+  "ARAM_ShrinkRay": {
+    "effect": "Your attacks reduce the target's damage and size by 15% on-hit.",
+    "rules": [
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 2, "note": "Staying on one target keeps its damage reduced."},
+      {"when": ["onHit"], "kind": "synergy", "weight": 2, "note": "On-hit effects applied by abilities also apply the reduction."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "A kit that seldom attacks rarely applies it."}
+    ]
+  },
+  "ARAM_SkilledSniper": {
+    "effect": "Hitting an enemy from over 600 range with a basic ability refunds 80% of its cooldown.",
+    "rules": [
+      {"when": ["longRange", "poke"], "kind": "synergy", "weight": 3, "note": "Long-range ability hits bring the ability back almost at once."},
+      {"when": ["melee", "autoAttacker"], "kind": "conflict", "weight": 2, "note": "A kit that fights in melee range rarely hits from 600 away."}
+    ]
+  },
+  "ARAM_SlapAround": {
+    "effect": "Each immobilize or ground on an enemy gives 10 adaptive force. Lose half on death.",
+    "rules": [
+      {"when": ["crowdControl", "areaDamage"], "kind": "synergy", "weight": 3, "note": "Area control gives one stack per enemy caught."},
+      {"when": ["crowdControl", "lowCooldowns"], "kind": "synergy", "weight": 2, "note": "Frequent control abilities stack the bonus quickly."}
+    ]
+  },
+  "ARAM_SlimeTime": {
+    "effect": "Every 6 seconds release slime that deals max health magic damage nearby and can heal you.",
+    "rules": [
+      {"when": ["melee", "tank"], "kind": "synergy", "weight": 2, "note": "Standing among enemies lands the slime and leaves the healing blob in reach."},
+      {"when": ["longRange"], "kind": "tradeoff", "weight": 2, "note": "From the back line the slime hits nobody and no blob appears."}
+    ]
+  },
+  "ARAM_Snowday": {
+    "effect": "Snowball gains 100 ability haste and extra magic damage. Grants a Snowball if needed.",
+    "rules": [
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 2, "note": "A frequent Snowball gives a melee kit a reliable way onto a target."},
+      {"when": ["longRange"], "kind": "tradeoff", "note": "Following the Snowball in carries a back-line champion into danger."}
+    ]
+  },
+  "ARAM_SonicBoom": {
+    "effect": "Buffing, healing or shielding an ally damages and slows the enemies around them.",
+    "rules": [
+      {"when": ["healer"], "kind": "synergy", "weight": 3, "note": "Heals on a front-line ally hit and slow the enemies around them."},
+      {"when": ["shielder"], "kind": "synergy", "weight": 3, "note": "Shields on a front-line ally hit and slow the enemies around them."}
+    ]
+  },
+  "ARAM_SoulSiphon": {
+    "effect": "Heal for 12% of damage dealt by critical strikes. Gain 25% crit chance.",
+    "rules": [
+      {"when": ["autoAttacker", "crit"], "kind": "synergy", "weight": 3, "note": "Crit attacks heal on every hit."},
+      {"when": ["abilityPower"], "unless": ["crit", "autoAttacker"], "kind": "conflict", "weight": 2, "note": "Spells do not crit by default, so only basic attacks can heal."}
+    ]
+  },
+  "ARAM_SpecializedRecursion": {
+    "effect": "Quest: hit champions with a chosen ability. Reward: it gains ability haste per level.",
+    "rules": [
+      {"when": ["poke"], "kind": "synergy", "note": "An ability that hits champions often finishes the quest quickly."}
+    ]
+  },
+  "ARAM_SpinToWin": {
+    "effect": "Your spin abilities gain 30 ability haste and deal 30% more damage, 50% for ultimates."
+  },
+  "ARAM_SpiritBomb": {
+    "effect": "Healing and shielding charges a bomb that heals and shields allies near your lowest one.",
+    "rules": [
+      {"when": ["healer"], "kind": "synergy", "weight": 3, "note": "Every heal charges the bomb, which adds a group heal and shield."},
+      {"when": ["shielder"], "kind": "synergy", "weight": 3, "note": "Every shield charges the bomb, which adds a group heal and shield."}
+    ]
+  },
+  "ARAM_StackosaurusRex": {
+    "effect": "When you gain permanent stacks of an ability, gain twice as many.",
+    "rules": [
+      {"when": ["stacking"], "kind": "synergy", "weight": 3, "note": "Abilities with permanent stacks grow twice as fast."}
+    ]
+  },
+  "ARAM_Stats": {
+    "effect": "Gain 2 Stat Anvils."
+  },
+  "ARAM_StatsOnStats": {
+    "effect": "Gain 3 Stat Anvils, with higher odds of gold and prismatic ones."
+  },
+  "ARAM_StatsOnStatsOnStats": {
+    "effect": "Gain 4 Stat Anvils. Your next augment choice gets one extra card change per slot."
+  },
+  "ARAM_StuckInHereWithMe": {
+    "effect": "After your ultimate gain 50% damage reduction for 2 seconds, then taunt nearby enemies.",
+    "rules": [
+      {"when": ["tank", "ultReliant"], "kind": "synergy", "weight": 3, "note": "A tank that casts its ultimate among enemies soaks damage, then taunts them."},
+      {"when": ["longRange"], "kind": "conflict", "weight": 3, "note": "Taunting enemies onto a fragile back-line champion pulls their damage onto you."},
+      {"when": ["burst"], "kind": "tradeoff", "weight": 2, "note": "The taunt forces enemies to attack you, which a fragile diver may not survive."}
+    ]
+  },
+  "ARAM_SustainingStrike": {
+    "effect": "Heal for 30% of the damage one chosen ability deals to enemy champions.",
+    "rules": [
+      {"when": ["areaDamage"], "kind": "synergy", "weight": 2, "note": "An area ability heals from every champion it hits."}
+    ]
+  },
+  "ARAM_SymphonyofWar": {
+    "effect": "Gain the Lethal Tempo and Conqueror keystone runes.",
+    "rules": [
+      {"when": ["melee", "sustainedDamage"], "kind": "synergy", "weight": 2, "note": "Long melee fights reach and hold full Conqueror stacks."},
+      {"when": ["burst"], "kind": "tradeoff", "weight": 2, "note": "A short combo ends before either rune is fully stacked."}
+    ]
+  },
+  "ARAM_TankEngine": {
+    "effect": "Takedowns give a stack of 5% size and 5% max health. Lose 65% of stacks on death.",
+    "rules": [
+      {"when": ["healthScaling"], "kind": "synergy", "weight": 3, "note": "Each takedown raises health and every ability that scales with it."},
+      {"when": ["tank"], "kind": "synergy", "weight": 2, "note": "A front-liner that survives fights keeps building health."},
+      {"when": ["burst"], "kind": "tradeoff", "weight": 2, "note": "Dying removes 65% of the stacks, which punishes a fragile diver."}
+    ]
+  },
+  "ARAM_TankItOrLeaveIt": {
+    "effect": "Your crit chance, up to 50%, is a chance to take 20% less damage. Gain 25% crit chance.",
+    "rules": [
+      {"when": ["crit"], "kind": "synergy", "weight": 3, "note": "A crit build already holds enough crit chance to reach the 50% cap."},
+      {"when": ["tank"], "kind": "tradeoff", "note": "A tank without crit items stays at a 25% chance."}
+    ]
+  },
+  "ARAM_TapDancer": {
+    "effect": "Attacks grant 10 stacking move speed for 5 seconds. Move speed also grants attack speed.",
+    "rules": [
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 3, "note": "Each attack adds speed, and the speed adds attack speed in turn."},
+      {"when": ["onHit"], "kind": "synergy", "weight": 2, "note": "Faster and faster attacks mean more on-hit triggers."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "A kit that seldom attacks rarely builds the stacks."}
+    ]
+  },
+  "ARAM_Terror": {
+    "effect": "Casting one chosen ability fears enemies around you for 1.75 seconds.",
+    "rules": [
+      {"when": ["melee"], "kind": "synergy", "weight": 2, "note": "The fear hits enemies around you, so it needs a kit that fights up close."},
+      {"when": ["longRange"], "kind": "tradeoff", "note": "From the back line there is rarely an enemy close enough to fear."}
+    ]
+  },
+  "ARAM_ThreadtheNeedle": {
+    "effect": "Gain 18% armor penetration and 18% magic penetration.",
+    "rules": [
+      {"when": ["mixedDamage"], "kind": "synergy", "weight": 2, "note": "Both kinds of penetration are used."},
+      {"when": ["sustainedDamage"], "kind": "synergy", "weight": 2, "note": "Penetration gains value the more resistances the enemy front line builds."}
+    ]
+  },
+  "ARAM_TransmuteChaos": {
+    "effect": "Gain 2 random augments."
+  },
+  "ARAM_TransmuteGold": {
+    "effect": "Gain a random gold augment."
+  },
+  "ARAM_TransmutePrismatic": {
+    "effect": "Gain a random prismatic augment."
+  },
+  "ARAM_Typhoon": {
+    "effect": "Attacks fire a missile at a second target for reduced damage, applying on-hit effects.",
+    "rules": [
+      {"when": ["onHit"], "kind": "synergy", "weight": 3, "note": "On-hit effects apply to a second target on every attack."},
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 2, "note": "Attacks hit two enemies when they stand together."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "A kit that seldom attacks rarely fires the missile."}
+    ]
+  },
+  "ARAM_UltimateRevolution": {
+    "effect": "After casting your ultimate it is ready again at once. 75 second cooldown, reset on death.",
+    "rules": [
+      {"when": ["ultReliant"], "kind": "synergy", "weight": 3, "note": "Two ultimates back to back in one fight."}
+    ]
+  },
+  "ARAM_UltimateUnstoppable": {
+    "effect": "After your ultimate you are immune to crowd control for 3 seconds. 8 second cooldown.",
+    "rules": [
+      {"when": ["ultReliant", "melee"], "kind": "synergy", "weight": 3, "note": "A dive that starts with the ultimate cannot be stopped for 3 seconds."}
+    ]
+  },
+  "ARAM_Upgrade_Collector": {
+    "effect": "The Collector's execute threshold grows per execute and gives more gold. Gain 250 gold.",
+    "rules": [
+      {"when": ["crit", "attackDamage"], "kind": "synergy", "weight": 3, "note": "The Collector gives crit chance and lethality, both of which this kit uses."},
+      {"when": ["executes"], "kind": "synergy", "weight": 2, "note": "A higher execute threshold stacks with the kit's own finishing tools."}
+    ]
+  },
+  "ARAM_Upgrade_IE": {
+    "effect": "Gain 500 gold. With Infinity Edge, crits deal random bonus damage based on crit chance.",
+    "rules": [
+      {"when": ["crit", "autoAttacker"], "kind": "synergy", "weight": 3, "note": "High crit chance raises the bonus damage on Infinity Edge crits."}
+    ]
+  },
+  "ARAM_Upgrade_Immolate": {
+    "effect": "Hollow Radiance and Sunfire Aegis give 12 gold per target their burn hits. Gain 250 gold.",
+    "rules": [
+      {"when": ["tank", "melee"], "kind": "synergy", "weight": 3, "note": "Both items are tank items whose burn needs enemies next to you."}
+    ]
+  },
+  "ARAM_Upgrade_Sheen": {
+    "effect": "Spellblade deals 4% of the target's health as extra damage and heals you. Gain 250 gold."
+  },
+  "ARAM_Upgrade_ZH": {
+    "effect": "Zhonya's Hourglass cooldown drops to 45 seconds and you can move in stasis. Gain 250 gold.",
+    "rules": [
+      {"when": ["abilityPower", "damageOverTime"], "kind": "synergy", "weight": 2, "note": "Lingering damage keeps working while you move in stasis."}
+    ]
+  },
+  "ARAM_Vulnerability": {
+    "effect": "Item damage and damage over time can crit for 145% extra damage. Gain 25% crit chance.",
+    "rules": [
+      {"when": ["damageOverTime"], "kind": "synergy", "weight": 3, "note": "Burns, poisons and other damage over time can crit."},
+      {"when": ["crit"], "kind": "synergy", "weight": 2, "note": "Existing crit chance makes item and lingering damage crit more often."},
+      {"when": ["burst"], "kind": "tradeoff", "weight": 2, "note": "Instant spell damage is not damage over time and does not gain the crit."}
+    ]
+  },
+  "ARAM_WeeWooWeeWoo": {
+    "effect": "Move faster toward low-health allies. Heals and shields grow up to 50% on low targets.",
+    "rules": [
+      {"when": ["healer"], "kind": "synergy", "weight": 3, "note": "Heals are up to 50% larger on the allies that need them most."},
+      {"when": ["shielder"], "kind": "synergy", "weight": 3, "note": "Shields are up to 50% larger on low-health allies."}
+    ]
+  },
+  "ARAM_WindspeakersBlessing": {
+    "effect": "Your heals and shields also give the target armor and magic resist for 3 seconds.",
+    "rules": [
+      {"when": ["healer"], "kind": "synergy", "weight": 3, "note": "Every heal also hardens the ally for 3 seconds."},
+      {"when": ["shielder"], "kind": "synergy", "weight": 3, "note": "Every shield also adds resistances for 3 seconds."}
+    ]
+  },
+  "ARAM_WitchfulThinking": {
+    "effect": "Gain ability power that grows with level.",
+    "rules": [
+      {"when": ["abilityPower"], "kind": "synergy", "weight": 2, "note": "Flat ability power feeds every ratio in the kit."},
+      {"when": ["attackDamage"], "kind": "conflict", "weight": 2, "note": "An attack damage kit barely uses ability power."}
+    ]
+  },
+  "ARAM_WithHaste": {
+    "effect": "Gain movement speed equal to 70% of your ability haste.",
+    "rules": [
+      {"when": ["abilityPower", "immobile"], "kind": "synergy", "weight": 2, "note": "With no dash, the ability haste a mage buys also becomes movement speed."}
+    ]
+  },
+  "ARAM_Zealot": {
+    "effect": "Gain 25% crit chance and 35% attack speed, both rising with ability power.",
+    "rules": [
+      {"when": ["abilityPower", "autoAttacker"], "kind": "synergy", "weight": 3, "note": "Ability power raises both the crit chance and the attack speed."},
+      {"when": ["crit", "autoAttacker"], "kind": "synergy", "weight": 2, "note": "Crit chance and attack speed are the two stats a crit attacker builds."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "Attack speed and crit chance go unused by a kit that seldom attacks."}
+    ]
+  },
+  "ARAM_escAPADe": {
+    "effect": "Converts ability power into bonus attack damage and adds 15% attack damage.",
+    "rules": [
+      {"when": ["attackDamage"], "kind": "synergy", "weight": 2, "note": "Stray ability power from items or anvils turns into attack damage."},
+      {"when": ["abilityPower"], "kind": "conflict", "weight": 3, "note": "Ability power is converted away, so ability power ratios lose their source."}
+    ]
+  },
+  "ArcaneAxiom": {
+    "effect": "When a champion you damaged in the last 3 seconds dies, refund part of ultimate cooldown.",
+    "rules": [
+      {"when": ["ultReliant", "areaDamage"], "kind": "synergy", "weight": 3, "note": "Area damage tags many enemies, so most kills refund ultimate cooldown."},
+      {"when": ["ultReliant", "poke"], "kind": "synergy", "weight": 2, "note": "Poke damage counts, so kills by allies still refund the ultimate."}
+    ]
+  },
+  "ArmoredImpact": {
+    "effect": "After casting an ability, your next attack deals area damage scaling with bonus armor.",
+    "rules": [
+      {"when": ["tank", "melee"], "kind": "synergy", "weight": 3, "note": "Bonus armor from tank items becomes area damage on the attack after each cast."},
+      {"when": ["tank", "lowCooldowns"], "kind": "synergy", "weight": 2, "note": "Frequent casts empower more attacks."}
+    ]
+  },
+  "BEES": {
+    "effect": "Every 10 to 15 seconds your next ability hit throws a hive that slows and damages nearby.",
+    "rules": [
+      {"when": ["onHit"], "kind": "synergy", "weight": 3, "note": "Bees apply on-hit effects at 40% strength to every enemy they reach."},
+      {"when": ["poke"], "kind": "synergy", "weight": 2, "note": "A long-range ability hit delivers the hive without stepping forward."}
+    ]
+  },
+  "BigShot": {
+    "effect": "Gain crit damage and attack damage. 75% of your attack speed becomes crit damage.",
+    "rules": [
+      {"when": ["crit", "autoAttacker"], "kind": "synergy", "weight": 3, "note": "Crit damage multiplies every crit, and attack speed items add more of it."},
+      {"when": ["onHit"], "kind": "tradeoff", "weight": 3, "note": "Attack speed is converted, so on-hit effects trigger less often."},
+      {"when": ["abilityPower"], "unless": ["crit", "autoAttacker"], "kind": "conflict", "weight": 3, "note": "Spells do not crit by default, so the crit damage only affects basic attacks."}
+    ]
+  },
+  "BiggestSnowballEver": {
+    "effect": "Snowball gains 100 ability haste, pierces minions, slows, knocks up and deals more damage.",
+    "rules": [
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 2, "note": "The knock-up holds the target while a melee combo lands."},
+      {"when": ["melee", "crowdControl"], "kind": "synergy", "weight": 2, "note": "Adds one more control effect to chain with the kit's own."},
+      {"when": ["longRange"], "kind": "tradeoff", "note": "Following the Snowball in carries a back-line champion into danger."}
+    ]
+  },
+  "BlueBarrier": {
+    "effect": "Gain a 1.5 second shield based on the mana you spend.",
+    "rules": [
+      {"when": ["lowCooldowns", "abilityPower"], "kind": "synergy", "weight": 3, "note": "Constant casting gives a shield again and again."},
+      {"when": ["manaless"], "kind": "conflict", "weight": 3, "note": "No mana is spent, so no shield is gained."}
+    ]
+  },
+  "Bonk": {
+    "effect": "Attacks and abilities empowered by one chosen ability deal 30% more damage in an area."
+  },
+  "BouncingBees": {
+    "effect": "After an ability your next attack bounces to a nearby enemy. Quest adds damage, bounces.",
+    "rules": [
+      {"when": ["autoAttacker", "lowCooldowns"], "kind": "synergy", "weight": 3, "note": "Weaving an attack after each cast triggers the bounce and feeds the quest."}
+    ]
+  },
+  "BrassBlast": {
+    "effect": "Replaces a summoner spell with a charged trumpet blast that knocks back and damages.",
+    "rules": [
+      {"when": ["immobile", "longRange"], "kind": "synergy", "weight": 2, "note": "The knock-back pushes divers away from a champion with no escape."},
+      {"when": ["melee"], "kind": "tradeoff", "weight": 2, "note": "Knocking enemies back moves them out of melee reach."}
+    ]
+  },
+  "BurstingTeeth": {
+    "effect": "Dealing over 25% of a champion's health in 2.5 seconds drops a tooth for penetration.",
+    "rules": [
+      {"when": ["burst"], "kind": "synergy", "weight": 3, "note": "A fast combo meets the 25% threshold and drops a tooth each time."},
+      {"when": ["longRange"], "kind": "tradeoff", "weight": 2, "note": "The tooth must be collected where the target stood."},
+      {"when": ["sustainedDamage"], "kind": "tradeoff", "weight": 2, "note": "Slow, steady damage often fails to deal 25% within 2.5 seconds."}
+    ]
+  },
+  "ChainReaction": {
+    "effect": "Enemies knocked back by a chosen ability are hurt and knocked up on hitting others."
+  },
+  "CrimsonCobalt": {
+    "effect": "A chosen ability marks enemies. Attacking a mark deals damage and cuts its cooldown.",
+    "rules": [
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 2, "note": "Attacking after the ability consumes the mark and brings the ability back."}
+    ]
+  },
+  "CriticalRhythm": {
+    "effect": "Crit attacks stack 6% attack speed, up to 10 stacks. Gain 25% crit chance.",
+    "rules": [
+      {"when": ["crit", "autoAttacker"], "kind": "synergy", "weight": 3, "note": "Frequent crit attacks build up to 60% attack speed."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "Stacks come only from crit attacks, which this kit seldom makes."}
+    ]
+  },
+  "DarkWind": {
+    "effect": "Immobilizing or grounding with one chosen ability deals extra magic damage and heals you.",
+    "rules": [
+      {"when": ["tank", "crowdControl"], "kind": "synergy", "weight": 2, "note": "The heal scales with bonus health, so a tank's control ability heals for more."}
+    ]
+  },
+  "Donation": {
+    "effect": "Gain 1750 gold."
+  },
+  "DontChangeTheChannel": {
+    "effect": "While channeling, gain a shield every second. It decays when you stop."
+  },
+  "DoubleDefense": {
+    "effect": "Shields from one chosen ability are up to 60% stronger on low-health targets.",
+    "rules": [
+      {"when": ["shielder"], "kind": "synergy", "weight": 2, "note": "The chosen shield grows as the ally's health drops."}
+    ]
+  },
+  "DoubleTime": {
+    "effect": "Hitting a champion with 2 abilities in 4 seconds deals mana-based damage and adds mana.",
+    "rules": [
+      {"when": ["burst", "abilityPower"], "kind": "synergy", "weight": 3, "note": "A two-ability combo triggers it on every rotation."}
+    ]
+  },
+  "EchoCast": {
+    "effect": "Casting one chosen ability sends a clone toward your cursor that casts it again."
+  },
+  "EmpyreanPromise": {
+    "effect": "Gain 15% heal and shield power and a spell that teleports you to an ally and shields them.",
+    "rules": [
+      {"when": ["healer"], "kind": "synergy", "weight": 3, "note": "Heal and shield power also raises the kit's own heals."},
+      {"when": ["shielder"], "kind": "synergy", "weight": 2, "note": "Heal and shield power also raises the kit's own shields."},
+      {"when": ["longRange"], "kind": "tradeoff", "weight": 2, "note": "The teleport lands next to the ally, often in the middle of a fight."}
+    ]
+  },
+  "EnchantingButterflies": {
+    "effect": "Healing or shielding allies gathers butterflies. At 7, your next hit fires them all.",
+    "rules": [
+      {"when": ["healer"], "kind": "synergy", "weight": 3, "note": "Each heal on an ally adds a butterfly."},
+      {"when": ["shielder"], "kind": "synergy", "weight": 3, "note": "Each shield on an ally adds a butterfly."},
+      {"when": [], "unless": ["healer", "shielder"], "kind": "conflict", "weight": 3, "note": "Your kit has no heal or shield for allies to gather butterflies with."}
+    ]
+  },
+  "EndlessDecimation": {
+    "effect": "In combat, an axe swings around you every 8 seconds. Its outer edge hits harder and heals.",
+    "rules": [
+      {"when": ["melee", "sustainedDamage"], "kind": "synergy", "weight": 3, "note": "A melee fighter can keep enemies on the outer edge for the heal and a shorter cooldown."},
+      {"when": ["longRange"], "kind": "tradeoff", "weight": 2, "note": "From the back line the swing reaches nobody."}
+    ]
+  },
+  "EscapePlan": {
+    "effect": "At 35% health gain a large decaying shield, 150% move speed and shrink. 75s cooldown.",
+    "rules": [
+      {"when": ["healthScaling"], "kind": "synergy", "weight": 2, "note": "The shield is 65% of your health, so a health build gets a very large one."},
+      {"when": ["immobile"], "kind": "synergy", "weight": 2, "note": "The speed burst gives a way out to a kit with no dash."}
+    ]
+  },
+  "FinalForm": {
+    "effect": "After your ultimate gain a 50% max health shield, 20% omnivamp and 30% speed for 10s.",
+    "rules": [
+      {"when": ["ultReliant", "melee"], "kind": "synergy", "weight": 3, "note": "A fighter that opens with its ultimate gets a large shield for the brawl that follows."},
+      {"when": ["ultReliant", "healthScaling"], "kind": "synergy", "weight": 3, "note": "The shield is half of max health, so health items make it larger."}
+    ]
+  },
+  "FishBait": {
+    "effect": "On death you slow nearby enemies, then a shark knocks them up for missing health damage.",
+    "rules": [
+      {"when": ["melee", "tank"], "kind": "synergy", "weight": 2, "note": "A front-liner dies among enemies, where the shark hits several of them."},
+      {"when": ["longRange"], "kind": "conflict", "weight": 2, "note": "A back-line champion often dies with no enemy close enough to be hit."}
+    ]
+  },
+  "Flash2": {
+    "effect": "Gain a second Flash and 70 summoner haste.",
+    "rules": [
+      {"when": ["immobile"], "kind": "synergy", "weight": 2, "note": "A second Flash gives repositioning to a kit that has none."},
+      {"when": ["crowdControl", "melee"], "kind": "synergy", "weight": 2, "note": "Flash into a short-range control ability is available twice as often."}
+    ]
+  },
+  "FlowOfSpirit": {
+    "effect": "Casting one chosen ability grants attack speed for 4 seconds.",
+    "rules": [
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 2, "note": "The attack speed is used fully by a kit that attacks between casts."}
+    ]
+  },
+  "ForgedByTheMaster": {
+    "effect": "Item and augment damage is increased by 45%.",
+    "rules": [
+      {"when": ["onHit"], "kind": "synergy", "weight": 2, "note": "On-hit item damage is item damage, so it rises by 45%."},
+      {"when": ["damageOverTime"], "kind": "synergy", "weight": 2, "note": "Burn items are item damage and gain the 45%."}
+    ]
+  },
+  "Fortified": {
+    "effect": "Gain 20 armor, then increase your bonus armor by 25%.",
+    "rules": [
+      {"when": ["tank"], "kind": "synergy", "weight": 3, "note": "A tank's stacked armor grows by a quarter."}
+    ]
+  },
+  "Fruitify": {
+    "effect": "Takedowns drop fruit. Each restores 6% of max health and mana, or other resources.",
+    "rules": [
+      {"when": ["melee", "sustainedDamage"], "kind": "synergy", "weight": 2, "note": "A melee fighter is already next to the fruit when a takedown happens."},
+      {"when": ["longRange"], "kind": "tradeoff", "note": "The fruit lands where the enemy died, far from the back line."}
+    ]
+  },
+  "GetJinxed": {
+    "effect": "Replaces a summoner spell with a ridden rocket that explodes for missing health damage.",
+    "rules": [
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 2, "note": "The rocket carries a melee kit onto a target and damages it on arrival."},
+      {"when": ["longRange"], "kind": "tradeoff", "weight": 2, "note": "Riding the rocket takes a back-line champion into the enemy team."}
+    ]
+  },
+  "GiftoftheDrowned": {
+    "effect": "Bonus health becomes lethality, 5 per 100 health. Gain extra lethality by level.",
+    "rules": [
+      {"when": ["physical", "healthScaling"], "kind": "synergy", "weight": 3, "note": "A health build that deals physical damage gains lethality from every health item."},
+      {"when": ["tank", "attackDamage"], "kind": "synergy", "weight": 2, "note": "Tank items add lethality on top of their defenses."},
+      {"when": ["magic"], "kind": "conflict", "weight": 3, "note": "Lethality does nothing for magic damage."}
+    ]
+  },
+  "GlassCannon": {
+    "effect": "Lose 30% max health. Deal 25% extra damage as true damage, 15% for ranged champions.",
+    "rules": [
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 2, "note": "Melee champions get the full 25% extra true damage."},
+      {"when": ["tank"], "kind": "tradeoff", "weight": 3, "note": "30% of max health is removed, which cuts a front-liner's main asset."},
+      {"when": ["ranged"], "kind": "tradeoff", "weight": 2, "note": "Ranged champions pay the same health for 15% instead of 25%."},
+      {"when": ["healthScaling"], "kind": "conflict", "weight": 3, "note": "Abilities that scale with your health shrink along with the health pool."}
+    ]
+  },
+  "GoH_PentakillAug_E": {
+    "effect": "Empowers E: 20 ability haste, 10% more damage, 10% more healing and shielding."
+  },
+  "GoH_PentakillAug_Q": {
+    "effect": "Empowers Q: 20 ability haste, 10% more damage, 10% more healing and shielding."
+  },
+  "GoH_PentakillAug_R": {
+    "effect": "Empowers R: 20 ability haste, 10% more damage, 10% more healing and shielding.",
+    "rules": [
+      {"when": ["ultReliant"], "kind": "synergy", "weight": 2, "note": "The empowered ability is the ultimate itself."}
+    ]
+  },
+  "GoH_PentakillAug_W": {
+    "effect": "Empowers W: 20 ability haste, 10% more damage, 10% more healing and shielding."
+  },
+  "GoldenSnowball": {
+    "effect": "Snowball gains 100 ability haste. Dashing with it makes you invulnerable for 1.5 seconds.",
+    "rules": [
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 3, "note": "The dash to the target comes with 1.5 seconds of invulnerability on arrival."},
+      {"when": ["melee", "tank"], "kind": "synergy", "weight": 2, "note": "A front-liner can start a fight through the first wave of damage."},
+      {"when": ["longRange"], "kind": "tradeoff", "note": "The invulnerability needs the dash, which carries a back-line champion in."}
+    ]
+  },
+  "Goldrend": {
+    "effect": "Damaging a champion adds magic damage, gold and move speed. 30 seconds per champion.",
+    "rules": [
+      {"when": ["areaDamage", "poke"], "kind": "synergy", "weight": 2, "note": "Hitting all five enemies triggers the gold on each of them."}
+    ]
+  },
+  "GroupHug": {
+    "effect": "Healing or shielding an ally with a chosen ability repeats it on 2 other nearby allies.",
+    "rules": [
+      {"when": ["healer"], "kind": "synergy", "weight": 3, "note": "A single-target heal reaches three allies."},
+      {"when": ["shielder"], "kind": "synergy", "weight": 3, "note": "A single-target shield reaches three allies."}
+    ]
+  },
+  "GrowthSpurt": {
+    "effect": "Spell: grow, knock up nearby enemies for 1 second and gain max health for 7 seconds.",
+    "rules": [
+      {"when": ["melee", "tank"], "kind": "synergy", "weight": 3, "note": "The knock-up hits enemies around you, and the health scales with your own health."},
+      {"when": ["melee", "healthScaling"], "kind": "synergy", "weight": 2, "note": "Temporary health raises health-scaling abilities for 7 seconds."},
+      {"when": ["longRange"], "kind": "tradeoff", "weight": 2, "note": "The knock-up only reaches enemies standing next to you."}
+    ]
+  },
+  "HandOfBaron": {
+    "effect": "Gain 25% adaptive force. Nearby allied minions are greatly empowered.",
+    "rules": [
+      {"when": ["abilityPower"], "kind": "synergy", "weight": 2, "note": "25% more ability power applies to every ratio."},
+      {"when": ["attackDamage"], "kind": "synergy", "weight": 2, "note": "25% more attack damage applies to every ratio and attack."}
+    ]
+  },
+  "HandsOffTheTalent": {
+    "effect": "Attacks fired from over 75% of your attack range deal bonus physical damage on-hit.",
+    "rules": [
+      {"when": ["ranged", "autoAttacker"], "kind": "synergy", "weight": 3, "note": "A marksman attacking from max range gets the bonus on most attacks."},
+      {"when": ["melee"], "kind": "tradeoff", "weight": 3, "note": "A melee champion has to attack from the very edge of a short range to trigger it."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "The bonus is on attacks only, which this kit seldom uses."}
+    ]
+  },
+  "HeavyIsTheCrown": {
+    "effect": "Gain attack damage, ability power and attack speed, but move 5% slower in combat.",
+    "rules": [
+      {"when": ["mixedDamage"], "kind": "synergy", "weight": 2, "note": "Both the attack damage and the ability power are used."},
+      {"when": ["melee", "immobile"], "kind": "tradeoff", "weight": 3, "note": "Less move speed in combat makes it harder to stay on a target without a dash."},
+      {"when": ["longRange", "immobile"], "kind": "tradeoff", "weight": 2, "note": "Less move speed in combat makes it harder to keep distance."}
+    ]
+  },
+  "HextechSoul": {
+    "effect": "Now and then your next damaging hit fires chain lightning that damages and slows.",
+    "rules": [
+      {"when": ["poke"], "kind": "synergy", "note": "A poke hit delivers the lightning and its slow from range."}
+    ]
+  },
+  "InfiniteRecursion": {
+    "effect": "Gain 60 ability haste, plus 3 more per takedown.",
+    "rules": [
+      {"when": ["ultReliant"], "kind": "synergy", "weight": 3, "note": "Haste keeps growing all game, bringing the ultimate back sooner each fight."},
+      {"when": ["autoAttacker"], "kind": "tradeoff", "note": "A kit that fights mostly with attacks gains less from haste."}
+    ]
+  },
+  "ItsGoTime": {
+    "effect": "Activating one chosen ability grants movement speed for its duration.",
+    "rules": [
+      {"when": ["melee", "immobile"], "kind": "synergy", "weight": 2, "note": "Speed on a long-lasting ability helps a melee kit with no dash stay on targets."}
+    ]
+  },
+  "JeweledBracelet": {
+    "effect": "One chosen ability can crit for 45% more damage. Gain 25% crit chance.",
+    "rules": [
+      {"when": ["crit"], "kind": "synergy", "weight": 3, "note": "A crit build makes the chosen ability crit often."}
+    ]
+  },
+  "KeepGoing": {
+    "effect": "Attacks during one chosen ability reduce its cooldown on-hit.",
+    "rules": [
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 2, "note": "Attacking through the ability's duration brings it back sooner."}
+    ]
+  },
+  "KillSecured": {
+    "effect": "Gain movement speed toward low-health enemies.",
+    "rules": [
+      {"when": ["melee", "executes"], "kind": "synergy", "weight": 2, "note": "The speed closes the gap to targets already in execute range."}
+    ]
+  },
+  "KingMe": {
+    "effect": "Taking the enemy transport with a legendary item upgrades it and grants a prismatic one."
+  },
+  "LichBrain": {
+    "effect": "Gain 30 ability power plus 4% of bonus health.",
+    "rules": [
+      {"when": ["abilityPower", "healthScaling"], "kind": "synergy", "weight": 3, "note": "Health items add ability power for a kit that uses both."},
+      {"when": ["abilityPower", "tank"], "kind": "synergy", "weight": 2, "note": "A tanky ability power build turns its health into damage."},
+      {"when": ["attackDamage"], "kind": "conflict", "weight": 2, "note": "An attack damage kit barely uses the ability power."}
+    ]
+  },
+  "LittleExtraHelp": {
+    "effect": "During a chosen ability gain attack range and attack speed, less for ranged champions.",
+    "rules": [
+      {"when": ["melee", "autoAttacker"], "kind": "synergy", "weight": 2, "note": "Melee champions get the full 150 range and 75% attack speed."}
+    ]
+  },
+  "LonelyWarrior": {
+    "effect": "Gain 15% attack speed, 10 armor and 10 magic resist per enemy champion within 600 range.",
+    "rules": [
+      {"when": ["melee", "autoAttacker"], "kind": "synergy", "weight": 3, "note": "A melee attacker inside the enemy team gets the bonus from several enemies at once."},
+      {"when": ["melee", "tank"], "kind": "synergy", "weight": 2, "note": "Standing among enemies adds resistances per enemy nearby."},
+      {"when": ["longRange"], "kind": "conflict", "weight": 2, "note": "From the back line few enemies are within 600 range."}
+    ]
+  },
+  "MercysStrike": {
+    "effect": "After a chosen heal or shield on an ally, your next attack gains range, speed and damage.",
+    "rules": [
+      {"when": ["healer"], "kind": "synergy", "weight": 2, "note": "Each heal on an ally arms a long-range empowered attack."},
+      {"when": ["shielder"], "kind": "synergy", "weight": 2, "note": "Each shield on an ally arms a long-range empowered attack."}
+    ]
+  },
+  "MightyShield": {
+    "effect": "Gain adaptive force for 3 seconds when you gain a shield. 5 second cooldown."
+  },
+  "Missile_Split": {
+    "effect": "One chosen missile ability splits in two on hit, at max range or on recast.",
+    "rules": [
+      {"when": ["poke"], "kind": "synergy", "note": "A poke missile reaches enemies behind the first target."}
+    ]
+  },
+  "MoshMonster": {
+    "effect": "Casting one chosen ability grants bonus health and slows nearby enemies while it lasts.",
+    "rules": [
+      {"when": ["melee", "tank"], "kind": "synergy", "weight": 2, "note": "The slow zone is around you, so it needs a kit that stands among enemies."}
+    ]
+  },
+  "MysticGuard": {
+    "effect": "Gain 20 magic resist, then increase your bonus magic resist by 25%.",
+    "rules": [
+      {"when": ["tank"], "kind": "synergy", "weight": 3, "note": "A tank's stacked magic resist grows by a quarter."}
+    ]
+  },
+  "NatureIsHealing": {
+    "effect": "Entering brush restores health, more when you are low. 20 second cooldown per brush."
+  },
+  "Nightstalking": {
+    "effect": "Takedowns soon after damaging the target give 40% move speed and 1.5 seconds invisible.",
+    "rules": [
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 3, "note": "A diver that secures a kill turns invisible and can leave or move to the next target."}
+    ]
+  },
+  "NoManaNoProblem": {
+    "effect": "Mana from items becomes ability power, 1 per 10 mana. Total ability power rises by 15%.",
+    "rules": [
+      {"when": ["abilityPower"], "kind": "synergy", "weight": 3, "note": "Mana items give extra ability power, and all ability power grows by 15%."},
+      {"when": ["abilityPower", "lowCooldowns"], "kind": "tradeoff", "weight": 3, "note": "Item mana is converted away, leaving a smaller pool for a kit that casts constantly."},
+      {"when": ["abilityPower", "manaless"], "kind": "synergy", "weight": 2, "note": "A manaless ability power kit loses nothing and keeps the 15%."},
+      {"when": ["attackDamage"], "kind": "conflict", "weight": 2, "note": "An attack damage kit barely uses ability power."}
+    ]
+  },
+  "OminousPact": {
+    "effect": "Gain ability power, speed and omnivamp as health drops. Casts cost 5% of current health.",
+    "rules": [
+      {"when": ["abilityPower", "sustainedDamage"], "kind": "synergy", "weight": 2, "note": "Omnivamp at low health heals back part of what the casts cost."},
+      {"when": ["abilityPower", "lowCooldowns"], "kind": "tradeoff", "weight": 3, "note": "Every cast costs 5% of current health, which adds up fast on a spammy kit."},
+      {"when": ["attackDamage"], "kind": "conflict", "weight": 2, "note": "The main reward is ability power, which an attack damage kit barely uses."}
+    ]
+  },
+  "OneHitWonder": {
+    "effect": "A chosen ability gains 75% damage per 100 ability haste, but haste no longer shortens it.",
+    "rules": [
+      {"when": ["burst", "abilityPower"], "kind": "synergy", "weight": 2, "note": "Haste already in the build becomes damage on the main nuke."},
+      {"when": ["lowCooldowns"], "kind": "tradeoff", "weight": 2, "note": "The chosen ability stops benefiting from haste, so it is cast less often than before."}
+    ]
+  },
+  "Overextender": {
+    "effect": "Your Cannon Launcher has much longer range, speed and damage. Recall to enter it."
+  },
+  "Overkill": {
+    "effect": "Attacks during one chosen ability add nails that explode when it ends, and can execute.",
+    "rules": [
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 2, "note": "More attacks during the ability add more nails."}
+    ]
+  },
+  "Overloaded": {
+    "effect": "Using another ability resets the cooldown of one chosen ability.",
+    "rules": [
+      {"when": ["lowCooldowns"], "kind": "synergy", "weight": 2, "note": "Every other cast makes the chosen ability ready again."}
+    ]
+  },
+  "PinCushion": {
+    "effect": "Damage taken builds needles that burst for damage and a slow, scaling with resistances.",
+    "rules": [
+      {"when": ["tank", "melee"], "kind": "synergy", "weight": 3, "note": "A tank takes damage constantly, and its bonus resistances raise the burst."}
+    ]
+  },
+  "PinballSnowball": {
+    "effect": "Snowball deals extra true damage and bounces off walls, growing with each bounce.",
+    "rules": [
+      {"when": ["longRange"], "kind": "tradeoff", "note": "Following the Snowball in carries a back-line champion into danger."}
+    ]
+  },
+  "Poltergeist": {
+    "effect": "Gain a summoner spell that casts both Barrier and Ghost.",
+    "rules": [
+      {"when": ["immobile"], "kind": "synergy", "weight": 2, "note": "Ghost and a shield together cover a kit with no escape."}
+    ]
+  },
+  "PressureCooker": {
+    "effect": "Every second, burn nearby champions based on your max health. Quest adds size and damage.",
+    "rules": [
+      {"when": ["tank", "melee"], "kind": "synergy", "weight": 3, "note": "The burn hits enemies next to you and scales with your max health."},
+      {"when": ["healthScaling", "melee"], "kind": "synergy", "weight": 2, "note": "Health items raise both the kit and the burn."},
+      {"when": ["longRange"], "kind": "conflict", "weight": 3, "note": "The burn only reaches enemies standing near you."}
+    ]
+  },
+  "PromQueen": {
+    "effect": "Every 35 seconds a tiara lands and gives Rakan's ultimate, charming enemies you touch.",
+    "rules": [
+      {"when": ["melee", "tank"], "kind": "synergy", "weight": 3, "note": "A front-liner can run through the enemy team and charm several of them."},
+      {"when": ["melee", "crowdControl"], "kind": "synergy", "weight": 2, "note": "The charm chains with the kit's own control."},
+      {"when": ["longRange"], "kind": "tradeoff", "weight": 2, "note": "You must touch enemies to charm them, which puts a back-line champion at risk."}
+    ]
+  },
+  "Quest_Sneakerhead": {
+    "effect": "Gain random upgraded boots. Completing a boot's quest swaps it, leading to a final reward."
+  },
+  "Quest_UltraHydra": {
+    "effect": "Completing a Hydra item gives a Tiamat. Owning all three Hydra items gives Ultra Hydra.",
+    "rules": [
+      {"when": ["melee", "attackDamage"], "kind": "synergy", "weight": 3, "note": "All three Hydra items give attack damage."}
+    ]
+  },
+  "RISE": {
+    "effect": "If a chosen ability kills a champion, recast it up to twice more, each 25% stronger.",
+    "rules": [
+      {"when": ["executes"], "kind": "synergy", "weight": 2, "note": "An ability that finishes low targets triggers the recast more often."}
+    ]
+  },
+  "Recoil": {
+    "effect": "One chosen ability deals more damage and knocks you backward.",
+    "rules": [
+      {"when": ["melee"], "kind": "tradeoff", "weight": 2, "note": "Being knocked backward moves a melee champion off its target."}
+    ]
+  },
+  "Salvation": {
+    "effect": "Dropping below 50% health releases a wave that damages, knocks back and heals allies.",
+    "rules": [
+      {"when": ["melee", "tank"], "kind": "synergy", "weight": 2, "note": "A front-liner drops below half among enemies and allies, so the wave hits both."},
+      {"when": ["melee"], "kind": "tradeoff", "weight": 2, "note": "The knock-back pushes enemies out of melee reach."}
+    ]
+  },
+  "SapMagic": {
+    "effect": "Every 20 seconds your next attack deals bonus damage and heals. Casts cut 3 seconds.",
+    "rules": [
+      {"when": ["lowCooldowns", "melee"], "kind": "synergy", "weight": 3, "note": "Frequent casts bring the empowered attack back every few seconds."},
+      {"when": ["healthScaling"], "kind": "synergy", "weight": 2, "note": "Both the damage and the heal scale with health."}
+    ]
+  },
+  "ShrinkEngine": {
+    "effect": "Takedowns shrink you 4% and give 8 ability haste and 1% move speed. Lose 65% on death.",
+    "rules": [
+      {"when": ["ultReliant"], "kind": "synergy", "weight": 3, "note": "Haste from takedowns shortens the ultimate cooldown more each fight."},
+      {"when": ["melee", "burst"], "kind": "tradeoff", "weight": 2, "note": "Dying removes 65% of the stacks, which punishes a diver."}
+    ]
+  },
+  "SnapBack": {
+    "effect": "Recast one chosen ability to explode and return to where you started."
+  },
+  "Snowbomb": {
+    "effect": "Snowball gains 100 ability haste. Its recast deals double damage and knocks enemies up.",
+    "rules": [
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 2, "note": "The knock-up on arrival holds the target for a melee combo."},
+      {"when": ["longRange"], "kind": "tradeoff", "note": "Following the Snowball in carries a back-line champion into danger."}
+    ]
+  },
+  "Sonata": {
+    "effect": "Every 10 seconds, alternate a heal and shield aura with a move speed aura for allies."
+  },
+  "SoulEater": {
+    "effect": "Immobilizing an enemy champion grants 30 permanent max health.",
+    "rules": [
+      {"when": ["crowdControl", "areaDamage"], "kind": "synergy", "weight": 3, "note": "Area control gives health for every enemy caught."},
+      {"when": ["crowdControl", "healthScaling"], "kind": "synergy", "weight": 3, "note": "Each control hit also raises health-scaling abilities."}
+    ]
+  },
+  "Sound_Barrier": {
+    "effect": "Shielding an ally grants you move speed and Ghost, decaying over 1.5 seconds.",
+    "rules": [
+      {"when": ["shielder"], "kind": "synergy", "weight": 3, "note": "Each shield on an ally gives a burst of speed."},
+      {"when": [], "unless": ["shielder"], "kind": "conflict", "weight": 3, "note": "Your kit has no shield for allies to trigger the speed with."}
+    ]
+  },
+  "SpecializedEmpowerment": {
+    "effect": "Quest: hit champions with a chosen ability. Reward: its damage is permanently increased.",
+    "rules": [
+      {"when": ["poke"], "kind": "synergy", "note": "An ability that hits champions often finishes the quest quickly."}
+    ]
+  },
+  "SpellVolley": {
+    "effect": "One chosen ability also targets 2 more enemies in front of you."
+  },
+  "SquishySlappyGrab": {
+    "effect": "Hands latch onto nearby champions. Your next attack pulls, stuns and shields you.",
+    "rules": [
+      {"when": ["tank", "melee"], "kind": "synergy", "weight": 3, "note": "The shield scales with bonus resistances and the damage with bonus health."},
+      {"when": ["melee", "areaDamage"], "kind": "synergy", "weight": 2, "note": "Pulled enemies end up grouped next to you."},
+      {"when": ["longRange"], "kind": "conflict", "weight": 3, "note": "The pull brings the enemy team onto a back-line champion."}
+    ]
+  },
+  "SteadfastPresence": {
+    "effect": "Gain 20% tenacity and 16% more bonus resistances. Both double below 40% health.",
+    "rules": [
+      {"when": ["tank"], "kind": "synergy", "weight": 3, "note": "Stacked resistances grow by 16%, and by 32% when low."},
+      {"when": ["melee", "immobile"], "kind": "synergy", "weight": 2, "note": "Tenacity shortens the control that stops a melee kit with no dash."}
+    ]
+  },
+  "StillHere": {
+    "effect": "Gain 2% attack speed and 0.35% lifesteal for each 1% of missing health.",
+    "rules": [
+      {"when": ["autoAttacker", "melee"], "kind": "synergy", "weight": 3, "note": "A melee attacker fighting at low health attacks faster and heals more per hit."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "Attack speed and lifesteal go unused by a kit that seldom attacks."}
+    ]
+  },
+  "SurgeField": {
+    "effect": "Spell: a 10 second zone giving you move speed, 150 basic ability haste and missiles.",
+    "rules": [
+      {"when": ["lowCooldowns", "sustainedDamage"], "kind": "synergy", "weight": 3, "note": "150 basic ability haste in the zone lets a caster chain abilities."},
+      {"when": ["dashes"], "kind": "tradeoff", "weight": 2, "note": "The bonuses apply only inside the zone, so a kit that jumps around leaves it."}
+    ]
+  },
+  "SwiftAndSafe": {
+    "effect": "Gain a shield for 2 seconds after a dash or blink. 5 second cooldown.",
+    "rules": [
+      {"when": ["dashes", "melee"], "kind": "synergy", "weight": 3, "note": "Dashing in comes with a shield for the first seconds of the fight."},
+      {"when": ["immobile"], "kind": "conflict", "weight": 3, "note": "No ability counts as a dash, so the shield never triggers."}
+    ]
+  },
+  "TakeemDownDownDown": {
+    "effect": "Hits stack on champions. At 5 stacks they take missing health damage and you heal.",
+    "rules": [
+      {"when": ["melee", "sustainedDamage"], "kind": "synergy", "weight": 3, "note": "Rapid hits reach 5 stacks again and again, and melee gets the full damage."},
+      {"when": ["lowCooldowns"], "kind": "synergy", "weight": 2, "note": "Several quick ability hits count as separate stacks."},
+      {"when": ["ranged"], "kind": "tradeoff", "weight": 2, "note": "Ranged champions deal half of the per-hit damage."}
+    ]
+  },
+  "Terraind": {
+    "effect": "Terrain created by one chosen ability damages nearby enemies every second."
+  },
+  "TheBoomAndTheBass": {
+    "effect": "After an ability your next attack is faster, deals bonus magic damage and speeds you up.",
+    "rules": [
+      {"when": ["melee", "lowCooldowns"], "kind": "synergy", "weight": 3, "note": "Each cast empowers the next attack, and melee gets the full damage."},
+      {"when": ["ranged"], "kind": "tradeoff", "weight": 2, "note": "Ranged champions deal half of the bonus damage."}
+    ]
+  },
+  "ThirdTimesTheHarm": {
+    "effect": "Every third attack in a row on a champion deals 6% max health true damage, 3% for ranged.",
+    "rules": [
+      {"when": ["melee", "autoAttacker"], "kind": "synergy", "weight": 3, "note": "Fast melee attacks reach the third hit often and deal the full 6%."},
+      {"when": ["ranged", "autoAttacker"], "kind": "tradeoff", "weight": 2, "note": "Ranged champions deal half of the true damage."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "Three attacks in a row on one champion seldom happen for this kit."}
+    ]
+  },
+  "TickleMonster": {
+    "effect": "Attack damage becomes attack speed, 1.75% per point. Attacks deal bonus magic damage.",
+    "rules": [
+      {"when": ["onHit"], "kind": "synergy", "weight": 3, "note": "Much higher attack speed triggers on-hit effects more often."},
+      {"when": ["attackDamage", "burst"], "kind": "conflict", "weight": 3, "note": "Attack damage is converted away, so attack damage ratios lose their source."},
+      {"when": ["crit"], "kind": "conflict", "weight": 2, "note": "Crits scale with attack damage, which has been converted into attack speed."}
+    ]
+  },
+  "TitansPulse": {
+    "effect": "Hitting champions with a chosen ability grants armor or magic resist by their damage type.",
+    "rules": [
+      {"when": ["tank"], "kind": "synergy", "note": "Resistances build up over a long fight."}
+    ]
+  },
+  "Totentanz": {
+    "effect": "Spell: become unkillable for 5 seconds and blink forward. With no takedown, you die.",
+    "rules": [
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 3, "note": "A diver that gets a takedown within 5 seconds heals and blinks back out."},
+      {"when": ["tank"], "kind": "tradeoff", "weight": 3, "note": "You die if no takedown happens in 5 seconds, a real risk for a low-damage kit."}
+    ]
+  },
+  "TrustyWeapon": {
+    "effect": "Hitting champions with one chosen ability stacks 5% more damage on it for 6 seconds.",
+    "rules": [
+      {"when": ["lowCooldowns"], "kind": "synergy", "weight": 2, "note": "A short cooldown keeps the stacks from running out."}
+    ]
+  },
+  "Twinfire": {
+    "effect": "Ability damage fires missiles, more with crit chance. Gain 25% crit chance.",
+    "rules": [
+      {"when": ["crit", "lowCooldowns"], "kind": "synergy", "weight": 3, "note": "Crit chance adds missiles, and frequent ability hits fire them often."}
+    ]
+  },
+  "UltimateAwakening": {
+    "effect": "Gain 30 ultimate haste. After your ultimate, basics reset and gain 300 haste for 15s.",
+    "rules": [
+      {"when": ["ultReliant", "burst"], "kind": "synergy", "weight": 3, "note": "Basic abilities used before the ultimate are ready again right after it."},
+      {"when": ["ultReliant", "lowCooldowns"], "kind": "synergy", "weight": 3, "note": "300 basic ability haste for 15 seconds lets a caster chain abilities."},
+      {"when": ["autoAttacker"], "kind": "tradeoff", "note": "A kit that fights with attacks gains less from basic ability haste."}
+    ]
+  },
+  "UltimateRecursion": {
+    "effect": "Gain 50 ultimate ability haste.",
+    "rules": [
+      {"when": ["ultReliant"], "kind": "synergy", "weight": 3, "note": "The ultimate comes back noticeably sooner in every fight."}
+    ]
+  },
+  "Upgrade_DeathDance": {
+    "effect": "Death's Dance delays 40% of damage, 15% for ranged, and heals on takedown. Gain 250 gold.",
+    "rules": [
+      {"when": ["melee", "attackDamage"], "kind": "synergy", "weight": 3, "note": "Melee champions get the full 40%, and the heal scales with bonus attack damage."},
+      {"when": ["ranged", "attackDamage"], "kind": "tradeoff", "weight": 2, "note": "Ranged champions get 15% instead of 40%."}
+    ]
+  },
+  "Upgrade_Ravenous": {
+    "effect": "Spell hits trigger Ravenous Hydra's Cleave, and its lifesteal rises to 20%. Gain 500 gold.",
+    "rules": [
+      {"when": ["melee", "attackDamage", "lowCooldowns"], "kind": "synergy", "weight": 3, "note": "Frequent spell hits add a Cleave each time."}
+    ]
+  },
+  "Upgrade_Stormsurge": {
+    "effect": "Stormsurge's Squall always explodes in an area for max health magic damage. Gain 500 gold."
+  },
+  "Upgrade_SunderedSky": {
+    "effect": "Sundered Sky triggers every 5 seconds per target and heals more. Gain 500 gold.",
+    "rules": [
+      {"when": ["melee", "attackDamage"], "kind": "synergy", "weight": 3, "note": "A melee kit that stays on its targets triggers Sundered Sky again and again."}
+    ]
+  },
+  "Upgrade_SwordOfBlossom": {
+    "effect": "Gain 100% attack speed. Sword of Blossoming Dawn heals 250% when you attack champions.",
+    "rules": [
+      {"when": ["autoAttacker"], "kind": "synergy", "weight": 3, "note": "100% attack speed is a large raise for any kit that attacks."},
+      {"when": ["healer", "autoAttacker"], "kind": "synergy", "weight": 2, "note": "Sword of Blossoming Dawn heals allies when you attack, and that heal is raised."},
+      {"when": ["abilityPower", "ranged"], "unless": ["autoAttacker", "onHit", "mixedDamage"], "kind": "conflict", "weight": 2, "note": "Attack speed goes unused by a kit that seldom attacks."}
+    ]
+  },
+  "VeilOfWarding": {
+    "effect": "Gain a spell shield every 30 seconds that blocks the next enemy ability.",
+    "rules": [
+      {"when": ["immobile", "longRange"], "kind": "synergy", "weight": 2, "note": "Blocks the one engage ability that would catch a champion with no escape."},
+      {"when": ["melee", "burst"], "kind": "synergy", "weight": 2, "note": "Blocks one control ability on the way in."}
+    ]
+  },
+  "WardingWeapon": {
+    "effect": "Hitting champions with a chosen ability grants stacking armor or magic resist for 6s.",
+    "rules": [
+      {"when": ["melee", "lowCooldowns"], "kind": "synergy", "weight": 2, "note": "A short cooldown keeps the resistances stacked during a brawl."}
+    ]
+  },
+  "WarlockJuicebox": {
+    "effect": "Gain 10% omnivamp, rising with ability power.",
+    "rules": [
+      {"when": ["abilityPower", "sustainedDamage"], "kind": "synergy", "weight": 3, "note": "Ability power raises the omnivamp, and steady damage keeps the healing flowing."},
+      {"when": ["abilityPower", "areaDamage"], "kind": "synergy", "weight": 2, "note": "Area spells heal from every target hit."},
+      {"when": ["attackDamage"], "kind": "conflict", "weight": 2, "note": "Without ability power the omnivamp stays at its base 10%."}
+    ]
+  },
+  "WeaponOfDestiny": {
+    "effect": "Your first legendary item gains stats when a champion you recently damaged dies.",
+    "rules": [
+      {"when": ["areaDamage"], "kind": "synergy", "weight": 2, "note": "Area damage tags many enemies, so most kills grow the item."}
+    ]
+  },
+  "YouSpinMeRightRound": {
+    "effect": "Replaces a summoner spell with a hook you swing around terrain on, attacking as you go.",
+    "rules": [
+      {"when": ["onHit"], "kind": "synergy", "weight": 2, "note": "The swing attacks automatically, so attack-based effects come along."},
+      {"when": ["longRange"], "kind": "tradeoff", "weight": 2, "note": "Swinging moves you around terrain and can end next to enemies."}
+    ]
+  }
+}

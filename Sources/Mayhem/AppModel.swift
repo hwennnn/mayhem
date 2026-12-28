@@ -1,0 +1,356 @@
+import AppKit
+import Combine
+import MayhemCore
+
+/// Where the app gets its two inputs: the Live Client answer and frames of the game window.
+struct Feed {
+    var poll: @Sendable () async -> LiveFetch
+    var source: GameSource
+    var simulation: Bool
+
+    @MainActor
+    static func live() -> Feed {
+        Feed(poll: { await LiveClient.fetchDetailed() }, source: LiveGameSource(), simulation: false)
+    }
+
+    /// The stage with a canned "in game" answer; no network at all.
+    @MainActor
+    static func demo(stage: Stage) -> Feed {
+        Feed(
+            poll: { LiveFetch(state: .inGame(Stage.demoSnapshot), outcome: .ok) },
+            source: StageSource(stage: stage, realCapture: false),
+            simulation: true
+        )
+    }
+}
+
+/// Counters and test hooks. The rehearsal reads the counters and uses the hooks; nothing else does.
+struct LoopProbe {
+    var captures = 0
+    var applied = 0
+    var discarded = 0
+    var readTimes: [Int] = []
+    var captureStarts: [TimeInterval] = []
+    /// Seconds to hold a finished reading before it reaches the tracker.
+    var holdReading: (@MainActor (_ generation: Int) -> TimeInterval)?
+    /// Called once a frame has been taken, before it is read.
+    var onCaptured: (@MainActor (_ generation: Int) -> Void)?
+    /// Called after a reading reached the tracker, with the time its capture started.
+    var onApplied: (@MainActor (_ captureStartedAt: TimeInterval) -> Void)?
+}
+
+/// The one owner of app state. It feeds Core's `SessionTracker` and applies what the tracker decides;
+/// the menu, the windows and the overlay only read `state`.
+@MainActor
+final class AppModel: ObservableObject {
+    static let idlePoll: TimeInterval = 5
+    static let gamePoll: TimeInterval = 2
+
+    @Published private(set) var state = AppState()
+
+    let store: ContentStore
+    let log: DiagnosticsLog
+    let icons: IconCache
+    var probe = LoopProbe()
+    /// Makes the app behave as if Screen Recording were not granted, to check that path.
+    var permissionOverride: ScreenPermission? {
+        didSet { refreshPermission() }
+    }
+
+    private let matcher: NameMatcher
+    private let engine: NoteEngine
+    private let offscreen: Bool
+    private let liveFeed: Feed
+    private var feed: Feed
+    private var feedID = 0
+    private var tracker: SessionTracker
+    private var stage: Stage?
+
+    private var loop: Task<Void, Never>?
+    private var nap: Task<Void, Never>?
+    private var woken = false
+    private var pollInFlight = false
+    private var nextPoll: TimeInterval = 0
+    private var probeDelay: TimeInterval?
+    private var observers: [NSObjectProtocol] = []
+    private var reportedPermission: ScreenPermission?
+
+    /// `offscreen` keeps the demo stage off the screen; the screenshot flag and self-test use that.
+    init(store: ContentStore, log: DiagnosticsLog, icons: IconCache, feed: Feed? = nil, offscreen: Bool = false) {
+        self.store = store
+        self.log = log
+        self.icons = icons
+        self.offscreen = offscreen
+        matcher = NameMatcher(augments: store.augments)
+        engine = NoteEngine(store: store)
+        tracker = SessionTracker(pickLevels: store.pickLevels)
+        liveFeed = feed ?? .live()
+        self.feed = liveFeed
+        state.simulation = liveFeed.simulation
+        refreshPermission()
+    }
+
+    func start() {
+        guard loop == nil else { return }
+        let workspace = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didActivateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification] {
+            observers.append(workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.surroundingsChanged() }
+            })
+        }
+        observers.append(NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.surroundingsChanged() }
+        })
+        loop = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                await self.step()
+            }
+        }
+    }
+
+    // MARK: Actions
+
+    func toggleOverlay() {
+        update { $0.overlayHidden.toggle() }
+    }
+
+    func readNow() {
+        apply(tracker.manualRead(now: now))
+        wake()
+    }
+
+    var demoStage: Stage? { stage }
+
+    /// What the demo picker is drawn over, to check the notes on light and dark scenes.
+    var demoBackdrop = Stage.Backdrop.calm {
+        didSet { stage?.backdrop = demoBackdrop }
+    }
+
+    func setDemo(_ on: Bool) {
+        guard on != (stage != nil) else { return }
+        stage?.close()
+        stage = on ? Stage(offscreen: offscreen, backdrop: demoBackdrop) : nil
+        feed = stage.map(Feed.demo) ?? liveFeed
+        feedID += 1
+        tracker = SessionTracker(pickLevels: store.pickLevels)
+        pollInFlight = false
+        nextPoll = 0
+        probeDelay = nil
+        var fresh = AppState()
+        fresh.permission = state.permission
+        fresh.overlayHidden = state.overlayHidden
+        fresh.simulation = feed.simulation
+        state = fresh
+        wake()
+    }
+
+    func refreshPermission() {
+        let permission = permissionOverride ?? ScreenCapture.permission
+        if reportedPermission != permission {
+            reportedPermission = permission
+            log.record(.permission(permission.diagnostic))
+        }
+        update { $0.permission = permission }
+    }
+
+    func requestPermission() {
+        ScreenCapture.requestPermission()
+    }
+
+    func copyDiagnostics() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(log.report(), forType: .string)
+    }
+
+    /// The game came forward or went away, changed space, or the screens changed.
+    func surroundingsChanged() {
+        guard state.snapshot != nil else { return }
+        let wasFront = state.gameFront
+        let place = locate()
+        if place != nil, !wasFront {
+            apply(tracker.manualRead(now: now))
+        }
+        wake()
+    }
+
+    // MARK: Loop
+
+    private func step() async {
+        if !pollInFlight, now >= nextPoll {
+            startPoll()
+        }
+        apply(tracker.tick(now: now))
+        let untilPoll = pollInFlight ? TimeInterval.infinity : nextPoll - now
+        let wait = min(untilPoll, probeDelay ?? .infinity, 3600)
+        await sleep(for: max(wait, 0.02), tolerance: state.phase == .noGame ? 1 : 0.05)
+    }
+
+    private func startPoll() {
+        pollInFlight = true
+        let id = feedID
+        let poll = feed.poll
+        Task {
+            let fetch = await poll()
+            guard id == feedID else { return }
+            pollInFlight = false
+            update { $0.api = fetch.outcome }
+            apply(tracker.apiResult(fetch, now: now))
+            nextPoll = now + (state.phase == .noGame ? Self.idlePoll : Self.gamePoll)
+            if state.phase != .noGame {
+                refreshPermission()
+            }
+            wake()
+        }
+    }
+
+    /// Records what the tracker decided, starts the capture it asked for, and publishes the new state.
+    private func apply(_ output: SessionTracker.Output) {
+        log.record(output.events)
+        probe.discarded += output.events.filter { if case .readingDiscarded = $0 { return true } else { return false } }.count
+        probeDelay = output.nextProbeDelay
+
+        var notes = state.notes
+        let champion = AppState.champion(of: output.snapshot)
+        if output.offer?.augmentIDs != state.offer?.augmentIDs || champion != AppState.champion(of: state.snapshot) {
+            notes = output.offer.map {
+                engine.notes(champion: champion, augmentIDs: $0.augmentIDs, ownedItems: output.snapshot?.items ?? [])
+            }
+        }
+        if champion != AppState.champion(of: state.snapshot) {
+            preloadIcons(for: champion)
+        }
+        update {
+            $0.phase = output.phase
+            $0.snapshot = output.snapshot
+            $0.offer = output.offer
+            $0.notes = notes
+            if output.snapshot == nil {
+                $0.windowFrame = nil
+                $0.gameFront = false
+            }
+        }
+        if let generation = output.capture {
+            startCapture(generation)
+        }
+    }
+
+    /// Fetches the champion's portrait and build item icons when a game starts, so they are ready for the first offer.
+    private func preloadIcons(for champion: String?) {
+        guard let profile = champion.flatMap(store.champion(named:)) else { return }
+        let items = profile.builds.flatMap(\.items).compactMap(store.itemID(named:)).map(IconCache.Key.item)
+        icons.preload([.champion(profile.id)] + items)
+    }
+
+    /// Re-reads where the game window is and whether the game is in front. Nil when nothing may be read or shown.
+    @discardableResult
+    private func locate() -> WindowPlace? {
+        let place = feed.source.isFront ? feed.source.place() : nil
+        update {
+            $0.gameFront = place != nil
+            if let place {
+                $0.windowFrame = place.frame
+                $0.windowLayer = place.layer
+            }
+        }
+        return place
+    }
+
+    private func startCapture(_ generation: Int) {
+        let id = feedID
+        let source = feed.source
+        let startedAt = now
+        probe.captures += 1
+        probe.captureStarts.append(startedAt)
+
+        guard source.isFront else {
+            // Not in front: nothing is captured, and the tracker hears "no cards".
+            locate()
+            finish(tracker.reading(nil, generation: generation, now: now), startedAt)
+            return
+        }
+        guard let place = locate() else {
+            finish(tracker.captureFailed(.noWindow, generation: generation, now: now), startedAt)
+            return
+        }
+        if source.needsPermission || permissionOverride != nil {
+            refreshPermission()
+            guard state.permission == .granted else {
+                finish(tracker.captureFailed(.permissionMissing, generation: generation, now: now), startedAt)
+                return
+            }
+        }
+
+        Task {
+            let outcome = await source.capture(place)
+            guard id == feedID else { return }
+            switch outcome {
+            case .failed(let reason):
+                finish(tracker.captureFailed(reason, generation: generation, now: now), startedAt)
+            case .frame(let frame):
+                let info = frame.info
+                log.record(.capture(
+                    windowWidth: Int(info.windowSize.width), windowHeight: Int(info.windowSize.height),
+                    pixelWidth: info.pixelWidth, pixelHeight: info.pixelHeight, scale: info.scale,
+                    onScreen: true, frontmost: true
+                ))
+                probe.onCaptured?(generation)
+                let detailed = await CardReader.readDetailed(frame.image, matcher: matcher)
+                let stats = detailed.stats
+                log.record(.ocr(
+                    durationMs: stats.durationMs, lines: stats.lineCount, slots: stats.matchedSlots,
+                    lowest: ConfidenceBucket(similarity: stats.lowestSimilarity)
+                ))
+                probe.readTimes.append(stats.durationMs)
+                if let hold = probe.holdReading?(generation), hold > 0 {
+                    try? await Task.sleep(for: .seconds(hold))
+                }
+                guard id == feedID else { return }
+                update {
+                    $0.lastCapture = info
+                    $0.lastRead = stats
+                }
+                finish(tracker.reading(detailed.reading, generation: generation, now: now), startedAt)
+            }
+        }
+    }
+
+    private func finish(_ output: SessionTracker.Output, _ captureStartedAt: TimeInterval) {
+        probe.applied += 1
+        apply(output)
+        probe.onApplied?(captureStartedAt)
+        wake()
+    }
+
+    var now: TimeInterval {
+        ProcessInfo.processInfo.systemUptime
+    }
+
+    private func update(_ change: (inout AppState) -> Void) {
+        var next = state
+        change(&next)
+        if next != state {
+            state = next
+        }
+    }
+
+    private func sleep(for seconds: TimeInterval, tolerance: TimeInterval) async {
+        if !woken {
+            let task = Task<Void, Never> {
+                try? await Task.sleep(for: .seconds(seconds), tolerance: .seconds(tolerance))
+            }
+            nap = task
+            await task.value
+            nap = nil
+        }
+        woken = false
+    }
+
+    /// Ends the current sleep, or skips the next one when the loop is busy.
+    private func wake() {
+        woken = true
+        nap?.cancel()
+    }
+}

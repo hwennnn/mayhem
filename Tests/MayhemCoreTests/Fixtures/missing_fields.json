@@ -1,0 +1,6 @@
+{
+  "activePlayer": { "level": 3, "summonerName": "Paper Lantern" },
+  "allPlayers": [
+    { "championName": "Sona", "summonerName": "Paper Lantern", "items": [ { "itemID": 1001 }, { "displayName": "Boots" } ] }
+  ]
+}
