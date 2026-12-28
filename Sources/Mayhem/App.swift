@@ -12,11 +12,13 @@ struct LaunchOptions: Equatable {
     var assumeNoPermission = false
     var diagnostics = false
     var json = false
+    var readImagePath: String?
 
     static let usage = """
     usage: Mayhem [--demo] [--assume-no-permission]
            Mayhem --self-test [--json]
            Mayhem --diagnostics [--json]
+           Mayhem --read-image <picture.png>
            Mayhem --rehearse [--report <path.json>] [--seed <number>]
            Mayhem --demo-screenshot <path.png>
            Mayhem --screenshot <view> <path.png> [--size <width>x<height>] [--appearance light|dark] [--no-art]
@@ -63,6 +65,9 @@ struct LaunchOptions: Equatable {
             case "--appearance":
                 guard let name = value(), ["light", "dark"].contains(name) else { return nil }
                 dark = name == "dark"
+            case "--read-image":
+                guard let path = value() else { return nil }
+                options.readImagePath = path
             case "--report":
                 guard let path = value() else { return nil }
                 options.reportPath = path
@@ -85,12 +90,14 @@ struct LaunchOptions: Equatable {
 
     /// Modes that print a result and exit, and so show no menu or window.
     var isHeadless: Bool {
-        selfTest || rehearse || diagnostics || screenshotPath != nil || screenshot != nil
+        selfTest || rehearse || diagnostics || readImagePath != nil || screenshotPath != nil || screenshot != nil
     }
 }
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// Held for as long as the app runs; see where it is set.
+    private var fullSpeed: NSObjectProtocol?
     static let openedWindowKey = "hasOpenedMainWindow"
 
     private let options: LaunchOptions
@@ -138,6 +145,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
+        if let path = options.readImagePath {
+            Task {
+                let text = await ImageReading.report(path: path, store: store)
+                FileHandle.standardOutput.write(Data(((text ?? "Mayhem: could not open that picture.") + "\n").utf8))
+                exit(text == nil ? 1 : 0)
+            }
+            return
+        }
+
         if let request = options.screenshot {
             Task { await Screenshots.run(request, store: store, log: log) }
             return
@@ -146,6 +162,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Headless runs stay offline: no icon or tier downloads, and nothing from them lands in a picture.
         let icons = options.isHeadless ? IconCache(store: nil) : IconCache.standard(for: store)
         let model = AppModel(store: store, log: log, icons: icons, offscreen: options.isHeadless)
+        if !options.isHeadless {
+            model.augmentTiers = AugmentTiers(store: store, directory: IconCache.cacheDirectory)
+            // Mayhem has no window in front during a game, and macOS slows such apps down. Reading a pick late is
+            // the one thing the app must not do, so it asks to be kept at full speed for as long as it runs.
+            fullSpeed = ProcessInfo.processInfo.beginActivity(
+                options: [.userInitiated, .latencyCritical], reason: "Reading the augment picker as soon as it opens"
+            )
+        }
         let overlay = OverlayController(model: model, offscreen: options.isHeadless)
         let checker = ReadinessChecker(model: model, overlay: overlay)
         self.model = model

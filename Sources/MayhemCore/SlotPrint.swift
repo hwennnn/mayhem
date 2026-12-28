@@ -18,18 +18,19 @@ public struct SlotPrint: Equatable, Sendable {
     }
 
     /// The title area of one slot, as fractions of the window: the slot's column across, the title band down.
-    static func region(slot: Int) -> CGRect {
-        let half: CGFloat = 0.105
+    static func region(slot: Int, layout: WexiSlots.Layout = .three) -> CGRect {
+        let half: CGFloat = layout.count > 3 ? 0.09 : 0.105
         let band = WexiSlots.titleBand
-        return CGRect(x: WexiSlots.centres[slot] - half, y: band.minY, width: 2 * half, height: band.height)
+        return CGRect(x: layout.centres[slot] - half, y: band.minY, width: 2 * half, height: band.height)
     }
 
-    public static func prints(of image: CGImage) -> [SlotPrint?] {
-        (0..<WexiSlots.count).map { make(image, slot: $0) }
+    public static func prints(of image: CGImage, count: Int = WexiSlots.count) -> [SlotPrint?] {
+        let layout = WexiSlots.Layout.of(count: count)
+        return (0..<layout.count).map { make(image, slot: $0, layout: layout) }
     }
 
-    static func make(_ image: CGImage, slot: Int) -> SlotPrint? {
-        let region = region(slot: slot)
+    static func make(_ image: CGImage, slot: Int, layout: WexiSlots.Layout = .three) -> SlotPrint? {
+        let region = region(slot: slot, layout: layout)
         let pixels = CGRect(
             x: (region.minX * CGFloat(image.width)).rounded(), y: (region.minY * CGFloat(image.height)).rounded(),
             width: (region.width * CGFloat(image.width)).rounded(), height: (region.height * CGFloat(image.height)).rounded()

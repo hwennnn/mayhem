@@ -3,7 +3,7 @@ import CoreGraphics
 import MayhemCore
 import SwiftUI
 
-/// The champion list shown beside champion select: who is on offer, with the tier label AramMeta gives each.
+/// The champion list shown beside champion select: who is on offer, strongest first, with the tier label AramMeta gives each.
 struct LobbyContent: Equatable {
     struct Row: Equatable, Identifiable {
         let id: String
@@ -13,7 +13,8 @@ struct LobbyContent: Equatable {
         let role: String?
     }
 
-    static let maxRows = 10
+    /// A full team and most of a full bench. The list is ordered strongest first, so the cap drops the weakest.
+    static let maxRows = 13
 
     let rows: [Row]
     /// Champions left out because the list is capped.
@@ -35,7 +36,13 @@ struct LobbyContent: Equatable {
     static func make(championIDs: [String], current: String? = nil, store: ContentStore, tiers: TierSource, maxRows: Int = maxRows) -> LobbyContent {
         var seen = Set<String>()
         let known = championIDs.filter { seen.insert($0).inserted }.compactMap { id in store.champions.first { $0.id == id } }
-        let rows = known.prefix(maxRows).map { profile in
+        // Strongest first, so the top of the list is the answer. Equal tiers keep the order they were read in.
+        let ordered = known.enumerated().sorted { a, b in
+            let first: Int = TierBadge.rank(tiers.label(for: a.element.id))
+            let second: Int = TierBadge.rank(tiers.label(for: b.element.id))
+            return first != second ? first < second : a.offset < b.offset
+        }.map(\.element)
+        let rows = ordered.prefix(maxRows).map { profile in
             Row(
                 id: profile.id, name: profile.name, tier: tiers.label(for: profile.id),
                 role: profile.id == current ? ChampionRole.text(for: profile) : nil
@@ -131,16 +138,16 @@ struct LobbyListView: View {
                 HStack(spacing: 8) {
                     IconSquare(image: icons.image(.champion(row.id)), name: row.name, size: 24, corner: 12)
                     Text(row.name)
-                        .font(.system(size: metrics.leadSize, weight: row.role == nil ? .regular : .semibold))
-                        .foregroundStyle(.white)
+                        .font(.system(size: metrics.leadSize, weight: row.role == nil ? .regular : .semibold, design: .serif))
+                        .foregroundStyle(Palette.cream)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
+                    // The tier is set as type in the ramp's colour, not as a chip: the list stays quiet and the top stands out.
                     Text(TierBadge.text(row.tier))
-                        .font(.system(size: metrics.captionSize, weight: TierBadge.emphasis(row.tier) == .strong ? .semibold : .regular))
-                        .foregroundStyle(.white.opacity(TierBadge.emphasis(row.tier) == .quiet ? metrics.mutedOpacity : 1))
-                        .frame(width: TierBadge.width, height: 18)
-                        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 3))
+                        .font(TierBadge.color(row.tier) == nil ? .system(size: metrics.captionSize) : .system(size: metrics.leadSize + 2, weight: .bold, design: .serif))
+                        .foregroundStyle(TierBadge.color(row.tier) ?? Palette.slate)
+                        .frame(width: TierBadge.width, alignment: .trailing)
                 }
                 .frame(height: LobbyLayout.rowHeight)
                 .accessibilityElement(children: .combine)
@@ -177,6 +184,6 @@ struct LobbyListView: View {
         }
         .padding(LobbyLayout.inset)
         .frame(width: LobbyLayout.width, alignment: .leading)
-        .background(Color.black.opacity(metrics.backingOpacity), in: RoundedRectangle(cornerRadius: metrics.cornerRadius))
+        .background(Plate(metrics: metrics))
     }
 }

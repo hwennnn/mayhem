@@ -20,88 +20,129 @@ final class OverlayLayoutTests: XCTestCase {
         ReadCard(augmentID: id, box: box(centre: centre))
     }
 
-    func testBandIsDockedAtTheTopAndNeverTallerThanItsShareOfTheWindow() {
-        for size in sizes {
-            let band = BandLayout.make(window: size)
-            XCTAssertEqual(band.frame.minY, 0, "\(size)")
-            XCTAssertLessThanOrEqual(band.frame.height, size.height * 0.11, "\(size)")
-            XCTAssertLessThanOrEqual(band.frame.height, metrics.bandMaxHeight, "\(size)")
-            XCTAssertLessThan(BandLayout.make(window: size, needed: 1000).frame.maxY, size.height * 0.15, "\(size)")
-            // The mock picker's heading starts at 15% of the height and the cards at 24%.
-            XCTAssertLessThan(band.frame.maxY, size.height * 0.15, "\(size)")
-        }
-        XCTAssertEqual(BandLayout.make(window: CGSize(width: 1280, height: 720)).frame.height, 79)
-        XCTAssertEqual(BandLayout.make(window: CGSize(width: 2560, height: 1440)).frame.height, 96)
-    }
-
-    /// Every note the bundled content can produce, at the two smallest supported windows.
-    func testNoNoteIsEverCutOffAndTheBandStaysAboveTheHeading() throws {
+    private func allCards() throws -> [OverlayContent.Card] {
         let store = try ContentStore.bundled()
         let engine = NoteEngine(store: store)
         let ids = store.augments.map(\.id)
         var cards: [OverlayContent.Card] = []
-        var longestEffect = ""
-        var longestFit = ""
         for champion in store.champions where champion.hasProfile {
-            for note in engine.notes(champion: champion.name, augmentIDs: ids).cards {
-                let card = OverlayContent.card(note)
-                cards.append(card)
-                if (card.effect?.count ?? 0) > longestEffect.count { longestEffect = card.effect ?? "" }
-                if (card.fit?.count ?? 0) > longestFit.count { longestFit = card.fit ?? "" }
+            cards += engine.notes(champion: champion.name, augmentIDs: ids).cards.map(OverlayContent.card)
+        }
+        return cards
+    }
+
+    /// Measured in a real four-card offer: cards start 17.8% down, the first spans 12.9% to 29.5% across.
+    func testBadgesSitJustAboveTheirCards() {
+        for size in sizes + [CGSize(width: 2304, height: 1296)] {
+            for count in [3, 4] {
+                let metrics = OverlayMetrics.fitted(to: size).columns(count)
+                let layout = BadgeLayout.make(window: size, height: 1000, metrics: metrics)
+                XCTAssertEqual(layout.frames.count, count)
+                for (frame, centre) in zip(layout.frames, metrics.slotCentres) {
+                    XCTAssertEqual(frame.midX, centre * size.width, accuracy: 1, "\(size)")
+                    XCTAssertGreaterThanOrEqual(frame.minY, metrics.edgeInset, "\(size)")
+                    XCTAssertLessThan(frame.maxY, size.height * (count == 4 ? 0.178 : 0.15), "\(size)")
+                    XCTAssertGreaterThanOrEqual(frame.minX, 0)
+                    XCTAssertLessThanOrEqual(frame.maxX, size.width)
+                }
+                for (left, right) in zip(layout.frames, layout.frames.dropFirst()) {
+                    XCTAssertLessThan(left.maxX, right.minX, "badges never touch: \(size)")
+                }
             }
         }
+        let real = BadgeLayout.make(window: CGSize(width: 2304, height: 1296), height: 100, metrics: OverlayMetrics.fitted(to: CGSize(width: 2304, height: 1296)).columns(4))
+        XCTAssertGreaterThanOrEqual(real.frames[0].minX, 2304 * 0.125)
+        XCTAssertLessThanOrEqual(real.frames[0].maxX, 2304 * 0.30)
+    }
+
+    /// Every note the content can produce fits its badge in the room above the cards; long ones end in an ellipsis
+    /// after three lines, and the verdict line is never pushed out.
+    func testEveryBadgeFitsAboveTheCards() throws {
+        let cards = try allCards()
         XCTAssertGreaterThan(cards.count, 1000)
-        // The worst case on one card: the longest effect with the longest fit note under the widest label.
-        cards.append(OverlayContent.Card(augmentID: "worst", title: "Worst case", effect: longestEffect, fitLabel: "Tradeoff", fit: longestFit))
-
-        for size in [CGSize(width: 1280, height: 720), CGSize(width: 1024, height: 768)] {
-            let resting = BandLayout.make(window: size)
-            let width = BandLayout.textWidth(columnWidth: resting.columnWidth)
-            let limit = BandLayout.maxHeight(window: size)
-            XCTAssertLessThan(limit, size.height * 0.15, "the heading starts at 15% in the mock and 17% in the game")
-            var tallest: CGFloat = 0
-            for card in cards {
-                let plan = NotePlan.make(card, textWidth: width)
-                XCTAssertFalse(plan.truncated, "\(Int(size.width)): \(card.title): \(card.effect ?? "") / \(card.fit ?? "")")
-                XCTAssertLessThanOrEqual(plan.height, limit, "\(Int(size.width)): \(card.title)")
-                XCTAssertLessThanOrEqual(plan.effectLines, size.width >= 1280 ? 2 : 3, card.title)
-                XCTAssertLessThanOrEqual(plan.fitLines, 3)
-                tallest = max(tallest, plan.height)
+        for size in [CGSize(width: 1024, height: 768), CGSize(width: 1280, height: 720), CGSize(width: 1920, height: 1080), CGSize(width: 2304, height: 1296)] {
+            for count in [3, 4] {
+                let metrics = OverlayMetrics.fitted(to: size).columns(count)
+                let width = BadgeLayout.textWidth(badgeWidth: BadgeLayout.width(window: size, metrics: metrics), metrics: metrics)
+                XCTAssertGreaterThan(width, 90, "\(size) \(count)")
+                let room: CGFloat = (size.height * metrics.badgeBottomFraction).rounded(.down) - metrics.edgeInset
+                var cut = 0
+                for card in cards {
+                    let plan = BadgePlan.make(card, textWidth: width, metrics: metrics)
+                    XCTAssertLessThanOrEqual(plan.noteLines, 3)
+                    XCTAssertLessThanOrEqual(plan.height, room, "\(Int(size.width)) \(count): \(card.title)")
+                    if plan.truncated { cut += 1 }
+                }
+                if size.width >= 1920, count == 3 {
+                    XCTAssertEqual(cut, 0, "a large window with three cards holds every note in full")
+                }
             }
-            let band = BandLayout.make(window: size, needed: tallest)
-            XCTAssertGreaterThanOrEqual(band.frame.height, tallest)
-            XCTAssertLessThanOrEqual(band.frame.maxY, limit)
-            XCTAssertGreaterThanOrEqual(BuildColumnLayout.make(window: size).frame.minY, band.frame.maxY)
         }
     }
 
-    func testShortNotesKeepTheBandAtItsRestingHeightAndRegularSize() {
-        let card = OverlayContent.Card(augmentID: "a", title: "Eureka", effect: "Short effect.", fitLabel: "Synergy", fit: "Short note.")
-        let plan = NotePlan.make(card, textWidth: 291)
-        XCTAssertEqual(plan.effectLines, 1)
-        XCTAssertEqual(plan.fitLines, 1)
-        XCTAssertEqual(plan.fitSize, metrics.bodySize)
-        XCTAssertFalse(plan.truncated)
-        let size = CGSize(width: 1280, height: 720)
-        XCTAssertEqual(BandLayout.make(window: size, needed: plan.height).frame.height, 79)
-        XCTAssertEqual(BandLayout.make(window: size, needed: 500).frame.height, BandLayout.maxHeight(window: size))
-        XCTAssertEqual(NotePlan.make(nil, textWidth: 291).fitLines, 0)
-        let long = String(repeating: "word ", count: 80)
-        XCTAssertTrue(NotePlan.make(OverlayContent.Card(augmentID: "a", title: "t", effect: "e", fitLabel: nil, fit: long), textWidth: 291).truncated)
+    /// From the first real three-card offer: titles at 30.8%, 49.9% and 69.2% across, not where the practice picker has them.
+    func testThreeRealCardsGetTheirOwnColumns() {
+        XCTAssertEqual(OverlayMetrics.centres(count: 3, titles: [0.308, 0.499, 0.692]), [0.308, 0.5, 0.692])
+        XCTAssertEqual(OverlayMetrics.centres(count: 3, titles: [0.499, 0.692]), [0.308, 0.5, 0.692], "one card unread")
+        XCTAssertEqual(OverlayMetrics.centres(count: 3, titles: [0.26, 0.5, 0.74]), [0.26, 0.50, 0.74])
+        XCTAssertEqual(OverlayMetrics.centres(count: 3, titles: []), [0.26, 0.50, 0.74])
+        XCTAssertEqual(OverlayMetrics.centres(count: 3, titles: [0.284, 0.5, 0.716]), [0.26, 0.50, 0.74], "halfway keeps the standard columns")
+        XCTAssertEqual(OverlayMetrics.centres(count: 4, titles: [0.21, 0.40]), [0.212, 0.404, 0.596, 0.788])
+        let size = CGSize(width: 2304, height: 1296)
+        let metrics = OverlayMetrics.fitted(to: size).columns(at: OverlayMetrics.realThree)
+        let layout = BadgeLayout.make(window: size, height: 90, metrics: metrics)
+        XCTAssertEqual(layout.frames.map { ($0.midX / size.width * 1000).rounded() / 1000 }, [0.308, 0.5, 0.692])
+        XCTAssertLessThan(layout.frames[0].maxY, size.height * 0.178)
+        XCTAssertGreaterThan(layout.frames[0].maxY, size.height * 0.17, "the tab sits on the card")
     }
 
-    func testEveryColumnIsCentredOnItsSlot() {
-        for size in sizes {
-            let band = BandLayout.make(window: size)
-            XCTAssertEqual(band.columnMinXs.count, 3)
-            for (minX, centre) in zip(band.columnMinXs, metrics.slotCentres) {
-                XCTAssertEqual(minX + band.columnWidth / 2, centre * size.width, accuracy: 1, "\(size)")
-            }
-            XCTAssertGreaterThanOrEqual(band.frame.minX, 0)
-            XCTAssertLessThanOrEqual(band.frame.maxX, size.width)
-            XCTAssertEqual(band.frame.width, band.columnWidth * 3, accuracy: 2)
+    /// Real games showed the shop starting 37% across. The item column stands just left of it.
+    func testItemColumnStandsBesideTheShop() {
+        for size in sizes + [CGSize(width: 2304, height: 1296)] {
+            let metrics = OverlayMetrics.fitted(to: size)
+            let column = BuildColumnLayout.beside(shop: size, metrics: metrics)
+            XCTAssertLessThan(column.frame.maxX, size.width * 0.37, "\(size)")
+            XCTAssertGreaterThanOrEqual(column.frame.minX, metrics.edgeInset, "\(size)")
+            XCTAssertGreaterThan(column.frame.width, 100, "\(size)")
+            XCTAssertLessThan(column.frame.maxY, size.height * 0.62, "clear of the ability bar: \(size)")
         }
-        XCTAssertEqual(metrics.slotCentres, [0.26, 0.50, 0.74])
+    }
+
+    func testBadgeWithoutANoteIsOneLineTall() {
+        let plain = OverlayContent.Card(augmentID: "a", title: "t", effect: "e", fitLabel: nil, fit: nil)
+        XCTAssertEqual(BadgePlan.make(plain, textWidth: 150), BadgePlan(noteLines: 0, height: 56, truncated: false))
+        XCTAssertEqual(BadgePlan.make(nil, textWidth: 150).noteLines, 0)
+        let long = OverlayContent.Card(augmentID: "a", title: "t", effect: "e", fitLabel: "Synergy", fit: String(repeating: "word ", count: 80))
+        let plan = BadgePlan.make(long, textWidth: 150)
+        XCTAssertTrue(plan.truncated)
+        XCTAssertEqual(plan.noteLines, 3)
+    }
+
+    func testBestCardIsTheHighestPlacedAndNeedsTwoLetters() {
+        func rating(_ grade: AugmentGrade, _ order: Int) -> AugmentRating { AugmentRating(grade: grade, order: order) }
+        XCTAssertEqual(OverlayContent.best(of: [rating(.c, 90), rating(.a, 12), nil, rating(.a, 20)]), 1)
+        XCTAssertEqual(OverlayContent.best(of: [rating(.b, 40), rating(.b, 40), nil]), 0, "a tie goes to the left card")
+        XCTAssertNil(OverlayContent.best(of: [rating(.s, 1), nil, nil]), "one letter is not a comparison")
+        XCTAssertNil(OverlayContent.best(of: [nil, nil, nil, nil]))
+        XCTAssertEqual(OverlayContent.best(of: [rating(.b, 3), rating(.a, 80)]), 1, "an overall letter and a champion's own compare by letter first")
+        XCTAssertEqual(OverlayContent.verdict(.s, champion: "Jarvan IV"), "Great on Jarvan IV")
+        XCTAssertEqual(OverlayContent.verdict(.d, champion: nil), "Poor")
+    }
+
+    func testSizesGrowWithTheWindowUpToOneAndAHalfTimes() {
+        let expected: [(CGSize, CGFloat)] = [
+            (CGSize(width: 1024, height: 768), 1), (CGSize(width: 1280, height: 720), 1), (CGSize(width: 1720, height: 720), 1),
+            (CGSize(width: 1440, height: 900), 1.1), (CGSize(width: 1920, height: 1080), 1.35),
+            (CGSize(width: 2304, height: 1296), 1.5), (CGSize(width: 2560, height: 1440), 1.5), (CGSize(width: 3840, height: 2160), 1.5),
+        ]
+        for (size, scale) in expected {
+            XCTAssertEqual(OverlayMetrics.scale(for: size), scale, accuracy: 0.001, "\(size)")
+        }
+        XCTAssertEqual(OverlayMetrics.fitted(to: CGSize(width: 1280, height: 720)), .standard)
+        let large = OverlayMetrics.fitted(to: CGSize(width: 2304, height: 1296))
+        XCTAssertEqual(large.leadSize, 19.5)
+        XCTAssertEqual(large.captionSize, 15)
+        XCTAssertEqual(large.iconSize, 36)
     }
 
     func testBuildColumnNeverCrossesWhereTheCardsStart() {
@@ -110,7 +151,10 @@ final class OverlayLayoutTests: XCTestCase {
             XCTAssertLessThan(column.frame.maxX, size.width * 0.16, "\(size)")
             XCTAssertLessThanOrEqual(column.frame.width, size.width * 0.14, "\(size)")
             XCTAssertGreaterThanOrEqual(column.frame.minX, metrics.edgeInset)
-            XCTAssertGreaterThanOrEqual(column.frame.minY, BandLayout.make(window: size).frame.maxY, "below the band")
+            let badges = BadgeLayout.make(window: size, height: 1000, metrics: OverlayMetrics.standard.columns(4))
+            XCTAssertGreaterThanOrEqual(column.frame.minY, badges.frames[0].maxY, "below the badges")
+            let four = BuildColumnLayout.make(window: size, metrics: OverlayMetrics.standard.columns(4))
+            XCTAssertLessThan(four.frame.maxX, size.width * 0.129, "left of the first of four cards: \(size)")
             XCTAssertLessThanOrEqual(column.frame.maxY, size.height)
         }
     }

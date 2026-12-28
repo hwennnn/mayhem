@@ -69,6 +69,32 @@ final class ChampSelectTests: XCTestCase {
         }
     }
 
+    /// Line boxes as the real client gave them in an ARAM Mayhem lobby (2046x1150): the bench heading is
+    /// set on two lines, team champions are in capitals, and the bench itself is pictures only.
+    func testRealClientHeadingOnTwoLinesIsStillChampionSelect() {
+        func real(_ text: String, _ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> TextLine {
+            TextLine(text: text, box: CGRect(x: x, y: y, width: width, height: height))
+        }
+        let lines = [
+            real("AVAILABLE", 0.193, 0.023, 0.057, 0.016), real("CHAMPIONS", 0.186, 0.041, 0.062, 0.016),
+            real("ZED", 0.097, 0.165, 0.023, 0.018), real("Player One", 0.097, 0.191, 0.033, 0.016),
+            real("Picking...", 0.097, 0.276, 0.047, 0.020), real("Player Two", 0.097, 0.297, 0.055, 0.016),
+            real("NEEKO", 0.097, 0.498, 0.040, 0.023), real("Player Four", 0.097, 0.524, 0.063, 0.018),
+            real("JANNA", 0.097, 0.609, 0.039, 0.019), real("Neeko", 0.480, 0.646, 0.039, 0.023),
+            real("Picking...", 0.879, 0.165, 0.045, 0.018), real("Enemy 1", 0.884, 0.186, 0.041, 0.018),
+            real("VIEW ABILITIES", 0.452, 0.868, 0.094, 0.021),
+        ]
+        let reading = ChampSelectReader.reading(in: lines, store: store)
+        XCTAssertEqual(names(reading), ["Zed", "Neeko", "Janna"])
+        XCTAssertEqual(reading?.benchVisible, true)
+
+        // Two unrelated lines that only spell the heading when far apart are not a heading.
+        let apart = [real("AVAILABLE", 0.193, 0.023, 0.057, 0.016), real("CHAMPIONS", 0.186, 0.3, 0.062, 0.016), real("ZED", 0.097, 0.5, 0.023, 0.018)]
+        XCTAssertNil(ChampSelectReader.reading(in: apart, store: store))
+        let aside = [real("AVAILABLE", 0.193, 0.023, 0.057, 0.016), real("CHAMPIONS", 0.6, 0.041, 0.062, 0.016), real("ZED", 0.097, 0.5, 0.023, 0.018)]
+        XCTAssertNil(ChampSelectReader.reading(in: aside, store: store))
+    }
+
     func testHeadingsComeFromDataAndGateEverything() {
         XCTAssertEqual(store.champSelectHeadings.map(\.text), ["Pick your champion", "Available Champions"])
         let champions = [line("Ahri", x: 0.03, y: 0.2), line("Jinx", x: 0.03, y: 0.33)]

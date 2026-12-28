@@ -1,28 +1,33 @@
 import MayhemCore
 import SwiftUI
 
-/// The in-game overlay: one slim band of notes along the top edge and a narrow build column on the left.
+/// The in-game overlay: a badge above each card with its letter, and a narrow build column on the left.
 struct OverlayView: View {
     let content: OverlayContent
     @ObservedObject var icons: IconCache
-    var metrics = OverlayMetrics.standard
+    /// Fixed sizes, for tests. Nil sizes everything for the window it is drawn in.
+    var fixedMetrics: OverlayMetrics?
 
     var body: some View {
         GeometryReader { proxy in
-            let resting = BandLayout.make(window: proxy.size, metrics: metrics)
-            let textWidth = BandLayout.textWidth(columnWidth: resting.columnWidth, metrics: metrics)
-            let plans = content.slots.map { NotePlan.make($0, textWidth: textWidth, metrics: metrics) }
-            let band = BandLayout.make(window: proxy.size, needed: plans.map(\.height).max() ?? 0, metrics: metrics)
-            let builds = BuildColumnLayout.make(window: proxy.size, metrics: metrics)
+            let sized = fixedMetrics ?? OverlayMetrics.fitted(to: proxy.size)
+            let metrics = content.slots.isEmpty ? sized : (content.centres.map { sized.columns(at: $0) } ?? sized.columns(content.slots.count))
+            let textWidth = BadgeLayout.textWidth(badgeWidth: BadgeLayout.width(window: proxy.size, metrics: metrics), metrics: metrics)
+            let plans = content.slots.map { BadgePlan.make($0, textWidth: textWidth, metrics: metrics) }
+            let badges = BadgeLayout.make(window: proxy.size, height: plans.map(\.height).max() ?? 0, metrics: metrics)
+            let builds = content.shop ? BuildColumnLayout.beside(shop: proxy.size, metrics: metrics) : BuildColumnLayout.make(window: proxy.size, metrics: metrics)
             ZStack(alignment: .topLeading) {
-                NoteBand(slots: content.slots, plans: plans, layout: band, metrics: metrics)
-                    .frame(width: band.frame.width, height: band.frame.height)
-                    .offset(x: band.frame.minX, y: band.frame.minY)
+                ForEach(Array(content.slots.enumerated()), id: \.offset) { index, card in
+                    let frame = badges.frames[index]
+                    Badge(card: card, plan: plans[index], metrics: metrics)
+                        .frame(width: frame.width, height: frame.height)
+                        .offset(x: frame.minX, y: frame.minY)
+                }
 
                 if let champion = content.champion {
-                    BuildColumn(champion: champion, builds: content.builds, icons: icons, metrics: metrics)
+                    BuildColumn(champion: champion, builds: content.builds, credit: content.slots.contains { $0?.grade != nil }, icons: icons, metrics: metrics)
                         .frame(width: builds.frame.width)
-                        .frame(height: builds.frame.height, alignment: .leading)
+                        .frame(height: builds.frame.height, alignment: content.shop ? .topLeading : .leading)
                         .offset(x: builds.frame.minX, y: builds.frame.minY)
                 }
             }
@@ -31,128 +36,166 @@ struct OverlayView: View {
     }
 }
 
-/// The one dark backing used everywhere on the overlay. No border.
-private struct Plate: View {
+/// The overlay's colours, taken from the game's own augment cards: their dark teal face, steel frame and gold trim.
+enum Palette {
+    static let face = Color(red: 0.020, green: 0.078, blue: 0.102)
+    static let steel = Color(red: 0.69, green: 0.73, blue: 0.75)
+    static let gold = Color(red: 0.86, green: 0.71, blue: 0.40)
+    static let cream = Color(red: 0.94, green: 0.91, blue: 0.84)
+    static let slate = Color(red: 0.52, green: 0.58, blue: 0.61)
+    static let ember = Color(red: 0.80, green: 0.36, blue: 0.27)
+    static let brightGold = Color(red: 0.98, green: 0.84, blue: 0.47)
+    /// The game's own keyword colours.
+    static let heal = Color(red: 0.36, green: 0.80, blue: 0.52)
+}
+
+/// The panel everything on the overlay is drawn on: the card's face with a thin steel edge.
+/// `tab` squares the bottom corners, so a badge reads as a tab on the card below it.
+struct Plate: View {
     let metrics: OverlayMetrics
-    var corners: CGFloat?
-    var topFlush = false
+    var edge: Color = Palette.steel.opacity(0.45)
+    var tab = false
 
     var body: some View {
-        let radius = corners ?? metrics.cornerRadius
-        UnevenRoundedRectangle(
-            topLeadingRadius: topFlush ? 0 : radius, bottomLeadingRadius: radius,
-            bottomTrailingRadius: radius, topTrailingRadius: topFlush ? 0 : radius
+        let shape = UnevenRoundedRectangle(
+            topLeadingRadius: metrics.cornerRadius, bottomLeadingRadius: tab ? 0 : metrics.cornerRadius,
+            bottomTrailingRadius: tab ? 0 : metrics.cornerRadius, topTrailingRadius: metrics.cornerRadius
         )
-        .fill(Color.black.opacity(metrics.backingOpacity))
+        shape.fill(Palette.face.opacity(metrics.backingOpacity))
+            .overlay(shape.strokeBorder(edge, lineWidth: metrics.edgeWidth))
     }
 }
 
-private struct NoteBand: View {
-    let slots: [OverlayContent.Card?]
-    let plans: [NotePlan]
-    let layout: BandLayout
-    let metrics: OverlayMetrics
+/// One ramp for every grade and tier: the brighter, the better. Gold at the top, ember at the bottom.
+enum GradeColor {
+    static let best = Palette.gold
 
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(slots.enumerated()), id: \.offset) { index, card in
-                NoteColumn(card: card, plan: plans[index], metrics: metrics)
-                    .frame(width: layout.columnWidth, height: layout.frame.height)
-                    .overlay(alignment: .leading) {
-                        if index > 0 {
-                            Rectangle()
-                                .fill(Color.white.opacity(metrics.hairlineOpacity))
-                                .frame(width: 1)
-                                .padding(.vertical, metrics.bandPadding + 2)
-                        }
-                    }
-            }
+    static func fill(_ grade: AugmentGrade?) -> Color {
+        switch grade {
+        case .s: return Palette.brightGold
+        case .a: return Palette.cream
+        case .b: return Palette.steel
+        case .c: return Palette.slate
+        case .d: return Palette.ember
+        case nil: return Palette.slate.opacity(0.6)
         }
-        .background(Plate(metrics: metrics, topFlush: true))
-        .clipped()
+    }
+
+    /// The word that opens a note takes the game's keyword colour for its kind.
+    static func kind(_ label: String?) -> Color {
+        switch label {
+        case "Synergy": return Palette.heal
+        case "Conflict": return Palette.ember
+        default: return Palette.gold
+        }
     }
 }
 
-/// Every slot gets this same column: the name (small, it only confirms the match), the effect as
-/// the leading line, then one labelled line on how it relates to the champion.
-private struct NoteColumn: View {
-    let card: OverlayContent.Card?
-    let plan: NotePlan
-    let metrics: OverlayMetrics
+/// The small gold diamond the client uses on its rules. It marks the best card's badge.
+private struct Diamond: View {
+    let size: CGFloat
 
     var body: some View {
-        VStack(alignment: .leading, spacing: metrics.lineGap) {
-            Text(card?.title ?? "Not read")
-                .font(.system(size: metrics.captionSize))
-                .foregroundStyle(.white.opacity(metrics.mutedOpacity))
-                .lineLimit(1)
-                .layoutPriority(3)
-            if let card {
-                if let effect = card.effect {
-                    Text(effect)
-                        .font(.system(size: plan.effectSize, weight: .semibold))
-                        .foregroundStyle(.white.opacity(metrics.primaryOpacity))
-                        .lineLimit(max(plan.effectLines, 1))
+        Rectangle()
+            .fill(Palette.brightGold)
+            .overlay(Rectangle().strokeBorder(Palette.face, lineWidth: 1))
+            .frame(width: size, height: size)
+            .rotationEffect(.degrees(45))
+    }
+}
+
+/// One card's badge: a tab on the card with its letter, the grade in words, and one line on how the card relates to the champion.
+private struct Badge: View {
+    let card: OverlayContent.Card?
+    let plan: BadgePlan
+    let metrics: OverlayMetrics
+
+    private var best: Bool { card?.best == true }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: metrics.gradeGap) {
+            Text(card?.grade?.rawValue ?? "\u{2013}")
+                .font(.system(size: metrics.gradeLetterSize, weight: .bold, design: .serif))
+                .foregroundStyle(GradeColor.fill(card?.grade))
+                .frame(width: metrics.gradeSize, height: metrics.gradeSize)
+            VStack(alignment: .leading, spacing: metrics.lineGap) {
+                headline
+                if let card, let fit = card.fit, plan.noteLines > 0 {
+                    note(label: card.fitLabel, note: fit)
+                        .lineLimit(plan.noteLines)
                         .fixedSize(horizontal: false, vertical: true)
-                        .layoutPriority(2)
-                    if let fit = card.fit {
-                        // The fit note is the point of the overlay: it gets the lines it was measured to need.
-                        fitLine(label: card.fitLabel, note: fit)
-                            .lineLimit(max(plan.fitLines, 1))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .layoutPriority(4)
-                    }
-                } else {
-                    Text("No note yet")
-                        .font(.system(size: metrics.bodySize))
-                        .foregroundStyle(.white.opacity(metrics.mutedOpacity))
-                        .lineLimit(1)
                 }
             }
+            .multilineTextAlignment(.leading)
+            .truncationMode(.tail)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .multilineTextAlignment(.leading)
-        .truncationMode(.tail)
-        .frame(maxWidth: metrics.columnTextMaxWidth, maxHeight: .infinity, alignment: .topLeading)
-        .padding(.horizontal, metrics.columnPadding)
-        .padding(.vertical, metrics.bandPadding)
-        .frame(maxWidth: .infinity)
+        .padding(metrics.badgePadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(Plate(metrics: metrics, edge: best ? Palette.gold : Palette.steel.opacity(0.45), tab: true))
+        .overlay(alignment: .top) {
+            if best {
+                Diamond(size: metrics.diamondSize).offset(y: -metrics.diamondSize / 2)
+            }
+        }
         .accessibilityElement(children: .combine)
     }
 
-    private func fitLine(label: String?, note: String) -> Text {
+    @ViewBuilder private var headline: some View {
+        HStack(alignment: .firstTextBaseline, spacing: metrics.gradeGap) {
+            Text(card == nil ? "Not read" : (card?.verdict ?? "No data yet"))
+                .font(.system(size: metrics.leadSize, weight: .semibold, design: .serif))
+                .foregroundStyle(card?.verdict == nil ? Palette.slate : Palette.cream)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            if best {
+                Spacer(minLength: 0)
+                Text("Best of these")
+                    .font(.system(size: metrics.captionSize, weight: .medium, design: .serif).italic())
+                    .foregroundStyle(Palette.brightGold)
+                    .fixedSize()
+            }
+        }
+        .frame(height: NotePlan.lineHeight(metrics.leadSize), alignment: .leading)
+    }
+
+    private func note(label: String?, note: String) -> Text {
         let body = Text(note)
-            .font(.system(size: plan.fitSize))
-            .foregroundColor(.white.opacity(metrics.secondaryOpacity))
+            .font(.system(size: metrics.captionSize))
+            .foregroundColor(Palette.cream.opacity(metrics.secondaryOpacity))
         guard let label else { return body }
         return Text(label + "  ")
             .font(.system(size: metrics.captionSize, weight: .semibold))
-            .foregroundColor(.white.opacity(metrics.mutedOpacity)) + body
+            .foregroundColor(GradeColor.kind(label)) + body
     }
 }
 
 private struct BuildColumn: View {
     let champion: OverlayContent.Champion
     let builds: [OverlayContent.Build]
+    /// AramMeta's terms: its name wherever its data shows. The link is in the main window.
+    let credit: Bool
     @ObservedObject var icons: IconCache
     let metrics: OverlayMetrics
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: metrics.buildPadding) {
             HStack(spacing: 8) {
                 IconSquare(
                     image: icons.image(champion.id.map(IconCache.Key.champion)), name: champion.name,
                     size: metrics.portraitSize, corner: metrics.portraitSize / 2
                 )
+                .overlay(Circle().strokeBorder(Palette.gold.opacity(0.8), lineWidth: metrics.edgeWidth))
                 VStack(alignment: .leading, spacing: 0) {
                     Text(champion.name)
-                        .font(.system(size: metrics.leadSize, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .font(.system(size: metrics.leadSize, weight: .semibold, design: .serif))
+                        .foregroundStyle(Palette.cream)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     if let role = champion.role {
                         Text(role)
                             .font(.system(size: metrics.captionSize))
-                            .foregroundStyle(.white.opacity(metrics.mutedOpacity))
+                            .foregroundStyle(Palette.slate)
                             .lineLimit(BuildColumnLayout.roleMaxLines)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -162,11 +205,11 @@ private struct BuildColumn: View {
             ForEach(builds, id: \.name) { build in
                 VStack(alignment: .leading, spacing: 4) {
                     (Text(build.name)
-                        .font(.system(size: metrics.bodySize, weight: .semibold))
-                        .foregroundColor(.white)
+                        .font(.system(size: metrics.bodySize, weight: .semibold, design: .serif))
+                        .foregroundColor(Palette.cream)
                         + Text("  " + build.reason)
                         .font(.system(size: metrics.captionSize))
-                        .foregroundColor(.white.opacity(metrics.mutedOpacity)))
+                        .foregroundColor(Palette.slate))
                         .lineLimit(BuildColumnLayout.reasonMaxLines)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: metrics.iconGap) {
@@ -175,6 +218,7 @@ private struct BuildColumn: View {
                                 image: icons.image(item.id.map(IconCache.Key.item)), name: item.name,
                                 size: metrics.iconSize, corner: metrics.iconCorner
                             )
+                            .overlay(RoundedRectangle(cornerRadius: metrics.iconCorner).strokeBorder(Palette.gold.opacity(0.45), lineWidth: 1))
                         }
                     }
                 }
@@ -183,7 +227,12 @@ private struct BuildColumn: View {
             if builds.isEmpty {
                 Text("No build notes yet")
                     .font(.system(size: metrics.captionSize))
-                    .foregroundStyle(.white.opacity(metrics.mutedOpacity))
+                    .foregroundStyle(Palette.slate)
+            }
+            if credit {
+                Text(AugmentTiers.attribution)
+                    .font(.system(size: metrics.captionSize))
+                    .foregroundStyle(Palette.slate)
             }
         }
         .padding(metrics.buildPadding)

@@ -1,3 +1,4 @@
+import SwiftUI
 import Foundation
 import MayhemCore
 
@@ -46,6 +47,24 @@ enum TierBadge {
 
     static func text(_ label: TierLabel) -> String {
         label.rawValue
+    }
+
+    /// Lower is better; Unranked sorts last.
+    static func rank(_ label: TierLabel) -> Int {
+        TierLabel.allCases.firstIndex(of: label) ?? TierLabel.allCases.count
+    }
+
+    /// The same ramp as the augment letters: the brighter, the stronger. Nil for a champion without a tier.
+    static func color(_ label: TierLabel) -> Color? {
+        switch label {
+        case .op: return Palette.brightGold
+        case .t1: return Palette.gold
+        case .t2: return Palette.cream
+        case .t3: return Palette.steel
+        case .t4: return Palette.slate
+        case .t5: return Palette.ember
+        case .unranked: return nil
+        }
     }
 
     static func emphasis(_ label: TierLabel) -> Emphasis {

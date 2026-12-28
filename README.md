@@ -1,8 +1,8 @@
 # Mayhem
 
-A small macOS companion for League of Legends ARAM Mayhem. When the augment picker opens, Mayhem shows what each of the three augments does and how it interacts with the champion you are playing. It also shows a few build paths and, in champion select, a tier label for each champion.
+A small macOS companion for League of Legends ARAM Mayhem. When the augment picker opens, Mayhem puts a badge above each augment card: a letter from S to D for how that augment does on the champion you are playing, a mark on the highest placed card, and one line on how it interacts with your kit. It also shows a few build paths and, in champion select, a tier label for each champion.
 
-It never tells you which card to take.
+The letters are a guide from other players' games, not an instruction. The choice stays yours, and Mayhem never clicks anything.
 
 ![The demo picker with a slim band of three notes along the top and a build column on the left](docs/assets/picker.png)
 
@@ -55,7 +55,7 @@ The three card notes always look the same and stay in screen order. A fit line i
 
 - It reads one window (the game) and the game's own Live Client Data API on `127.0.0.1:2999`. Nothing else.
 - It does not read game memory, inject code, send input, change game files, or use the League Client (LCU) API.
-- It shows no win rates or pick rates for augments or items, and no ranking between cards. Riot's developer policy forbids those, and the app refuses to display text that looks like them.
+- It shows no win rates or pick rates for augments or items. Riot's developer policy forbids those, and the app refuses to display text that looks like them. Augment letters are worked out from published statistics, and only the letter and the augment's position are kept: no rate is stored or shown.
 - It shows nothing the game hides from you, such as enemy cooldowns.
 - The overlay lets every click through to the game and never takes focus.
 
@@ -64,11 +64,26 @@ The three card notes always look the same and stay in screen order. A fit line i
 | Thing | What happens |
 | --- | --- |
 | Screen Recording | Used to take a picture of the game window and read the card titles on device. Pictures stay in memory and are dropped after reading. They are never saved or sent |
-| Network | Three hosts only: the game on `127.0.0.1`, `ddragon.leagueoflegends.com` for champion and item icons, and `arammeta.com` once per patch for tier data. No player data is sent to any of them |
+| Network | Three hosts only: the game on `127.0.0.1`, `ddragon.leagueoflegends.com` for champion and item icons, and `arammeta.com` for tier data (once per patch, and once per champion you play). No player data is sent to any of them |
 | Analytics, accounts | None |
 | Files written | A diagnostics log in `~/Library/Logs/Mayhem` and a cache in `~/Library/Caches/app.mayhem.overlay`. Both are safe to delete |
 
 **Copy Diagnostics** (menu and window) copies a short report: states, sizes and timings. It holds no pictures, no text read from the screen, no player or champion names and no file paths.
+
+### Field trace, for a first game on a new Mac
+
+The diagnostics can say that a card was not read, but not what the reader saw instead. For that there is an opt-in trace, off unless you start Mayhem with it:
+
+```sh
+open --env MAYHEM_TRACE=1 --env MAYHEM_FULL_LOG=1 build/Mayhem.app
+```
+
+| Switch | What it does |
+| --- | --- |
+| `MAYHEM_TRACE=1` | Writes `~/Library/Logs/Mayhem/trace.jsonl`: the text lines read in the card area of the game window with their positions, what each card column gave, and the game mode, your champion, level and items. Text in that area can include name tags over champions. No pictures. It stays on your Mac and is not part of Copy Diagnostics |
+| `MAYHEM_FULL_LOG=1` | Lifts the diagnostics log's rate limit and its 256 KB cap, so one whole game is kept. Still numbers and fixed labels only |
+
+To check a picker the reader missed, save a screenshot of it yourself (Shift-Command-3) and run `build/Mayhem.app/Contents/MacOS/Mayhem --read-image <picture.png>`. It prints what the reader finds and writes nothing.
 
 ## Where the content comes from
 
@@ -78,9 +93,14 @@ The three card notes always look the same and stay in screen order. A fit line i
 | Effect lines, fit notes, build paths, reroll facts | Written by hand for this project: 243 augments, 173 champions | Edited in `Sources/MayhemCore/Resources`; see [docs/CONTENT.md](docs/CONTENT.md) |
 | Champion and item icons | Data Dragon, downloaded when first shown and cached on disk. Not in this repository | Automatically, by patch |
 | Champion tier labels | [AramMeta](https://arammeta.com/en/?ref=mayhem), under its [data-use terms](https://github.com/Lanternko/arammeta#data-use-terms) | One request per patch, cached |
+| Augment letters | [AramMeta](https://arammeta.com/en/?ref=mayhem), same terms | One request per champion you play per patch, cached |
 | Card-slot reading rules | Adapted from [Wexi-LoL](https://github.com/Loeraw/Wexi-LoL) (MIT); see [docs/WEXI.md](docs/WEXI.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Pinned revision |
 
-Tier labels come from a sample of games and can be wrong for rarely played champions. If the data is missing, invalid or for another patch, Mayhem shows **Unranked** instead of guessing. Tiers are shown for champions only, never for augments.
+Tier labels come from a sample of games and can be wrong for rarely played champions. If the data is missing, invalid or for another patch, Mayhem shows **Unranked** instead of guessing.
+
+In champion select the list is ordered strongest first, and it includes the bench: the client shows benched champions as pictures only, so Mayhem matches each picture against the champion icons it already shows. When you open the item shop, the same item column appears beside it. In a game, the build column shows the item sets players build on your champion, the one you have bought most into first, each listing what you still lack; until that data is fetched it shows the written build notes.
+
+An augment's letter compares it with the champion's own average across all augments, and counts for less when few games back it: S and A are clearly above, B is about average, C and D are clearly below. A card with too few games on that champion gets the augment's letter across all champions instead, and says "overall"; with no data at all it shows a dash and "No data yet". Letters appear a moment after the first game on a champion starts, once that champion's data has been fetched.
 
 ## What is real, and what is not
 
@@ -110,6 +130,7 @@ Tier labels come from a sample of games and can be wrong for rarely played champ
 | "Screen Recording permission needed" after granting it | Quit and reopen Mayhem. After a rebuild, remove Mayhem from the list in System Settings and add it again: an ad hoc signed app counts as new each build |
 | Notes never appear in a game | Check the game is borderless or windowed, and that Mayhem's status says "In game". Then **Read cards now** from the menu, and **Copy Diagnostics** |
 | Notes sit in the wrong place | Copy Diagnostics and open an issue with your resolution and window mode |
+| Notes are too small or too large | Sizes follow the height of the game window: standard up to 800 points tall, growing to one and a half times at 1200 and above |
 | A note is wrong | See [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Icons are grey squares | Icons download on first use. Without a connection Mayhem shows placeholders and works otherwise |
 | Tiers say Unranked | The tier data could not be fetched or is for another patch. Mayhem's notes are for patch 26.24; once the tier source moves to a newer patch, tiers stay Unranked until the notes are updated. Nothing else is affected |
@@ -119,11 +140,13 @@ Tier labels come from a sample of games and can be wrong for rarely played champ
 ```sh
 make app          # build build/Mayhem.app
 make run          # build and open
+make dogfood      # open the built app with the field trace and full log on, without rebuilding
 make check        # content and docs checks, seconds
 make ci           # everything CI runs
 make test         # all tests, including the slow reader matrix
 make self-test    # readiness checks as text
 make rehearse     # scripted match without League, about four minutes
+build/Mayhem.app/Contents/MacOS/Mayhem --read-image shot.png   # what the card reader sees in a saved picture
 make screenshots  # redraw the pictures in docs/assets from demo mode
 make clean
 ```
@@ -138,7 +161,7 @@ Three open projects were read before the card reader was built. No code was take
 | --- | --- |
 | [Wexi-LoL](https://github.com/Loeraw/Wexi-LoL) | Fixed card slots and per-slot tracking, adapted under MIT. Reading three known regions is steadier than searching the whole frame |
 | [lol-overlay](https://github.com/minseop8787/lol-overlay) | Its two-stage reading: confirm the picker is open before reading any card, so ordinary game text is never taken for an offer. Mayhem gates on the picker heading. Not taken: augment tiers, and the League Client API it uses |
-| [aram-mayhem-helper](https://github.com/CyberKird/aram-mayhem-helper) | The idea of champion tiers in champion select, and of builds that respond to items you own. Not taken: tiers and "best" marks for augments, win and pick rates, and the League Client API it uses. Mayhem reads champion select from the screen instead |
+| [aram-mayhem-helper](https://github.com/CyberKird/aram-mayhem-helper) | The idea of champion tiers in champion select, and of builds that respond to items you own. Not taken: win and pick rates, and the League Client API it uses. Mayhem reads champion select from the screen instead |
 
 ## Legal
 

@@ -155,7 +155,7 @@ public final class ChampionTiers: @unchecked Sendable {
         return decoder
     }()
 
-    private static let networkLoader: Loader = { url in
+    static let networkLoader: Loader = { url in
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = timeout
         configuration.timeoutIntervalForResource = timeout

@@ -39,6 +39,14 @@ struct AppState: Equatable {
     var gameFront = false
     var lastCapture: CaptureInfo?
     var lastRead: ReadStats?
+    /// Letters for the champion being played, by augment id. Empty until they have been fetched.
+    var grades: [String: AugmentRating] = [:]
+    /// What players build on this champion. Empty until fetched; the written build notes show meanwhile.
+    var itemPaths: [ItemPath] = []
+    /// Letters across every champion, for cards the champion's own data lacks.
+    var overallGrades: [String: AugmentRating] = [:]
+    /// The item shop is open in the game. Set by a look that saw its labels, cleared by two that did not.
+    var shopOpen = false
 }
 
 enum StatusLine {

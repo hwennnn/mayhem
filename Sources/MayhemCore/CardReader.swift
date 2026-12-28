@@ -56,8 +56,11 @@ public struct ReadStats: Equatable, Sendable {
     public let lowestSimilarity: Double?
     public let unreadableSlots: Int
     public let headingVisible: Bool
+    /// The item shop's own labels were on screen.
+    public let shopOpen: Bool
 
-    public init(durationMs: Int, lineCount: Int, matchedSlots: Int, lowestSimilarity: Double?, unreadableSlots: Int = 0, headingVisible: Bool = false) {
+    public init(durationMs: Int, lineCount: Int, matchedSlots: Int, lowestSimilarity: Double?, unreadableSlots: Int = 0, headingVisible: Bool = false, shopOpen: Bool = false) {
+        self.shopOpen = shopOpen
         self.durationMs = durationMs
         self.lineCount = lineCount
         self.matchedSlots = matchedSlots
@@ -78,20 +81,116 @@ struct TextLine: Equatable {
     var confidence: Float = 1
 }
 
+/// One recognised text line, for the opt-in field trace. Never part of the diagnostics log.
+public struct TracedLine: Equatable, Sendable {
+    public let text: String
+    public let box: CGRect
+    public let confidence: Float
+    public let heading: Bool
+}
+
+/// What one reading saw, for the opt-in field trace: text lines in the card area and what each column gave.
+public struct ReadTrace: Equatable, Sendable {
+    /// Lines in the card-title area, and any picker heading. Everything else on screen is left out.
+    public let lines: [TracedLine]
+    /// All lines in the wider row area. Filled only when the picker heading or a card title was seen.
+    public let rowLines: [TracedLine]
+    public let totalLines: Int
+    public let headingVisible: Bool
+    /// Per column: an augment id, "unreadable" or "empty". Empty when no picker was found.
+    public let slots: [String]
+    public let secondLooks: [Int]
+}
+
 public enum CardReader {
+    /// Lines kept for the trace when nothing says a picker is open: the title band, a little taller.
+    static let traceBand = CGRect(x: 0.12, y: 0.22, width: 0.76, height: 0.36)
+
+    static func trace(lines: [TextLine], found: Found?, secondLooks: [Int]) -> ReadTrace {
+        func traced(_ line: TextLine) -> TracedLine {
+            TracedLine(text: line.text, box: line.box, confidence: line.confidence, heading: WexiSlots.isHeading(line.text, midY: line.box.midY))
+        }
+        let all = lines.sorted { ($0.box.minY, $0.box.minX) < ($1.box.minY, $1.box.minX) }.map(traced)
+        let heading = all.contains(where: \.heading)
+        let near = all.filter { $0.heading || traceBand.contains(CGPoint(x: $0.box.midX, y: $0.box.midY)) }
+        let rowBand = CGRect(x: 0.12, y: 0.15, width: 0.76, height: 0.6)
+        let open = heading || found != nil
+        let row = open ? all.filter { rowBand.contains(CGPoint(x: $0.box.midX, y: $0.box.midY)) } : []
+        let slots = (found?.reading.slots ?? []).map { slot -> String in
+            switch slot {
+            case let .matched(card): return card.augmentID
+            case .unreadable: return "unreadable"
+            case .empty: return "empty"
+            }
+        }
+        return ReadTrace(lines: near, rowLines: row, totalLines: all.count, headingVisible: heading, slots: slots, secondLooks: secondLooks)
+    }
+
     public static let band = CGRect(x: 0.05, y: 0.05, width: 0.9, height: 0.75)
+
+    /// The heading and the card titles with their tags, and none of the body text under them. Measured in real three-
+    /// and four-card offers: heading at 29% down when it shows, titles at 40%, a wrapped second line and the tags just under.
+    public static let titleStrip = CGRect(x: 0.12, y: 0.12, width: 0.76, height: 0.35)
+
+    /// The shop's own labels, as real games showed them inside the strip: the "All Items" tab and the purchase button.
+    static let shopLabels: Set<String> = ["allitems", "purchase", "purchasecomponents", "purchaseitem"]
+
+    /// True when one of the item shop's labels stands alone on a line. The shop covers the middle of the screen,
+    /// so this needs no knowledge of where the shop is drawn.
+    static func showsShop(_ lines: [TextLine]) -> Bool {
+        lines.contains { line in
+            let text = NameMatcher.normalise(line.text)
+            return line.confidence >= WexiSlots.minimumConfidence && (shopLabels.contains(text) || text.hasPrefix("sellsfor"))
+        }
+    }
+
+    /// True when the strip holds a heading or at least one augment name.
+    static func hintsAtPicker(_ lines: [TextLine], matcher: NameMatcher) -> Bool {
+        lines.contains { WexiSlots.isHeading($0.text, midY: $0.box.midY) } || !titles(in: lines, matcher: matcher).isEmpty
+    }
+
+    /// True when every slot has a name and nothing else of a title's size stands on the titles' line.
+    /// A title that was not recognised would otherwise let four cards pass for three.
+    static func namesEveryCard(_ found: Found?, lines: [TextLine]) -> Bool {
+        guard let found, !found.reading.slots.isEmpty else { return false }
+        var boxes: [CGRect] = []
+        for slot in found.reading.slots {
+            guard case let .matched(card) = slot else { return false }
+            boxes.append(card.box)
+        }
+        guard let rowY = boxes.map(\.midY).min(), let height = boxes.map(\.height).min() else { return false }
+        return !lines.contains { line in
+            // On the titles' own line: the tags sit a full line lower and are not cards.
+            abs(line.box.midY - rowY) < height * 0.6 && line.box.height > height * 0.6
+                && !WexiSlots.isHeading(line.text, midY: line.box.midY) && !boxes.contains { $0.intersects(line.box) }
+        }
+    }
 
     public static func read(_ image: CGImage, matcher: NameMatcher) async -> PickerReading? {
         await readDetailed(image, matcher: matcher).reading
     }
 
-    public static func readDetailed(_ image: CGImage, matcher: NameMatcher) async -> DetailedReading {
+    /// `trace` is called once with what the reading saw. It is nil unless the field trace was switched on.
+    public static func readDetailed(_ image: CGImage, matcher: NameMatcher, trace: (@Sendable (ReadTrace) -> Void)? = nil) async -> DetailedReading {
         let started = DispatchTime.now().uptimeNanoseconds
-        var lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: band)
+        // The whole band holds every card's body text, thirty lines or more, and recognising them takes seconds while
+        // the game is drawing. The strip where the real game sets its titles holds a handful of lines. When that strip
+        // alone names every card, that is the reading; anything less falls back to the whole band, as before.
+        var lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: titleStrip)
         var found = picker(in: lines, matcher: matcher)
-        for slot in slotsToReadAgain(lines: lines, found: found) {
-            let closer = await recognise(image, customWords: matcher.names, band: slotBand(slot))
-            let candidate = replacing(lines, slot: slot, with: closer)
+        let shop = found == nil && Self.showsShop(lines)
+        // No augment name and no heading in the strip: no picker is open, and the whole band is not read at all.
+        // During play that band holds chat, names and scores, and reading it held up the next frame for many seconds.
+        if !Self.namesEveryCard(found, lines: lines), Self.hintsAtPicker(lines, matcher: matcher) {
+            lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: band)
+            found = picker(in: lines, matcher: matcher)
+        }
+        let again = slotsToReadAgain(lines: lines, found: found)
+        defer { trace?(Self.trace(lines: lines, found: found, secondLooks: again)) }
+        let layout = Self.layout(for: lines, found: found)
+        for slot in again {
+            let closer = await recognise(image, customWords: matcher.names, band: slotBand(slot, layout: layout))
+            let candidate = replacing(lines, slot: slot, with: closer, layout: layout)
             let again = picker(in: candidate, matcher: matcher)
             if reads(again, moreThan: found) {
                 lines = candidate
@@ -99,7 +198,8 @@ public enum CardReader {
             }
         }
         var reading = found?.reading
-        reading?.prints = SlotPrint.prints(of: image)
+        let slotCount = reading?.slots.count ?? WexiSlots.count
+        reading?.prints = SlotPrint.prints(of: image, count: slotCount)
         return DetailedReading(
             reading: reading,
             stats: ReadStats(
@@ -108,7 +208,8 @@ public enum CardReader {
                 matchedSlots: found?.reading.cards.count ?? 0,
                 lowestSimilarity: found?.lowestSimilarity,
                 unreadableSlots: found?.reading.unreadableSlots ?? 0,
-                headingVisible: found?.reading.headingVisible ?? false
+                headingVisible: found?.reading.headingVisible ?? false,
+                shopOpen: shop
             )
         )
     }
@@ -150,7 +251,7 @@ public enum CardReader {
     static func slotsToReadAgain(lines: [TextLine], found: Found?) -> [Int] {
         guard let found else {
             let heading = lines.contains { WexiSlots.isHeading($0.text, midY: $0.box.midY) }
-            return heading ? Array(0..<WexiSlots.count) : []
+            return heading ? Array(0..<layout(for: lines, found: nil).count) : []
         }
         return found.reading.slots.indices.filter { index in
             if case .matched = found.reading.slots[index] { return false }
@@ -159,17 +260,22 @@ public enum CardReader {
     }
 
     /// One slot's column across, the title band down.
-    static func slotBand(_ slot: Int) -> CGRect {
+    /// The layout the heading names; failing that, the one the reading was made with.
+    static func layout(for lines: [TextLine], found: Found?) -> WexiSlots.Layout {
+        WexiSlots.layout(named: lines.map { ($0.text, $0.box.midY) }) ?? .of(count: found?.reading.slots.count ?? WexiSlots.count)
+    }
+
+    static func slotBand(_ slot: Int, layout: WexiSlots.Layout = .three) -> CGRect {
         let range = WexiSlots.horizontalRange
-        let edges: [CGFloat] = [range.lowerBound] + WexiSlots.boundaries + [range.upperBound]
+        let edges: [CGFloat] = [range.lowerBound] + layout.boundaries + [range.upperBound]
         let band = WexiSlots.titleBand
         return CGRect(x: edges[slot], y: band.minY, width: edges[slot + 1] - edges[slot], height: band.height)
     }
 
     /// `lines` with one slot's title lines swapped for a closer reading of that slot.
     /// A closer line that touches the side of its band may be cut short, so it is left out.
-    static func replacing(_ lines: [TextLine], slot: Int, with closer: [TextLine]) -> [TextLine] {
-        let band = slotBand(slot)
+    static func replacing(_ lines: [TextLine], slot: Int, with closer: [TextLine], layout: WexiSlots.Layout = .three) -> [TextLine] {
+        let band = slotBand(slot, layout: layout)
         let margin = band.width * 0.02
         let whole = closer.filter { $0.box.minX > band.minX + margin && $0.box.maxX < band.maxX - margin }
         let kept = lines.filter { !band.contains(CGPoint(x: $0.box.midX, y: $0.box.midY)) }
@@ -199,22 +305,30 @@ public enum CardReader {
     static func picker(in lines: [TextLine], matcher: NameMatcher) -> Found? {
         let lines = lines.sorted { $0.box.minY < $1.box.minY }
         let headingVisible = lines.contains { WexiSlots.isHeading($0.text, midY: $0.box.midY) }
-        let row = WexiSlots.row(titles(in: lines, matcher: matcher), headingVisible: headingVisible)
+        let found = titles(in: lines, matcher: matcher)
+        // The heading says how many cards there are. Without one, three is tried first, then four.
+        let named = WexiSlots.layout(named: lines.map { ($0.text, $0.box.midY) })
+        var layout = named ?? .three
+        var row = WexiSlots.row(found, headingVisible: headingVisible, layout: layout)
+        if row.isEmpty, named == nil {
+            layout = .four
+            row = WexiSlots.rows(found.filter { WexiSlots.fullRowBand.contains($0.anchor.y) && $0.confidence >= WexiSlots.minimumConfidence }, layout: layout)
+        }
         guard let rowY = row.first?.anchor.y, let lineHeight = row.map(\.lineHeight).min() else { return nil }
 
-        let bySlot = WexiSlots.bySlot(row)
-        let slots = (0..<WexiSlots.count).map { slot -> SlotReading in
+        let bySlot = WexiSlots.bySlot(row, layout: layout)
+        let slots = (0..<layout.count).map { slot -> SlotReading in
             if let title = bySlot[slot] {
                 return .matched(ReadCard(augmentID: title.id, box: title.box, slot: slot))
             }
             let stray = lines.contains { line in
-                WexiSlots.slot(forX: line.box.midX) == slot && abs(line.box.midY - rowY) < WexiSlots.rowTolerance
+                layout.slot(forX: line.box.midX) == slot && abs(line.box.midY - rowY) < WexiSlots.rowTolerance
                     && line.box.height > lineHeight * 0.6 && !WexiSlots.isHeading(line.text, midY: line.box.midY)
                     && !row.contains { $0.box.intersects(line.box) }
             }
             return stray ? .unreadable : .empty
         }
-        let exactTriple = bySlot.count == WexiSlots.count && row.count == WexiSlots.count && row.allSatisfy(\.exact)
+        let exactTriple = bySlot.count == layout.count && row.count == layout.count && row.allSatisfy(\.exact)
         return Found(
             reading: PickerReading(slots: slots, exactTriple: exactTriple, headingVisible: headingVisible),
             lowestSimilarity: bySlot.values.map(\.similarity).min()

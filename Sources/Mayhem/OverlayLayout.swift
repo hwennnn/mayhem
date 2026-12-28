@@ -6,26 +6,29 @@ import MayhemCore
 
 /// Every layout number of the overlay, in points, on an 8-point grid. Tune here after a real game.
 struct OverlayMetrics: Equatable {
-    /// Where the three card titles sit across the game window, as fractions of its width.
+    /// Where the card titles sit across the game window, as fractions of its width.
     var slotCentres: [CGFloat] = WexiSlots.centres
     /// The cards begin about here; the build column never reaches it.
     var cardsStart: CGFloat = 0.16
 
-    /// The note band is docked to the top edge and never taller than this share of the window,
-    /// so it stays clear of the picker's heading and cards.
-    var bandHeightFraction: CGFloat = 0.11
-    var bandMaxHeight: CGFloat = 96
-    /// The band may grow to this share for the longest notes. The picker's heading starts below it.
-    var bandGrowFraction: CGFloat = 0.145
-    var columnTextMaxWidth: CGFloat = 400
-    var columnPadding: CGFloat = 8
-    var bandPadding: CGFloat = 5
+    /// A badge sits just above its card: its bottom edge is at this share of the window's height.
+    /// Three cards: the picker's heading starts at 15%. Four cards (measured in a real game): the cards start at 17.8%.
+    var badgeBottomFraction: CGFloat = 0.145
+    /// A badge is this share of the distance between two cards wide, which is about one card.
+    var badgeWidthShare: CGFloat = 0.86
+    var badgeMaxWidth: CGFloat = 300
+    var badgePadding: CGFloat = 8
+    /// The square that holds the letter.
+    var gradeSize: CGFloat = 40
+    /// The diamond on the best card's badge, and the width of every frame line.
+    var diamondSize: CGFloat = 8
+    var edgeWidth: CGFloat = 1
+    var gradeGap: CGFloat = 8
     var lineGap: CGFloat = 2
-    /// The fit note steps down to this size before it takes a third line.
-    var fitSmallSize: CGFloat = 10
-    var fitMaxLines = 3
-    var effectMaxLines = 3
+    var noteMaxLines = 3
 
+    /// The build column starts below this share of the height, clear of the badges.
+    var buildTopFraction: CGFloat = 0.18
     var buildWidthFraction: CGFloat = 0.14
     var buildMaxWidth: CGFloat = 192
     var buildPadding: CGFloat = 8
@@ -36,40 +39,109 @@ struct OverlayMetrics: Equatable {
 
     var edgeInset: CGFloat = 8
     var cornerRadius: CGFloat = 6
-    /// Dark enough to read white text over a white backdrop as well as a dark one.
-    var backingOpacity: Double = 0.86
-    var hairlineOpacity: Double = 0.14
+    /// Dark enough to read light text over a white backdrop as well as a dark one.
+    var backingOpacity: Double = 0.94
 
-    // One type scale: three sizes, two weights (regular and semibold).
-    var leadSize: CGFloat = 12
+    // One type scale: three sizes, two weights (regular and semibold). The letter is the one exception.
+    var leadSize: CGFloat = 13
     var bodySize: CGFloat = 11
     var captionSize: CGFloat = 10
+    var gradeLetterSize: CGFloat = 34
     var primaryOpacity: Double = 1
     var secondaryOpacity: Double = 0.82
     var mutedOpacity: Double = 0.58
 
     static let standard = OverlayMetrics()
+
+    /// Windows up to this tall use the standard sizes; taller ones scale them up, to at most `largestScale`.
+    static let referenceHeight: CGFloat = 800
+    static let largestScale: CGFloat = 1.5
+
+    /// How much larger everything is drawn in a window of this size. The game draws its own interface
+    /// larger in a larger window, and fixed 10 to 12 point text is too small to glance at there.
+    static func scale(for window: CGSize) -> CGFloat {
+        let raw: CGFloat = window.height / referenceHeight
+        let stepped: CGFloat = (raw * 20).rounded(.down) / 20
+        return min(max(stepped, 1), largestScale)
+    }
+
+    /// The standard sizes scaled for a window. Every length grows by the same factor, so the layout in a
+    /// large window is the layout of a smaller one, enlarged: nothing wraps or clips differently.
+    static func fitted(to window: CGSize) -> OverlayMetrics {
+        standard.scaled(by: scale(for: window))
+    }
+
+    /// Where three cards sit in the real game, measured from a real offer: the same spacing as four.
+    /// The reading rules' own three columns are wider apart, as the practice picker draws them.
+    static let realThree: [CGFloat] = [0.308, 0.5, 0.692]
+
+    /// The column centres that lie nearest the titles that were read.
+    static func centres(count: Int, titles: [CGFloat]) -> [CGFloat] {
+        let standard: [CGFloat] = WexiSlots.Layout.of(count: count).centres
+        guard count == 3, !titles.isEmpty else { return standard }
+        func miss(_ centres: [CGFloat]) -> CGFloat {
+            titles.reduce(0) { sum, x in sum + (centres.map { abs($0 - x) }.min() ?? 0) }
+        }
+        // Clearly nearer, not merely nearer: a title read a little off centre must not move every badge.
+        return miss(realThree) * 2 < miss(standard) ? realThree : standard
+    }
+
+    /// The same sizes with the columns at `centres`.
+    func columns(at centres: [CGFloat]) -> OverlayMetrics {
+        var next = columns(centres.count)
+        next.slotCentres = centres
+        if centres == Self.realThree {
+            next.badgeBottomFraction = 0.176
+        }
+        return next
+    }
+
+    /// The same sizes with a column for each of `count` cards.
+    func columns(_ count: Int) -> OverlayMetrics {
+        var next = self
+        next.slotCentres = WexiSlots.Layout.of(count: count).centres
+        if count >= 4 {
+            // Measured in a real four-card offer: the first card starts at 12.9% and the cards at 17.8% down.
+            next.cardsStart = 0.125
+            next.badgeBottomFraction = 0.176
+        }
+        return next
+    }
+
+    func scaled(by factor: CGFloat) -> OverlayMetrics {
+        guard factor != 1 else { return self }
+        var next = self
+        next.badgeMaxWidth = (badgeMaxWidth * factor).rounded()
+        next.badgePadding = (badgePadding * factor).rounded()
+        next.gradeSize = (gradeSize * factor).rounded()
+        next.gradeGap = (gradeGap * factor).rounded()
+        next.diamondSize = (diamondSize * factor).rounded()
+        next.edgeWidth = max(1, (edgeWidth * factor).rounded(.down))
+        next.lineGap = (lineGap * factor).rounded()
+        next.buildMaxWidth = (buildMaxWidth * factor).rounded()
+        next.buildPadding = (buildPadding * factor).rounded()
+        next.portraitSize = (portraitSize * factor).rounded()
+        next.iconSize = (iconSize * factor).rounded()
+        next.iconGap = (iconGap * factor).rounded()
+        next.iconCorner = (iconCorner * factor).rounded()
+        next.edgeInset = (edgeInset * factor).rounded()
+        next.cornerRadius = (cornerRadius * factor).rounded()
+        next.leadSize = leadSize * factor
+        next.bodySize = bodySize * factor
+        next.captionSize = captionSize * factor
+        next.gradeLetterSize = gradeLetterSize * factor
+        return next
+    }
 }
 
-/// The slim band of notes across the top of the game window: three equal columns, each centred on a card slot.
-struct BandLayout: Equatable {
-    let frame: CGRect
-    let columnWidth: CGFloat
-    /// Left edge of each column, so that its middle is the slot centre.
-    let columnMinXs: [CGFloat]
+/// One badge above each card: equal widths, each centred on its card, bottoms on one line.
+struct BadgeLayout: Equatable {
+    /// One frame per slot, left to right, in the window's top-left coordinates.
+    let frames: [CGRect]
 
-    /// The tallest the band may ever be in this window.
-    static func maxHeight(window: CGSize, metrics: OverlayMetrics = .standard) -> CGFloat {
-        (window.height * metrics.bandGrowFraction).rounded(.down)
-    }
+    var width: CGFloat { frames.first?.width ?? 0 }
 
-    /// Width a column leaves for its text.
-    static func textWidth(columnWidth: CGFloat, metrics: OverlayMetrics = .standard) -> CGFloat {
-        min(columnWidth - 2 * metrics.columnPadding, metrics.columnTextMaxWidth)
-    }
-
-    /// `needed` is the height the longest note asks for; the band grows to it, up to `maxHeight`.
-    static func make(window: CGSize, needed: CGFloat = 0, metrics: OverlayMetrics = .standard) -> BandLayout {
+    static func width(window: CGSize, metrics: OverlayMetrics = .standard) -> CGFloat {
         let centres = metrics.slotCentres
         var spacing: CGFloat = 0.24
         if centres.count > 1 {
@@ -78,22 +150,49 @@ struct BandLayout: Equatable {
                 spacing = min(spacing, centres[index] - centres[index - 1])
             }
         }
-        let columnWidth: CGFloat = (spacing * window.width).rounded(.down)
-        var minXs: [CGFloat] = []
-        for centre in centres {
-            let left: CGFloat = (centre * window.width - columnWidth / 2).rounded()
-            minXs.append(max(0, left))
+        return min((spacing * metrics.badgeWidthShare * window.width).rounded(.down), metrics.badgeMaxWidth)
+    }
+
+    /// Width a badge leaves for its text, beside the letter.
+    static func textWidth(badgeWidth: CGFloat, metrics: OverlayMetrics = .standard) -> CGFloat {
+        badgeWidth - 2 * metrics.badgePadding - metrics.gradeSize - metrics.gradeGap
+    }
+
+    /// `height` is what the tallest badge needs; every badge takes it, so the row is level.
+    static func make(window: CGSize, height: CGFloat, metrics: OverlayMetrics = .standard) -> BadgeLayout {
+        let width: CGFloat = width(window: window, metrics: metrics)
+        let bottom: CGFloat = (window.height * metrics.badgeBottomFraction).rounded(.down)
+        let tall: CGFloat = min(height.rounded(.up), max(0, bottom - metrics.edgeInset))
+        var frames: [CGRect] = []
+        for centre in metrics.slotCentres {
+            let left: CGFloat = (centre * window.width - width / 2).rounded()
+            frames.append(CGRect(x: min(max(0, left), max(0, window.width - width)), y: bottom - tall, width: width, height: tall))
         }
-        let minX: CGFloat = minXs.first ?? 0
-        let lastX: CGFloat = minXs.last ?? 0
-        let maxX: CGFloat = min(window.width, lastX + columnWidth)
-        let share: CGFloat = (window.height * metrics.bandHeightFraction).rounded(.down)
-        let resting: CGFloat = min(share, metrics.bandMaxHeight)
-        let height: CGFloat = min(max(resting, needed.rounded(.up)), maxHeight(window: window, metrics: metrics))
-        return BandLayout(
-            frame: CGRect(x: minX, y: 0, width: maxX - minX, height: height),
-            columnWidth: columnWidth, columnMinXs: minXs
-        )
+        return BadgeLayout(frames: frames)
+    }
+}
+
+/// How tall one badge is. Measured with Core Text, so it can be tested without a screen.
+struct BadgePlan: Equatable {
+    let noteLines: Int
+    let height: CGFloat
+    /// True when the note is longer than the lines a badge allows; it then ends in an ellipsis.
+    let truncated: Bool
+
+    static func make(_ card: OverlayContent.Card?, textWidth: CGFloat, metrics: OverlayMetrics = .standard) -> BadgePlan {
+        var text: CGFloat = NotePlan.lineHeight(metrics.leadSize)
+        var noteLines = 0
+        var truncated = false
+        if let note = card?.fit {
+            let needed: Int = NotePlan.lines(
+                NotePlan.fitText(label: card?.fitLabel, note: note, size: metrics.captionSize, metrics: metrics),
+                width: textWidth - NotePlan.safety
+            )
+            noteLines = min(needed, metrics.noteMaxLines)
+            truncated = needed > metrics.noteMaxLines
+            text += metrics.lineGap + CGFloat(noteLines) * NotePlan.lineHeight(metrics.captionSize)
+        }
+        return BadgePlan(noteLines: noteLines, height: 2 * metrics.badgePadding + max(metrics.gradeSize, text), truncated: truncated)
     }
 }
 
@@ -106,11 +205,19 @@ struct BuildColumnLayout: Equatable {
         let share: CGFloat = window.width * metrics.buildWidthFraction
         let fitting: CGFloat = min(share, limit, metrics.buildMaxWidth)
         let width: CGFloat = max(0, fitting).rounded(.down)
-        // Below the band at its tallest, so the column does not move when the band grows.
-        let top: CGFloat = BandLayout.maxHeight(window: window, metrics: metrics) + metrics.edgeInset
+        // Below the badges, so the column never touches them.
+        let top: CGFloat = (window.height * metrics.buildTopFraction).rounded(.down) + metrics.edgeInset
         return BuildColumnLayout(frame: CGRect(
             x: metrics.edgeInset, y: top, width: width, height: max(0, window.height - top - metrics.edgeInset)
         ))
+    }
+
+    /// Beside the item shop, which real games showed starting 37% across: the column's right edge stops short of it.
+    static func beside(shop window: CGSize, metrics: OverlayMetrics = .standard) -> BuildColumnLayout {
+        let width: CGFloat = min(window.width * metrics.buildWidthFraction, metrics.buildMaxWidth).rounded(.down)
+        let right: CGFloat = (window.width * 0.365).rounded(.down)
+        let top: CGFloat = (window.height * metrics.buildTopFraction).rounded(.down)
+        return BuildColumnLayout(frame: CGRect(x: max(metrics.edgeInset, right - width), y: top, width: width, height: max(0, window.height * 0.6 - top)))
     }
 
     /// Lines the role under the champion's name and a build's "name  reason" line may take, so neither is cut off.
@@ -144,18 +251,8 @@ struct BuildColumnLayout: Equatable {
     }
 }
 
-/// How one note is set so that nothing is cut off: the fit note first steps down a size,
-/// then takes a third line. Measured with Core Text, so it can be tested without a screen.
-struct NotePlan: Equatable {
-    let effectSize: CGFloat
-    let effectLines: Int
-    let fitSize: CGFloat
-    let fitLines: Int
-    /// Height the column needs, padding included.
-    let height: CGFloat
-    /// True only when the text cannot fit even at the smallest size and most lines.
-    let truncated: Bool
-
+/// Text measuring shared by the badges and the build column.
+enum NotePlan {
     /// Narrower than the real column by this much, so a small difference in line breaking cannot cut a word.
     static let safety: CGFloat = 4
 
@@ -178,47 +275,6 @@ struct NotePlan: Equatable {
         }
         text.append(NSAttributedString(string: note, attributes: [.font: NSFont.systemFont(ofSize: size)]))
         return text
-    }
-
-    static func make(_ card: OverlayContent.Card?, textWidth: CGFloat, metrics: OverlayMetrics = .standard) -> NotePlan {
-        let width: CGFloat = textWidth - safety
-        let title: CGFloat = lineHeight(metrics.captionSize)
-        var height: CGFloat = 2 * metrics.bandPadding + title
-        guard let card, let effect = card.effect else {
-            let extra: CGFloat = card == nil ? 0 : metrics.lineGap + lineHeight(metrics.bodySize)
-            return NotePlan(effectSize: metrics.leadSize, effectLines: 0, fitSize: metrics.bodySize, fitLines: 0, height: height + extra, truncated: false)
-        }
-        func effectNeeds(_ size: CGFloat) -> Int {
-            let font = NSFont.systemFont(ofSize: size, weight: .semibold)
-            return lines(NSAttributedString(string: effect, attributes: [.font: font]), width: width)
-        }
-        // Two lines at the leading size, else two at the body size, else a third line on a narrow window.
-        var effectSize: CGFloat = metrics.leadSize
-        var effectLines: Int = effectNeeds(effectSize)
-        var truncated = false
-        if effectLines > 2 {
-            effectSize = metrics.bodySize
-            let small: Int = effectNeeds(effectSize)
-            effectLines = min(small, metrics.effectMaxLines)
-            truncated = small > metrics.effectMaxLines
-        }
-        height += metrics.lineGap + CGFloat(effectLines) * lineHeight(effectSize)
-
-        var fitSize: CGFloat = metrics.bodySize
-        var fitLines = 0
-        if let note = card.fit {
-            let regular: Int = lines(fitText(label: card.fitLabel, note: note, size: metrics.bodySize, metrics: metrics), width: width)
-            if regular <= 2 {
-                fitLines = regular
-            } else {
-                fitSize = metrics.fitSmallSize
-                let small: Int = lines(fitText(label: card.fitLabel, note: note, size: fitSize, metrics: metrics), width: width)
-                fitLines = min(small, metrics.fitMaxLines)
-                truncated = truncated || small > metrics.fitMaxLines
-            }
-            height += metrics.lineGap + CGFloat(fitLines) * lineHeight(fitSize)
-        }
-        return NotePlan(effectSize: effectSize, effectLines: effectLines, fitSize: fitSize, fitLines: fitLines, height: height, truncated: truncated)
     }
 }
 
@@ -277,6 +333,12 @@ struct OverlayContent: Equatable {
         /// "Synergy", "Tradeoff" or "Conflict": a plain label, drawn the same for every kind.
         let fitLabel: String?
         let fit: String?
+        /// How the augment has done on this champion. Nil when there is no data for the pair.
+        var grade: AugmentGrade?
+        /// The grade in words: "Strong on Jarvan IV".
+        var verdict: String?
+        /// The highest placed card of this offer.
+        var best = false
     }
 
     struct Champion: Equatable {
@@ -300,28 +362,49 @@ struct OverlayContent: Equatable {
     let windowLayer: Int
     /// One entry per slot, left to right; nil where no card was read.
     let slots: [Card?]
+    /// Where each slot's card sits across the window. Nil uses the standard columns for the slot count.
+    var centres: [CGFloat]?
     let champion: Champion?
     let builds: [Build]
     let simulation: Bool
+    /// Shown for the item shop, not for a pick: no badges, and the build column stands beside the shop.
+    var shop = false
 
     var unreadSlots: Int { slots.filter { $0 == nil }.count }
 
     static func make(state: AppState, store: ContentStore, metrics: OverlayMetrics = .standard) -> OverlayContent? {
-        guard !state.overlayHidden, state.gameFront, state.phase == .picker,
-              let frame = state.windowFrame, let offer = state.offer, let notes = state.notes
-        else { return nil }
+        guard !state.overlayHidden, state.gameFront, let frame = state.windowFrame else { return nil }
+        guard state.phase == .picker, let offer = state.offer, let notes = state.notes else {
+            return shop(state: state, store: store, frame: frame)
+        }
 
-        let slots = SlotLayout.assign(offer.cards, metrics: metrics).map { read -> Card? in
+        var metrics = metrics
+        metrics.slotCentres = WexiSlots.Layout.of(count: offer.slotCount).centres
+        let champion = champion(named: store.championName(of: state.snapshot), store: store)
+        var slots = SlotLayout.assign(offer.cards, metrics: metrics).map { read -> Card? in
             guard let read, let note = notes.cards.first(where: { $0.augmentID == read.augmentID }) else { return nil }
-            return card(note)
+            var shown = card(note)
+            // The champion's own letter; failing that, the augment's letter across every champion, said as such.
+            if let own = state.grades[read.augmentID] {
+                shown.grade = own.grade
+                shown.verdict = verdict(own.grade, champion: champion?.name)
+            } else if let overall = state.overallGrades[read.augmentID] {
+                shown.grade = overall.grade
+                shown.verdict = verdict(overall.grade, champion: nil) + " overall"
+            }
+            return shown
         }
         guard slots.contains(where: { $0 != nil }) else { return nil }
+        if let best = best(of: slots.map { $0.flatMap { state.grades[$0.augmentID] ?? state.overallGrades[$0.augmentID] } }) {
+            slots[best]?.best = true
+        }
         return OverlayContent(
             frame: frame,
             windowLayer: state.windowLayer,
             slots: slots,
-            champion: champion(named: store.championName(of: state.snapshot), store: store),
-            builds: notes.builds.prefix(NoteEngine.maxBuilds).map { build($0, store: store) },
+            centres: OverlayMetrics.centres(count: offer.slotCount, titles: offer.cards.map(\.box.midX)),
+            champion: champion,
+            builds: builds(notes: notes, state: state).map { build($0, store: store) },
             simulation: state.simulation
         )
     }
@@ -332,6 +415,52 @@ struct OverlayContent: Equatable {
             augmentID: note.augmentID, title: note.title, effect: note.effect,
             fitLabel: fit == nil ? nil : note.kind.map(label), fit: fit
         )
+    }
+
+    /// The overlay while the item shop is open: what to buy next, beside the shop, and nothing else.
+    static func shop(state: AppState, store: ContentStore, frame: CGRect) -> OverlayContent? {
+        guard state.shopOpen, state.phase == .inGame, let snapshot = state.snapshot,
+              let champion = champion(named: store.championName(of: snapshot), store: store)
+        else { return nil }
+        var paths = ItemPath.next(state.itemPaths, owned: snapshot.items, limit: NoteEngine.maxBuilds)
+        if paths.isEmpty {
+            paths = NoteEngine(store: store).notes(champion: champion.name, augmentIDs: [], ownedItems: snapshot.items).builds
+        }
+        guard !paths.isEmpty else { return nil }
+        return OverlayContent(
+            frame: frame, windowLayer: state.windowLayer, slots: [], champion: champion,
+            builds: paths.prefix(NoteEngine.maxBuilds).map { build($0, store: store) },
+            simulation: state.simulation, shop: true
+        )
+    }
+
+    /// What players build on this champion, following the items already owned; the written notes until that is known.
+    static func builds(notes: OfferNotes, state: AppState) -> [BuildPath] {
+        let next = ItemPath.next(state.itemPaths, owned: state.snapshot?.items ?? [], limit: NoteEngine.maxBuilds)
+        return next.isEmpty ? Array(notes.builds.prefix(NoteEngine.maxBuilds)) : next
+    }
+
+    /// The slot that stands highest among this champion's augments. Nil unless at least two cards have a letter.
+    static func best(of ratings: [AugmentRating?]) -> Int? {
+        let rated: [(slot: Int, rating: AugmentRating)] = ratings.enumerated().compactMap { slot, rating in rating.map { (slot, $0) } }
+        guard rated.count >= 2 else { return nil }
+        // The letter decides; the position only separates two cards with the same letter.
+        return rated.min { a, b in
+            if a.rating.grade != b.rating.grade { return a.rating.grade > b.rating.grade }
+            return a.rating.order != b.rating.order ? a.rating.order < b.rating.order : a.slot < b.slot
+        }?.slot
+    }
+
+    static func verdict(_ grade: AugmentGrade, champion: String?) -> String {
+        let word: String
+        switch grade {
+        case .s: word = "Great"
+        case .a: word = "Strong"
+        case .b: word = "Fine"
+        case .c: word = "Weak"
+        case .d: word = "Poor"
+        }
+        return champion.map { "\(word) on \($0)" } ?? word
     }
 
     static func label(_ kind: NoteKind) -> String {

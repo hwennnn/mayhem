@@ -5,10 +5,10 @@ Mayhem is a macOS overlay that explains ARAM Mayhem augment cards. Read `README.
 ## Rules that never bend
 
 1. No win rates or pick rates for augments or items, anywhere: app, bundled data, tests, docs.
-2. Nothing that says which card to choose: no ranking, score, tier, colour or order between the three cards. No "best", "pick this", "keep" or "reroll this".
+2. Each card gets a letter (S to D) for the champion being played, and the highest placed card is marked. That is all the ranking there is: the letter comes from data, never from hand-written notes, and no number behind it is stored or shown. Notes still only describe; they never say "best", "pick this", "keep" or "reroll this". (Changed by the owner on 2026-12-28 after the first real game: notes alone did not help choose.)
 3. Read the screen and the Live Client Data API on `127.0.0.1:2999` only. No memory reading, injection, simulated input, game-file changes or League Client (LCU) API.
 4. Captured frames stay in memory. Never write them to disk, logs or the network.
-5. Diagnostics hold numbers and fixed labels only: no text read from the screen, no names, no paths.
+5. Diagnostics hold numbers and fixed labels only: no text read from the screen, no names, no paths. The one exception the owner has allowed is the field trace (`FieldTrace`, `MAYHEM_TRACE=1`): a separate local file, off by default, never part of Copy Diagnostics, that holds text read from the card area and never a picture.
 
 `DisplayGuard` and `Scripts/check_content.py` enforce 1 and 2 for text. If a change needs one of these rules relaxed, stop and ask the owner.
 
@@ -22,6 +22,7 @@ Mayhem is a macOS overlay that explains ARAM Mayhem augment cards. Read `README.
 | All tests, including the slow reader matrix | `make test` | 0 when all pass |
 | Readiness checks | `build/Mayhem.app/Contents/MacOS/Mayhem --self-test --json` | 0 when no row failed |
 | Scripted match without League | `make rehearse` (report in `build/rehearsal.json`) | 0 when every check passed |
+| What the card reader sees in a picture | `build/Mayhem.app/Contents/MacOS/Mayhem --read-image <picture.png>` | 0 when the picture opened |
 | Notes for an offer, as JSON | `swift run mayhem-sim --explain < offer.json` | 0 on success |
 | Simulated offers for review | `python3 Scripts/simulate_offers.py --seed 1 --count 60` | 0 |
 

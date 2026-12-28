@@ -52,17 +52,49 @@ public enum WexiSlots {
     public static let fuzzyConfidence: Float = 0.65
     public static let fuzzyMinimumLength = 8
     public static let fuzzyMaximumEdits = 1
-    public static let headings = ["Choose an Augment", "Select an Augment", "Choose your Augment"]
+    public static let headings = [
+        "Choose an Augment", "Select an Augment", "Choose your Augment", "Choose from 3 Augments!", "Choose from 4 Augments!",
+    ]
+
+    /// Not from upstream. How many cards an offer holds and where their titles sit. The real ARAM Mayhem
+    /// picker offers four ("Choose from 4 Augments!"), with titles measured at these centres in a first game.
+    public struct Layout: Equatable, Sendable {
+        public let centres: [CGFloat]
+        public var count: Int { centres.count }
+        public var boundaries: [CGFloat] { (1..<centres.count).map { (centres[$0 - 1] + centres[$0]) / 2 } }
+
+        public static let three = Layout(centres: WexiSlots.centres)
+        public static let four = Layout(centres: [0.212, 0.404, 0.596, 0.788])
+
+        public static func of(count: Int) -> Layout { count == four.count ? .four : .three }
+
+        public func slot(forX x: CGFloat) -> Int? {
+            guard WexiSlots.horizontalRange.contains(x) else { return nil }
+            return boundaries.filter { x >= $0 }.count
+        }
+    }
 
     public static func slot(forX x: CGFloat) -> Int? {
-        guard horizontalRange.contains(x) else { return nil }
-        if x < boundaries[0] { return 0 }
-        return x < boundaries[1] ? 1 : 2
+        Layout.three.slot(forX: x)
     }
 
     public static func isHeading(_ text: String, midY: CGFloat) -> Bool {
         let text = NameMatcher.normalise(text)
-        return midY < headingLimit && headings.contains { text.contains(NameMatcher.normalise($0)) }
+        return midY < headingLimit && (headings.contains { text.contains(NameMatcher.normalise($0)) } || headingCount(text) != nil)
+    }
+
+    /// The number in "Choose from 4 Augments!", from already normalised text.
+    static func headingCount(_ normalised: String) -> Int? {
+        guard let range = normalised.range(of: "choosefrom"), normalised.contains("augment") else { return nil }
+        return normalised[range.upperBound...].first.flatMap { Int(String($0)) }
+    }
+
+    /// The layout a heading on screen names, if any.
+    static func layout(named lines: [(text: String, midY: CGFloat)]) -> Layout? {
+        for line in lines where isHeading(line.text, midY: line.midY) {
+            if let count = headingCount(NameMatcher.normalise(line.text)) { return .of(count: count) }
+        }
+        return nil
     }
 
     struct Title: Equatable {
@@ -77,15 +109,20 @@ public enum WexiSlots {
 
     /// Three distinct, separated titles at one height; failing that, an exact partial row
     /// (two or three titles, or a single one under a visible choice heading).
-    static func row(_ titles: [Title], headingVisible: Bool) -> [Title] {
+    static func row(_ titles: [Title], headingVisible: Bool, layout: Layout = .three) -> [Title] {
         let sized = titles.filter {
             $0.confidence >= minimumConfidence && horizontalRange.contains($0.anchor.x) && $0.lineHeight >= minimumHeight
                 && ($0.exact || $0.confidence >= fuzzyConfidence)
         }
-        let full = rows(sized.filter { fullRowBand.contains($0.anchor.y) }, sizes: 3...3, separation: fullRowSeparation)
+        let full = rows(sized.filter { fullRowBand.contains($0.anchor.y) }, sizes: layout.count...layout.count, separation: fullRowSeparation)
         if let full { return full }
         let exact = sized.filter { $0.exact && partialRowBand.contains($0.anchor.y) }
-        return rows(exact, sizes: headingVisible ? 1...3 : 2...3, separation: partialRowSeparation) ?? []
+        return rows(exact, sizes: headingVisible ? 1...layout.count : 2...layout.count, separation: partialRowSeparation) ?? []
+    }
+
+    /// A full row for a layout, with no heading to go by.
+    static func rows(_ candidates: [Title], layout: Layout) -> [Title] {
+        rows(candidates, sizes: layout.count...layout.count, separation: fullRowSeparation) ?? []
     }
 
     private static func rows(_ candidates: [Title], sizes: ClosedRange<Int>, separation: CGFloat) -> [Title]? {
@@ -105,10 +142,11 @@ public enum WexiSlots {
     }
 
     /// One title per column; when two land in a column the one nearer its centre stays.
-    static func bySlot(_ titles: [Title]) -> [Int: Title] {
+    static func bySlot(_ titles: [Title], layout: Layout = .three) -> [Int: Title] {
+        let centres = layout.centres
         var observed: [Int: Title] = [:]
         for title in titles {
-            guard let slot = slot(forX: title.anchor.x) else { continue }
+            guard let slot = layout.slot(forX: title.anchor.x) else { continue }
             if let existing = observed[slot], abs(existing.anchor.x - centres[slot]) <= abs(title.anchor.x - centres[slot]) {
                 continue
             }
@@ -133,12 +171,20 @@ public struct StableCards: Equatable, Sendable {
         var count: Int
     }
 
-    private var committed: [ReadCard?] = Array(repeating: nil, count: WexiSlots.count)
-    private var pending: [Pending?] = Array(repeating: nil, count: WexiSlots.count)
-    private var emptyReadings = Array(repeating: 0, count: WexiSlots.count)
-    private var prints = [SlotPrint?](repeating: nil, count: WexiSlots.count)
+    private var committed: [ReadCard?]
+    private var pending: [Pending?]
+    private var emptyReadings: [Int]
+    private var prints: [SlotPrint?]
 
-    public init() {}
+    public init(count: Int = WexiSlots.count) {
+        committed = Array(repeating: nil, count: count)
+        pending = Array(repeating: nil, count: count)
+        emptyReadings = Array(repeating: 0, count: count)
+        prints = Array(repeating: nil, count: count)
+    }
+
+    /// How many columns the offer being followed has.
+    public var count: Int { committed.count }
 
     public var cards: [ReadCard] { committed.compactMap { $0 } }
 
@@ -150,18 +196,23 @@ public struct StableCards: Equatable, Sendable {
         func print(_ slot: Int) -> SlotPrint? {
             seen.indices.contains(slot) ? seen[slot] : nil
         }
-        let matched = slots.prefix(WexiSlots.count).map { slot -> ReadCard? in
+        // An offer with another number of cards is another offer: start again with that many columns.
+        if slots.count != committed.count, slots.count >= 1 {
+            self = StableCards(count: slots.count)
+        }
+        let count = committed.count
+        let matched = slots.prefix(count).map { slot -> ReadCard? in
             if case let .matched(card) = slot { return card }
             return nil
         }
-        if exactTriple, matched.count == WexiSlots.count, Set(matched.compactMap { $0?.augmentID }).count == WexiSlots.count {
-            self = StableCards()
+        if exactTriple, matched.count == count, Set(matched.compactMap { $0?.augmentID }).count == count {
+            self = StableCards(count: count)
             committed = matched
-            prints = (0..<WexiSlots.count).map(print)
+            prints = (0..<count).map(print)
             return cards
         }
 
-        for (slot, reading) in slots.prefix(WexiSlots.count).enumerated() {
+        for (slot, reading) in slots.prefix(count).enumerated() {
             switch reading {
             case .unreadable:
                 committed[slot] = nil

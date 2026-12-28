@@ -1,4 +1,4 @@
-.PHONY: app test check ci run self-test rehearse screenshots shots clean
+.PHONY: app test check ci run dogfood self-test rehearse screenshots shots clean
 
 APP := build/Mayhem.app
 BIN := $(APP)/Contents/MacOS/Mayhem
@@ -11,6 +11,11 @@ test:
 
 run: app
 	open $(APP)
+
+# Opens the app that is already built, with the field trace and the full diagnostics log switched on.
+# It does not rebuild: a rebuilt app is a new app to macOS and loses its Screen Recording permission.
+dogfood:
+	open --env MAYHEM_TRACE=1 --env MAYHEM_FULL_LOG=1 $(APP)
 
 # The readiness checks as text. Exit 0 only when nothing failed.
 self-test: app
