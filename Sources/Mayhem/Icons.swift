@@ -21,7 +21,7 @@ final class IconCache: ObservableObject {
         self.store = store
     }
 
-    static var cacheDirectory: URL {
+    nonisolated static var cacheDirectory: URL {
         (FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory)
             .appendingPathComponent("app.mayhem.overlay", isDirectory: true)
     }

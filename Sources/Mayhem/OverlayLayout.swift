@@ -1,4 +1,6 @@
+import AppKit
 import CoreGraphics
+import CoreText
 import Foundation
 import MayhemCore
 
@@ -13,9 +15,16 @@ struct OverlayMetrics: Equatable {
     /// so it stays clear of the picker's heading and cards.
     var bandHeightFraction: CGFloat = 0.11
     var bandMaxHeight: CGFloat = 96
+    /// The band may grow to this share for the longest notes. The picker's heading starts below it.
+    var bandGrowFraction: CGFloat = 0.145
     var columnTextMaxWidth: CGFloat = 400
     var columnPadding: CGFloat = 8
-    var bandPadding: CGFloat = 6
+    var bandPadding: CGFloat = 5
+    var lineGap: CGFloat = 2
+    /// The fit note steps down to this size before it takes a third line.
+    var fitSmallSize: CGFloat = 10
+    var fitMaxLines = 3
+    var effectMaxLines = 3
 
     var buildWidthFraction: CGFloat = 0.14
     var buildMaxWidth: CGFloat = 192
@@ -49,7 +58,18 @@ struct BandLayout: Equatable {
     /// Left edge of each column, so that its middle is the slot centre.
     let columnMinXs: [CGFloat]
 
-    static func make(window: CGSize, metrics: OverlayMetrics = .standard) -> BandLayout {
+    /// The tallest the band may ever be in this window.
+    static func maxHeight(window: CGSize, metrics: OverlayMetrics = .standard) -> CGFloat {
+        (window.height * metrics.bandGrowFraction).rounded(.down)
+    }
+
+    /// Width a column leaves for its text.
+    static func textWidth(columnWidth: CGFloat, metrics: OverlayMetrics = .standard) -> CGFloat {
+        min(columnWidth - 2 * metrics.columnPadding, metrics.columnTextMaxWidth)
+    }
+
+    /// `needed` is the height the longest note asks for; the band grows to it, up to `maxHeight`.
+    static func make(window: CGSize, needed: CGFloat = 0, metrics: OverlayMetrics = .standard) -> BandLayout {
         let centres = metrics.slotCentres
         var spacing: CGFloat = 0.24
         if centres.count > 1 {
@@ -68,7 +88,8 @@ struct BandLayout: Equatable {
         let lastX: CGFloat = minXs.last ?? 0
         let maxX: CGFloat = min(window.width, lastX + columnWidth)
         let share: CGFloat = (window.height * metrics.bandHeightFraction).rounded(.down)
-        let height: CGFloat = min(share, metrics.bandMaxHeight)
+        let resting: CGFloat = min(share, metrics.bandMaxHeight)
+        let height: CGFloat = min(max(resting, needed.rounded(.up)), maxHeight(window: window, metrics: metrics))
         return BandLayout(
             frame: CGRect(x: minX, y: 0, width: maxX - minX, height: height),
             columnWidth: columnWidth, columnMinXs: minXs
@@ -86,7 +107,8 @@ struct BuildColumnLayout: Equatable {
         let share: CGFloat = window.width * metrics.buildWidthFraction
         let fitting: CGFloat = min(share, limit, metrics.buildMaxWidth)
         let width: CGFloat = max(0, fitting).rounded(.down)
-        let top: CGFloat = band.frame.maxY + metrics.edgeInset
+        // Below the band at its tallest, so the column does not move when the band grows.
+        let top: CGFloat = BandLayout.maxHeight(window: window, metrics: metrics) + metrics.edgeInset
         return BuildColumnLayout(frame: CGRect(
             x: metrics.edgeInset, y: top, width: width, height: max(0, window.height - top - metrics.edgeInset)
         ))
@@ -98,6 +120,84 @@ struct BuildColumnLayout: Equatable {
         let step: CGFloat = metrics.iconSize + metrics.iconGap
         let count: Int = Int((inner + metrics.iconGap) / step)
         return max(0, count)
+    }
+}
+
+/// How one note is set so that nothing is cut off: the fit note first steps down a size,
+/// then takes a third line. Measured with Core Text, so it can be tested without a screen.
+struct NotePlan: Equatable {
+    let effectSize: CGFloat
+    let effectLines: Int
+    let fitSize: CGFloat
+    let fitLines: Int
+    /// Height the column needs, padding included.
+    let height: CGFloat
+    /// True only when the text cannot fit even at the smallest size and most lines.
+    let truncated: Bool
+
+    /// Narrower than the real column by this much, so a small difference in line breaking cannot cut a word.
+    static let safety: CGFloat = 4
+
+    static func lineHeight(_ size: CGFloat) -> CGFloat {
+        (size * 1.3).rounded(.up)
+    }
+
+    static func lines(_ text: NSAttributedString, width: CGFloat) -> Int {
+        let setter = CTFramesetterCreateWithAttributedString(text)
+        let path = CGPath(rect: CGRect(x: 0, y: 0, width: max(1, width), height: 10_000), transform: nil)
+        let frame = CTFramesetterCreateFrame(setter, CFRange(location: 0, length: 0), path, nil)
+        return (CTFrameGetLines(frame) as? [CTLine])?.count ?? 0
+    }
+
+    static func fitText(label: String?, note: String, size: CGFloat, metrics: OverlayMetrics) -> NSAttributedString {
+        let text = NSMutableAttributedString()
+        if let label {
+            let font = NSFont.systemFont(ofSize: metrics.captionSize, weight: .semibold)
+            text.append(NSAttributedString(string: label + "  ", attributes: [.font: font]))
+        }
+        text.append(NSAttributedString(string: note, attributes: [.font: NSFont.systemFont(ofSize: size)]))
+        return text
+    }
+
+    static func make(_ card: OverlayContent.Card?, textWidth: CGFloat, metrics: OverlayMetrics = .standard) -> NotePlan {
+        let width: CGFloat = textWidth - safety
+        let title: CGFloat = lineHeight(metrics.captionSize)
+        var height: CGFloat = 2 * metrics.bandPadding + title
+        guard let card, let effect = card.effect else {
+            let extra: CGFloat = card == nil ? 0 : metrics.lineGap + lineHeight(metrics.bodySize)
+            return NotePlan(effectSize: metrics.leadSize, effectLines: 0, fitSize: metrics.bodySize, fitLines: 0, height: height + extra, truncated: false)
+        }
+        func effectNeeds(_ size: CGFloat) -> Int {
+            let font = NSFont.systemFont(ofSize: size, weight: .semibold)
+            return lines(NSAttributedString(string: effect, attributes: [.font: font]), width: width)
+        }
+        // Two lines at the leading size, else two at the body size, else a third line on a narrow window.
+        var effectSize: CGFloat = metrics.leadSize
+        var effectLines: Int = effectNeeds(effectSize)
+        var truncated = false
+        if effectLines > 2 {
+            effectSize = metrics.bodySize
+            let small: Int = effectNeeds(effectSize)
+            effectLines = min(small, metrics.effectMaxLines)
+            truncated = small > metrics.effectMaxLines
+        }
+        height += metrics.lineGap + CGFloat(effectLines) * lineHeight(effectSize)
+
+        var fitSize: CGFloat = metrics.bodySize
+        var fitLines = 0
+        if let note = card.fit {
+            let regular: Int = lines(fitText(label: card.fitLabel, note: note, size: metrics.bodySize, metrics: metrics), width: width)
+            if regular <= 2 {
+                fitLines = regular
+            } else {
+                fitSize = metrics.fitSmallSize
+                let small: Int = lines(fitText(label: card.fitLabel, note: note, size: fitSize, metrics: metrics), width: width)
+                fitLines = min(small, metrics.fitMaxLines)
+                truncated = truncated || small > metrics.fitMaxLines
+            }
+            height += metrics.lineGap + CGFloat(fitLines) * lineHeight(fitSize)
+        }
+        return NotePlan(effectSize: effectSize, effectLines: effectLines, fitSize: fitSize, fitLines: fitLines, height: height, truncated: truncated)
     }
 }
 
@@ -238,6 +338,7 @@ struct OverlayContent: Equatable {
 /// A two to four word description of how a champion plays, from its profile.
 enum ChampionRole {
     static func text(for profile: ChampionProfile) -> String? {
+        if let role = profile.role, !role.isEmpty { return role }
         guard profile.hasProfile, let range = profile.range, let damage = profile.damage else { return nil }
         let style: [(Trait, String)] = [
             (.tank, "tank"), (.healer, "healer"), (.shielder, "shielder"), (.burst, "burst"), (.poke, "poke"),

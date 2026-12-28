@@ -10,13 +10,16 @@ struct LaunchOptions: Equatable {
     var reportPath: String?
     var seed: UInt64?
     var assumeNoPermission = false
+    var diagnostics = false
+    var json = false
 
     static let usage = """
     usage: Mayhem [--demo] [--assume-no-permission]
-           Mayhem --self-test
+           Mayhem --self-test [--json]
+           Mayhem --diagnostics [--json]
            Mayhem --rehearse [--report <path.json>] [--seed <number>]
            Mayhem --demo-screenshot <path.png>
-           Mayhem --screenshot <view> <path.png> [--size <width>x<height>] [--appearance light|dark]
+           Mayhem --screenshot <view> <path.png> [--size <width>x<height>] [--appearance light|dark] [--no-art]
            views: \(ScreenshotView.allCases.map(\.rawValue).joined(separator: ", "))
     """
 
@@ -26,6 +29,7 @@ struct LaunchOptions: Equatable {
         var rest = arguments.dropFirst()
         var size: CGSize?
         var dark: Bool?
+        var noArt = false
         func value() -> String? {
             guard let next = rest.popFirst(), !next.hasPrefix("--") else { return nil }
             return next
@@ -38,6 +42,12 @@ struct LaunchOptions: Equatable {
                 options.selfTest = true
             case "--rehearse":
                 options.rehearse = true
+            case "--diagnostics":
+                options.diagnostics = true
+            case "--json":
+                options.json = true
+            case "--no-art":
+                noArt = true
             case "--assume-no-permission":
                 options.assumeNoPermission = true
             case "--demo-screenshot":
@@ -65,7 +75,9 @@ struct LaunchOptions: Equatable {
             }
         }
         if options.reportPath != nil || options.seed != nil, !options.rehearse { return nil }
-        if size != nil || dark != nil, options.screenshot == nil { return nil }
+        if size != nil || dark != nil || noArt, options.screenshot == nil { return nil }
+        if options.json, !options.selfTest, !options.diagnostics { return nil }
+        options.screenshot?.art = !noArt
         options.screenshot?.size = size
         options.screenshot?.dark = dark ?? true
         return options
@@ -73,7 +85,7 @@ struct LaunchOptions: Equatable {
 
     /// Modes that print a result and exit, and so show no menu or window.
     var isHeadless: Bool {
-        selfTest || rehearse || screenshotPath != nil || screenshot != nil
+        selfTest || rehearse || diagnostics || screenshotPath != nil || screenshot != nil
     }
 }
 
@@ -89,12 +101,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var menu: StatusMenu?
     private var screenshot: DemoScreenshot?
     private var rehearsal: Rehearsal?
+    private var lobby: LobbyWatcher?
+    private var lobbyPanel: LobbyPanelController?
 
     init(options: LaunchOptions) {
         self.options = options
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if options.diagnostics {
+            // Reads the log file the running app writes; opens no window and asks for nothing.
+            let lines: [String] = DiagnosticsDump.lastSession(in: AppDiagnostics.logFile.flatMap { try? String(contentsOf: $0, encoding: .utf8) })
+            let output: Data = options.json ? DiagnosticsDump.json(lines) : Data((lines.joined(separator: "\n") + "\n").utf8)
+            FileHandle.standardOutput.write(output)
+            exit(0)
+        }
         let log = options.isHeadless ? DiagnosticsLog() : AppDiagnostics.fileLog()
         let store: ContentStore
         do {
@@ -140,12 +161,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        let tiers = ChampionTiers(store: store, cacheFile: IconCache.cacheDirectory.appendingPathComponent("tiers.json"))
-        let window = MainWindowController(model: model, checker: checker, tiers: tiers)
+        let tiers = AppTiers.cached(store: store)
+        let lobby = LobbyWatcher(model: model, tiers: tiers)
+        lobbyPanel = LobbyPanelController(watcher: lobby, icons: icons)
+        self.lobby = lobby
+        // Tier labels are fetched once per patch, off the main path; until then every champion is Unranked.
+        Task { await tiers.refreshIfNeeded() }
+        let window = MainWindowController(model: model, checker: checker, tiers: tiers, lobby: lobby)
         self.window = window
         menu = StatusMenu(model: model) { window.show() }
         model.setDemo(options.demo)
         model.start()
+        lobby.start()
         if !options.demo, !UserDefaults.standard.bool(forKey: Self.openedWindowKey) {
             UserDefaults.standard.set(true, forKey: Self.openedWindowKey)
             window.show()
@@ -160,9 +187,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         await checker.runTests(includeOverlay: true)
         let items = checker.items
-        FileHandle.standardOutput.write(Data(Readiness.text(items).utf8))
-        for problem in model.store.validate() {
-            FileHandle.standardOutput.write(Data("  content: \(problem)\n".utf8))
+        if options.json {
+            FileHandle.standardOutput.write(Readiness.json(items))
+        } else {
+            FileHandle.standardOutput.write(Data(Readiness.text(items).utf8))
+            for problem in model.store.validate() {
+                FileHandle.standardOutput.write(Data("  content: \(problem)\n".utf8))
+            }
         }
         exit(Readiness.hasFailure(items) ? 1 : 0)
     }
@@ -198,8 +229,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         let model = AppModel(store: store, log: log, icons: IconCache(store: nil), feed: feed)
         let overlay = OverlayController(model: model)
+        // The mock League client: hidden until the script opens a lobby. Tiers stay offline: every row is Unranked.
+        let lobbyStage = LobbyStage(scene: .clientPage(names: []), realCapture: realCapture)
+        lobbyStage.window.orderOut(nil)
+        let lobby = LobbyWatcher(model: model, tiers: NoTiers(), source: lobbyStage, defaults: UserDefaults(suiteName: "app.mayhem.overlay.rehearsal") ?? .standard)
+        lobby.enabled = true
+        let lobbyPanel = LobbyPanelController(watcher: lobby, icons: model.icons)
+        self.lobby = lobby
+        self.lobbyPanel = lobbyPanel
         let rehearsal = Rehearsal(
-            model: model, overlay: overlay, stage: stage, server: server, scenario: scenario, seed: seed,
+            model: model, overlay: overlay, stage: stage, lobbyStage: lobbyStage, lobby: lobby, lobbyPanel: lobbyPanel, server: server, scenario: scenario, seed: seed,
             champions: (1...RehearsalScript.champions).compactMap { variables["c\($0)"]?.replacingOccurrences(of: "_", with: " ") },
             realCapture: realCapture
         )
@@ -207,11 +246,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.overlay = overlay
         self.rehearsal = rehearsal
         model.start()
+        lobby.start()
 
         let reportPath = options.reportPath
         Task {
             let report = await rehearsal.run()
             stage.close()
+            lobbyStage.close()
             server.stop()
             FileHandle.standardOutput.write(Data(report.summary.utf8))
             if let reportPath {

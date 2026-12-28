@@ -56,22 +56,30 @@ struct OverlayFixture: Equatable {
         }
     }
 
-    /// The two cards with the most note text on any champion, and the augment with the longest name.
+    /// The longest fit note in the content with its champion, next to the augment with the longest
+    /// effect and the one with the longest name.
     static func longest(store: ContentStore) -> OverlayFixture {
         let engine = NoteEngine(store: store)
         let augments = store.augments.filter { $0.effect != nil }
-        func length(_ note: CardNote) -> Int { (note.effect?.count ?? 0) + (note.fit.first?.count ?? 0) }
-        var best = (champion: Stage.demoSnapshot.championName, names: Array(Stage.demoNames.prefix(2)), total: 0)
-        for champion in store.champions where champion.hasProfile {
-            let notes = engine.notes(champion: champion.name, augmentIDs: augments.map(\.id)).cards
-                .sorted { length($0) > length($1) }.prefix(2)
-            let total = notes.reduce(0) { $0 + length($1) }
-            if notes.count == 2, total > best.total {
-                best = (champion.name, notes.map(\.title), total)
+        let ids = augments.map(\.id)
+        var champion: String = Stage.demoSnapshot.championName
+        var fitName: String = Stage.demoNames[0]
+        var fitLength = 0
+        for profile in store.champions where profile.hasProfile {
+            for note in engine.notes(champion: profile.name, augmentIDs: ids).cards {
+                let length: Int = note.fit.first?.count ?? 0
+                if length > fitLength {
+                    fitLength = length
+                    fitName = note.title
+                    champion = profile.name
+                }
             }
         }
-        let longestName = store.augments.filter { !best.names.contains($0.name) }.max { $0.name.count < $1.name.count }?.name
-        return OverlayFixture(names: [best.names[0], longestName ?? Stage.demoNames[2], best.names[1]], champion: best.champion)
+        let others = augments.filter { $0.name != fitName }
+        let effectName: String = others.max { ($0.effect?.count ?? 0) < ($1.effect?.count ?? 0) }?.name ?? Stage.demoNames[1]
+        let rest = others.filter { $0.name != effectName }
+        let longName: String = rest.max { $0.name.count < $1.name.count }?.name ?? Stage.demoNames[2]
+        return OverlayFixture(names: [fitName, effectName, longName], champion: champion)
     }
 
     func content(store: ContentStore, frame: CGRect) -> OverlayContent {
@@ -124,23 +132,28 @@ enum Screenshots {
         var path: String
         var size: CGSize?
         var dark = true
+        /// False draws letter placeholders instead of downloaded icons and writes at 1x: safe for a public repo.
+        var art = true
     }
 
     static func run(_ request: Request, store: ContentStore, log: DiagnosticsLog) async -> Never {
         let image: NSBitmapImageRep?
         if let fixture = OverlayFixture.make(request.view, store: store) {
-            image = await overlay(fixture, size: request.size ?? Stage.defaultSize, store: store, log: log)
+            image = await overlay(fixture, size: request.size ?? Stage.defaultSize, art: request.art, store: store, log: log)
         } else if let fixture = LobbyFixture.make(request.view, store: store) {
-            image = await lobby(fixture, size: request.size ?? Stage.defaultSize, store: store)
+            image = await lobby(fixture, size: request.size ?? Stage.defaultSize, art: request.art, store: store)
         } else {
             image = await main(request, store: store, log: log)
         }
         guard let image else { finish(1, "Mayhem: the view did not render; no screenshot written.") }
-        write(image, to: request.path)
+        // Full-window mock scenes are large as PNGs; the small main window stays sharp.
+        let isMain: Bool = [.mainPlay, .mainChampions, .mainSetup].contains(request.view)
+        let shrink: Bool = !request.art && !isMain
+        write(shrink ? (downscaled(image) ?? image) : image, to: request.path)
     }
 
-    private static func overlay(_ fixture: OverlayFixture, size: CGSize, store: ContentStore, log: DiagnosticsLog) async -> NSBitmapImageRep? {
-        let icons = fixture.offline ? IconCache(store: nil) : IconCache.standard(for: store)
+    private static func overlay(_ fixture: OverlayFixture, size: CGSize, art: Bool, store: ContentStore, log: DiagnosticsLog) async -> NSBitmapImageRep? {
+        let icons = fixture.offline || !art ? IconCache(store: nil) : IconCache.standard(for: store)
         let model = AppModel(store: store, log: log, icons: icons, offscreen: true)
         let overlay = OverlayController(model: model, offscreen: true)
         let stage = Stage(scene: fixture.scene, offscreen: true, backdrop: fixture.backdrop)
@@ -153,9 +166,10 @@ enum Screenshots {
         return composite([base, notes])
     }
 
-    private static func lobby(_ fixture: LobbyFixture, size: CGSize, store: ContentStore) async -> NSBitmapImageRep? {
-        let icons = IconCache.standard(for: store)
-        let tiers: TierSource = fixture.ranked ? SampleTiers(store: store) : NoTiers()
+    private static func lobby(_ fixture: LobbyFixture, size: CGSize, art: Bool, store: ContentStore) async -> NSBitmapImageRep? {
+        let icons = art ? IconCache.standard(for: store) : IconCache(store: nil)
+        // Only labels the app really fetched are ever shown; without a cache every row is Unranked.
+        let tiers: TierSource = fixture.ranked ? AppTiers.cached(store: store) : NoTiers()
         let content = LobbyContent.make(championIDs: fixture.team + fixture.bench, current: fixture.team.first, store: store, tiers: tiers)
         await icons.settle(content.rows.map { .champion($0.id) })
         func names(_ ids: [String]) -> [String] { ids.compactMap { id in store.champions.first { $0.id == id }?.name } }
@@ -177,12 +191,12 @@ enum Screenshots {
     }
 
     private static func main(_ request: Request, store: ContentStore, log: DiagnosticsLog) async -> NSBitmapImageRep? {
-        let icons = IconCache.standard(for: store)
+        let icons = request.art ? IconCache.standard(for: store) : IconCache(store: nil)
         let model = AppModel(store: store, log: log, icons: icons, offscreen: true)
         model.permissionOverride = .granted
         let overlay = OverlayController(model: model, offscreen: true)
         let checker = ReadinessChecker(model: model, overlay: overlay)
-        let tiers = SampleTiers(store: store)
+        let tiers = AppTiers.cached(store: store)
         let section: MainSection
         var champion: String?
         switch request.view {
@@ -210,6 +224,23 @@ enum Screenshots {
         window.contentView = host
         try? await Task.sleep(for: .milliseconds(500))
         return composite([host])
+    }
+
+    /// The same picture at one pixel per point, which keeps a committed PNG small.
+    static func downscaled(_ image: NSBitmapImageRep) -> NSBitmapImageRep? {
+        let width = Int(image.size.width)
+        let height = Int(image.size.height)
+        guard image.pixelsWide > width, let canvas = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        ), let context = NSGraphicsContext(bitmapImageRep: canvas) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        context.imageInterpolation = .high
+        image.draw(in: CGRect(x: 0, y: 0, width: width, height: height), from: .zero, operation: .copy, fraction: 1, respectFlipped: false, hints: nil)
+        NSGraphicsContext.restoreGraphicsState()
+        return canvas
     }
 
     /// Draws the views on top of each other, first at the bottom.

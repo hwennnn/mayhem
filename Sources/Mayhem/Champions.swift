@@ -24,19 +24,16 @@ final class NoTiers: TierSource {
     func championURL(for championID: String) -> URL { ChampionTiers.siteURL }
 }
 
-/// Made-up labels spread evenly over the champions, so a screenshot can show every badge without the network.
-final class SampleTiers: TierSource {
-    let patch: String?
-    private let labels: [String: TierLabel]
-
-    init(store: ContentStore) {
-        patch = store.patch
-        let ranked = TierLabel.allCases.filter { $0 != .unranked }
-        labels = Dictionary(uniqueKeysWithValues: store.champions.enumerated().map { ($1.id, ranked[($0 * 7 + 3) % ranked.count]) })
+/// The app's one source of tier labels: what AramMeta published, kept on disk between launches.
+enum AppTiers {
+    static var cacheFile: URL {
+        IconCache.cacheDirectory.appendingPathComponent("tiers.json")
     }
 
-    func label(for championID: String) -> TierLabel { labels[championID] ?? .unranked }
-    func championURL(for championID: String) -> URL { ChampionTiers.siteURL }
+    /// Reads the cache only. Labels appear after a launch of the app has fetched them.
+    static func cached(store: ContentStore) -> ChampionTiers {
+        ChampionTiers(store: store, cacheFile: cacheFile)
+    }
 }
 
 /// How a tier label is drawn: the source's own text in a fixed-width badge, stepped by weight and opacity only.

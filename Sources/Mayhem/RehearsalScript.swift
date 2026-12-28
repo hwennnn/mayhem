@@ -2,6 +2,8 @@
 enum RehearsalScript {
     static let champions = 2
     static let augments = 14
+    /// `$l1`...: other champions with short one-word names, for the mock lobby.
+    static let lobbyChampions = 7
 
     static let standard = """
     section Cold launch, no game
@@ -10,17 +12,46 @@ enum RehearsalScript {
     api refuse
     expect phase=noGame overlay=hidden within=8 hold=6
 
+    section Champion select: lobby appears
+    lobby show $c1 | $l1 | $l2 | $l3 | $l4 ; $l5 | $l6
+    expect-lobby shown names=$c1|$l1|$l2|$l3|$l4|$l5|$l6 within=10 hold=3
+
+    section Champion select: a swap
+    lobby show $c1 | $l1 | $l2 | $l3 | $l5 ; $l4 | $l7
+    expect-lobby shown names=$c1|$l1|$l2|$l3|$l5|$l4|$l7 within=8 hold=2
+
+    section Champion select: empty bench
+    lobby show $c1 | $l1 | $l2 | $l3 | $l5 ;
+    expect-lobby shown names=$c1|$l1|$l2|$l3|$l5 within=8 hold=2
+
+    section Champion select: client not in front
+    lobby front no
+    expect-lobby hidden within=1 hold=3
+    lobby front yes
+    expect-lobby shown within=8
+
+    section Champion select: cancelled
+    lobby page $l1 | $l2 | $l3
+    expect-lobby hidden within=10 hold=4
+
+    section Champion select: handoff to the game
+    lobby show $c1 | $l1 | $l2 | $l3 | $l4 ; $l5 | $l6
+    expect-lobby shown within=10
+
     section API trouble before a game
     api timeout
     expect phase=noGame overlay=hidden within=8 hold=3
     api malformed
     expect phase=loading overlay=hidden within=8 hold=2
+    expect-lobby hidden within=1 hold=2
     api http 404
     expect phase=loading overlay=hidden within=8 hold=2
 
     section Game start
     api game champion=$c1 level=1
     expect phase=inGame overlay=hidden within=8 hold=2
+    expect-lobby hidden within=1
+    lobby close
 
     section Shop, scoreboard and combat show nothing
     scene shop

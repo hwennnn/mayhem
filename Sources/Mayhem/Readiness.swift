@@ -90,6 +90,42 @@ enum Readiness {
         }.joined(separator: "\n") + "\n"
     }
 
+    /// `--self-test --json`: one object, stable ids, nothing else on stdout.
+    struct Report: Codable, Equatable {
+        struct Row: Codable, Equatable {
+            var id: String
+            var state: String
+            var detail: String
+        }
+
+        var schema = 1
+        var ok: Bool
+        var rows: [Row]
+    }
+
+    static func rowID(_ kind: ReadinessItem.Kind) -> String {
+        switch kind {
+        case .content: return "notes"
+        case .permission: return "screenRecording"
+        case .league: return "league"
+        case .capture: return "captureTest"
+        case .reader: return "cardReader"
+        case .overlay: return "overlayTest"
+        }
+    }
+
+    static func report(_ items: [ReadinessItem]) -> Report {
+        let rows: [Report.Row] = items.map { Report.Row(id: rowID($0.kind), state: $0.state.rawValue, detail: $0.detail) }
+        return Report(ok: !hasFailure(items), rows: rows)
+    }
+
+    static func json(_ items: [ReadinessItem]) -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        let data: Data = (try? encoder.encode(report(items))) ?? Data("{}".utf8)
+        return data + Data("\n".utf8)
+    }
+
     static func label(_ state: CheckState) -> String {
         switch state {
         case .ok: return "ok"

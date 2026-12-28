@@ -40,13 +40,14 @@ struct LobbyContent: Equatable {
 
     /// Labels are only shown for our own patch; otherwise every champion is Unranked and the footer says why.
     static func footnote(tiersPatch: String?) -> String {
-        tiersPatch.map { "\u{00B7} patch \($0) \u{00B7} sampled games" } ?? "\u{00B7} tiers not loaded"
+        tiersPatch.map { "patch \($0) \u{00B7} sampled games" } ?? "tiers not loaded"
     }
 }
 
 /// Where the list sits: outside the client window's right edge when the screen has room, else inside its top-right corner.
 struct LobbyLayout: Equatable {
-    static let width: CGFloat = 240
+    static let width: CGFloat = 216
+    static let footerHeight: CGFloat = 40
     static let rowHeight: CGFloat = 32
     static let inset: CGFloat = 8
 
@@ -56,7 +57,7 @@ struct LobbyLayout: Equatable {
     static func height(rows: Int, more: Bool) -> CGFloat {
         let list: CGFloat = CGFloat(max(rows, 1)) * rowHeight
         let moreLine: CGFloat = more ? 20 : 0
-        let footer: CGFloat = 28
+        let footer: CGFloat = footerHeight
         return list + moreLine + footer + 2 * inset
     }
 
@@ -69,11 +70,28 @@ struct LobbyLayout: Equatable {
     }
 }
 
+extension LobbyLayout {
+    /// The same placement in AppKit screen coordinates (origin bottom-left).
+    static func appKitFrame(window: CGRect, screen: CGRect, rows: Int, more: Bool) -> CGRect {
+        let wanted: CGFloat = height(rows: rows, more: more)
+        let height: CGFloat = min(wanted, window.height - 2 * inset)
+        let outside: Bool = window.maxX + inset + width <= screen.maxX
+        let x: CGFloat = outside ? window.maxX + inset : window.maxX - inset - width
+        let y: CGFloat = window.maxY - inset - height
+        return CGRect(x: x, y: y, width: width, height: height)
+    }
+
+    /// Where the words "Data: AramMeta" sit inside the list panel, in the same coordinates as `panel`.
+    static func linkFrame(panel: CGRect) -> CGRect {
+        let lineHeight: CGFloat = 14
+        let y: CGFloat = panel.minY + inset + lineHeight
+        return CGRect(x: panel.minX + inset, y: y, width: 88, height: lineHeight)
+    }
+}
+
 struct LobbyListView: View {
     let content: LobbyContent
     @ObservedObject var icons: IconCache
-    /// Where "Data: AramMeta" leads. It is the only part of the list that takes clicks.
-    var link = ChampionTiers.siteURL
     var metrics = OverlayMetrics.standard
 
     var body: some View {
@@ -114,17 +132,20 @@ struct LobbyListView: View {
                     .foregroundStyle(.white.opacity(metrics.mutedOpacity))
                     .frame(height: 20)
             }
-            HStack(spacing: 4) {
-                Link(ChampionTiers.attribution, destination: link)
+            VStack(alignment: .leading, spacing: 0) {
+                // Drawn as text: the list never takes clicks. A tiny panel over these words opens the link.
+                Text(ChampionTiers.attribution)
                     .font(.system(size: metrics.captionSize))
                     .foregroundStyle(.white.opacity(metrics.secondaryOpacity))
                     .underline()
+                    .frame(height: 14)
                 Text(content.footnote)
                     .font(.system(size: metrics.captionSize))
                     .foregroundStyle(.white.opacity(metrics.mutedOpacity))
                     .lineLimit(1)
+                    .frame(height: 14)
             }
-            .frame(height: 28, alignment: .bottomLeading)
+            .frame(height: LobbyLayout.footerHeight, alignment: .bottomLeading)
         }
         .padding(LobbyLayout.inset)
         .frame(width: LobbyLayout.width, alignment: .leading)

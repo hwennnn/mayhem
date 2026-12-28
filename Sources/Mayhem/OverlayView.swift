@@ -9,10 +9,13 @@ struct OverlayView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let band = BandLayout.make(window: proxy.size, metrics: metrics)
+            let resting = BandLayout.make(window: proxy.size, metrics: metrics)
+            let textWidth = BandLayout.textWidth(columnWidth: resting.columnWidth, metrics: metrics)
+            let plans = content.slots.map { NotePlan.make($0, textWidth: textWidth, metrics: metrics) }
+            let band = BandLayout.make(window: proxy.size, needed: plans.map(\.height).max() ?? 0, metrics: metrics)
             let builds = BuildColumnLayout.make(window: proxy.size, metrics: metrics)
             ZStack(alignment: .topLeading) {
-                NoteBand(slots: content.slots, layout: band, metrics: metrics)
+                NoteBand(slots: content.slots, plans: plans, layout: band, metrics: metrics)
                     .frame(width: band.frame.width, height: band.frame.height)
                     .offset(x: band.frame.minX, y: band.frame.minY)
 
@@ -23,16 +26,6 @@ struct OverlayView: View {
                         .offset(x: builds.frame.minX, y: builds.frame.minY)
                 }
 
-                if content.simulation {
-                    Text("SIMULATION")
-                        .font(.system(size: metrics.captionSize, weight: .semibold))
-                        .tracking(1)
-                        .foregroundStyle(.white.opacity(metrics.secondaryOpacity))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 3)
-                        .background(Plate(metrics: metrics, corners: 3))
-                        .offset(x: metrics.edgeInset, y: metrics.edgeInset)
-                }
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
@@ -57,13 +50,14 @@ private struct Plate: View {
 
 private struct NoteBand: View {
     let slots: [OverlayContent.Card?]
+    let plans: [NotePlan]
     let layout: BandLayout
     let metrics: OverlayMetrics
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(slots.enumerated()), id: \.offset) { index, card in
-                NoteColumn(card: card, metrics: metrics)
+                NoteColumn(card: card, plan: plans[index], metrics: metrics)
                     .frame(width: layout.columnWidth, height: layout.frame.height)
                     .overlay(alignment: .leading) {
                         if index > 0 {
@@ -84,10 +78,11 @@ private struct NoteBand: View {
 /// the leading line, then one labelled line on how it relates to the champion.
 private struct NoteColumn: View {
     let card: OverlayContent.Card?
+    let plan: NotePlan
     let metrics: OverlayMetrics
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: metrics.lineGap) {
             Text(card?.title ?? "Not read")
                 .font(.system(size: metrics.captionSize))
                 .foregroundStyle(.white.opacity(metrics.mutedOpacity))
@@ -96,14 +91,17 @@ private struct NoteColumn: View {
             if let card {
                 if let effect = card.effect {
                     Text(effect)
-                        .font(.system(size: metrics.leadSize, weight: .semibold))
+                        .font(.system(size: plan.effectSize, weight: .semibold))
                         .foregroundStyle(.white.opacity(metrics.primaryOpacity))
-                        .lineLimit(2)
+                        .lineLimit(max(plan.effectLines, 1))
+                        .fixedSize(horizontal: false, vertical: true)
                         .layoutPriority(2)
                     if let fit = card.fit {
+                        // The fit note is the point of the overlay: it gets the lines it was measured to need.
                         fitLine(label: card.fitLabel, note: fit)
-                            .lineLimit(2)
-                            .layoutPriority(1)
+                            .lineLimit(max(plan.fitLines, 1))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .layoutPriority(4)
                     }
                 } else {
                     Text("No note yet")
@@ -124,7 +122,7 @@ private struct NoteColumn: View {
 
     private func fitLine(label: String?, note: String) -> Text {
         let body = Text(note)
-            .font(.system(size: metrics.bodySize))
+            .font(.system(size: plan.fitSize))
             .foregroundColor(.white.opacity(metrics.secondaryOpacity))
         guard let label else { return body }
         return Text(label + "  ")

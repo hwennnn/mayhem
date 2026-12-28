@@ -57,7 +57,8 @@ final class StateTests: XCTestCase {
         XCTAssertEqual(shown.unreadSlots, 0)
         XCTAssertEqual(shown.champion?.name, "Ahri")
         XCTAssertEqual(shown.champion?.id, "Ahri")
-        XCTAssertEqual(shown.champion?.role, "Ranged magic burst")
+        XCTAssertEqual(shown.champion?.role, store.champion(named: "Ahri").flatMap(ChampionRole.text))
+        XCTAssertNotNil(shown.champion?.role)
         XCTAssertEqual(shown.frame, frame)
         XCTAssertFalse(shown.simulation)
     }

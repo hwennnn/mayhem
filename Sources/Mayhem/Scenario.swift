@@ -25,6 +25,25 @@ enum ScenarioStep: Equatable {
         case scoreboard(sentence: String, stacked: [String])
     }
 
+    /// What the mock League client window shows.
+    enum Lobby: Equatable {
+        /// Champion select. An empty bench list is a lobby with nobody on the bench.
+        case show(team: [String], bench: [String])
+        /// Another client page: champion select was cancelled.
+        case page([String])
+        case front(Bool)
+        /// The client window goes away.
+        case close
+    }
+
+    struct LobbyExpectation: Equatable {
+        var shown: Bool
+        /// Champion names the panel must list, in any order. Nil skips the comparison.
+        var names: [String]?
+        var within: TimeInterval = 10
+        var hold: TimeInterval = 0
+    }
+
     struct Expectation: Equatable {
         var phase: GamePhase?
         var overlayShown: Bool
@@ -47,6 +66,8 @@ enum ScenarioStep: Equatable {
     case front(Bool)
     case wait(TimeInterval)
     case expect(Expectation)
+    case lobby(Lobby)
+    case expectLobby(LobbyExpectation)
 }
 
 struct ScenarioError: Error, Equatable, CustomStringConvertible {
@@ -136,6 +157,42 @@ struct Scenario: Equatable {
             return .move(try pair(rest, ","))
         case "wait":
             return .wait(try seconds(rest))
+        case "lobby":
+            let pieces = rest.split(separator: " ", maxSplits: 1).map(String.init)
+            let argument: String = pieces.count == 2 ? pieces[1] : ""
+            func champions(_ text: String) -> [String] {
+                text.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "_", with: " ") }.filter { !$0.isEmpty }
+            }
+            switch pieces.first ?? "" {
+            case "show":
+                let halves = argument.split(separator: ";", omittingEmptySubsequences: false).map(String.init)
+                guard halves.count == 2, !champions(halves[0]).isEmpty else { throw fail("lobby show needs: team | names ; bench | names") }
+                return .lobby(.show(team: champions(halves[0]), bench: champions(halves[1])))
+            case "page":
+                return .lobby(.page(champions(argument)))
+            case "front":
+                guard ["yes", "no"].contains(argument) else { throw fail("lobby front is yes or no") }
+                return .lobby(.front(argument == "yes"))
+            case "close":
+                return .lobby(.close)
+            default:
+                throw fail("unknown lobby step \"\(rest)\"")
+            }
+        case "expect-lobby":
+            let pieces = rest.split(separator: " ", maxSplits: 1).map(String.init)
+            guard let state = pieces.first, ["shown", "hidden"].contains(state) else { throw fail("expect-lobby needs shown or hidden") }
+            var expectation = ScenarioStep.LobbyExpectation(shown: state == "shown")
+            let options = try options(pieces.count == 2 ? pieces[1] : "")
+            if let names = options["names"] {
+                expectation.names = names.split(separator: "|").map { $0.replacingOccurrences(of: "_", with: " ") }
+            }
+            if let within = options["within"] { expectation.within = try seconds(within) }
+            if let hold = options["hold"] { expectation.hold = try seconds(hold) }
+            let known: Set<String> = ["names", "within", "hold"]
+            if let unknown = options.keys.first(where: { !known.contains($0) }) {
+                throw fail("unknown option \"\(unknown)\"")
+            }
+            return .expectLobby(expectation)
         case "delay-reading":
             return .delayReading(try seconds(rest))
         case "permission":

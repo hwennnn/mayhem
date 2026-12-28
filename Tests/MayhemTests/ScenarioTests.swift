@@ -127,7 +127,7 @@ final class ScenarioTests: XCTestCase {
         let store = try ContentStore.bundled()
         let first = RehearsalCast.variables(store: store, seed: 42)
         XCTAssertEqual(first, RehearsalCast.variables(store: store, seed: 42))
-        XCTAssertEqual(first.count, RehearsalScript.champions + RehearsalScript.augments)
+        XCTAssertEqual(first.count, RehearsalScript.champions + RehearsalScript.augments + RehearsalScript.lobbyChampions)
         XCTAssertEqual(Set(first.values).count, first.count, "no champion or augment is used twice")
         XCTAssertTrue((1...20).contains { RehearsalCast.variables(store: store, seed: $0) != first })
     }
@@ -155,5 +155,46 @@ final class RehearsalJudgeTests: XCTestCase {
         XCTAssertTrue(Rehearsal.agrees(["a", "b", "c"], with: nil, before: before, beforeAllowed: true))
         XCTAssertFalse(Rehearsal.agrees(["a", "b", "c"], with: nil, before: before, beforeAllowed: false))
         XCTAssertFalse(Rehearsal.agrees(["a", "b", "z"], with: nil, before: before, beforeAllowed: true))
+    }
+}
+
+final class LobbyScenarioTests: XCTestCase {
+    func testLobbyStepsParse() throws {
+        let script = """
+        lobby show Ahri | Miss_Fortune ; Jinx | Lux
+        lobby show Ahri ;
+        lobby page Ahri | Jinx
+        lobby front no
+        lobby close
+        expect-lobby shown names=Ahri|Miss_Fortune within=8 hold=2
+        expect-lobby hidden
+        """
+        let steps = try Scenario.parse(script).lines.map(\.step)
+        XCTAssertEqual(steps[0], .lobby(.show(team: ["Ahri", "Miss Fortune"], bench: ["Jinx", "Lux"])))
+        XCTAssertEqual(steps[1], .lobby(.show(team: ["Ahri"], bench: [])))
+        XCTAssertEqual(steps[2], .lobby(.page(["Ahri", "Jinx"])))
+        XCTAssertEqual(steps[3], .lobby(.front(false)))
+        XCTAssertEqual(steps[4], .lobby(.close))
+        XCTAssertEqual(steps[5], .expectLobby(.init(shown: true, names: ["Ahri", "Miss Fortune"], within: 8, hold: 2)))
+        XCTAssertEqual(steps[6], .expectLobby(.init(shown: false)))
+        XCTAssertThrowsError(try Scenario.parse("lobby show ; Jinx"))
+        XCTAssertThrowsError(try Scenario.parse("lobby dance"))
+        XCTAssertThrowsError(try Scenario.parse("expect-lobby maybe"))
+        XCTAssertThrowsError(try Scenario.parse("expect-lobby shown rows=3"))
+    }
+
+    func testStandardScriptCoversChampionSelect() throws {
+        let store = try ContentStore.bundled()
+        let variables = RehearsalCast.variables(store: store, seed: 7)
+        let scenario = try Scenario.parse(RehearsalScript.standard, variables: variables)
+        let sections: [String] = scenario.lines.compactMap { line in
+            if case let .section(name) = line.step { return name }
+            return nil
+        }
+        XCTAssertTrue(sections.contains("Champion select: lobby appears"))
+        XCTAssertTrue(sections.contains("Champion select: handoff to the game"))
+        let lobbyNames: [String] = (1...RehearsalScript.lobbyChampions).compactMap { variables["l\($0)"] }
+        XCTAssertEqual(Set(lobbyNames).count, RehearsalScript.lobbyChampions)
+        XCTAssertTrue(lobbyNames.allSatisfy { $0.count <= 8 })
     }
 }

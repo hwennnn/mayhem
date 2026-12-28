@@ -32,6 +32,7 @@ struct RehearsalReport: Codable, Equatable {
         var worstMs: Int
     }
 
+    var schema = 1
     var seed: UInt64
     var champions: [String]
     var capture: String
@@ -46,6 +47,8 @@ struct RehearsalReport: Codable, Equatable {
     var captures: Int
     var readingsApplied: Int
     var staleReadingsDiscarded: Int
+    var lobbyReadings: Int
+    var lobbyReadingsDiscarded: Int
     var partialReads: Int
     var missedCards: Int
     var falsePositives: Int
@@ -97,14 +100,15 @@ struct RehearsalReport: Codable, Equatable {
             lines.append(pad(section, 52) + pad(String(group.count), 8) + result)
         }
         lines.append("")
-        lines.append(pad("measure", 40) + pad("count", 8) + pad("median", 10) + "worst")
+        lines.append(pad("measure", 48) + pad("count", 8) + pad("median", 10) + "worst")
         for row in latencies + [readMs, probeIntervalMs] {
             let median: String = "\(row.medianMs) ms"
             let worst: String = "\(row.worstMs) ms"
-            lines.append(pad(row.kind, 40) + pad(String(row.count), 8) + pad(median, 10) + worst)
+            lines.append(pad(row.kind, 48) + pad(String(row.count), 8) + pad(median, 10) + worst)
         }
         lines.append("")
         lines.append("captures \(captures), readings applied \(readingsApplied), stale readings discarded \(staleReadingsDiscarded)")
+        lines.append("champion select readings \(lobbyReadings), discarded because the lobby had ended \(lobbyReadingsDiscarded)")
         lines.append("partial reads \(partialReads), missed cards \(missedCards), false positives \(falsePositives), wrong or stale notes \(wrongOrStaleNotes)")
         lines.append(String(format: "cpu average %.1f%%, worst %.1f%%; memory worst %.0f MB", cpuPercentAverage, cpuPercentWorst, memoryMBWorst))
         lines.append("Mayhem took focus \(ownFocusChanges) times; other apps came forward \(foreignFrontmostChanges) times (noise on a shared Mac)")
@@ -175,6 +179,13 @@ enum RehearsalCast {
         for (index, name) in champions.enumerated() {
             variables["c\(index + 1)"] = name.replacingOccurrences(of: " ", with: "_")
         }
+        // Short one-word names fit the mock lobby's narrow bench columns.
+        let short: [String] = store.champions.map(\.name).filter { name in
+            name.count <= 8 && name.allSatisfy(\.isLetter) && !champions.contains(name)
+        }
+        for (index, name) in short.shuffled(using: &generator).prefix(RehearsalScript.lobbyChampions).enumerated() {
+            variables["l\(index + 1)"] = name
+        }
         for (index, name) in augments.enumerated() {
             variables["a\(index + 1)"] = name
         }
@@ -189,6 +200,9 @@ final class Rehearsal {
     private let model: AppModel
     private let overlay: OverlayController
     private let stage: Stage
+    private let lobbyStage: LobbyStage
+    private let lobby: LobbyWatcher
+    private let lobbyPanel: LobbyPanelController
     private let server: FakeLiveServer
     private let scenario: Scenario
     private let seed: UInt64
@@ -225,12 +239,21 @@ final class Rehearsal {
     private var cpuSamples: [Double] = []
     private var memoryWorst = 0.0
     private var lastCPU = (at: 0.0, seconds: 0.0)
+    private var lobbyChangeAt: TimeInterval?
+    /// True while the newest scripted change was the Live Client going quiet, not the screen changing.
+    private var lastChangeWasAPI = false
+    private var lobbyShownAt: TimeInterval?
+    private var lobbyWasShown = false
 
-    init(model: AppModel, overlay: OverlayController, stage: Stage, server: FakeLiveServer, scenario: Scenario,
+    init(model: AppModel, overlay: OverlayController, stage: Stage, lobbyStage: LobbyStage, lobby: LobbyWatcher,
+         lobbyPanel: LobbyPanelController, server: FakeLiveServer, scenario: Scenario,
          seed: UInt64, champions: [String], realCapture: Bool) {
         self.model = model
         self.overlay = overlay
         self.stage = stage
+        self.lobbyStage = lobbyStage
+        self.lobby = lobby
+        self.lobbyPanel = lobbyPanel
         self.server = server
         self.scenario = scenario
         self.seed = seed
@@ -248,6 +271,7 @@ final class Rehearsal {
         lastCPU = (now, ProcessUsage.cpuSeconds())
         lastFrontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier
         overlay.onChange = { [weak self] content in self?.overlayChanged(content) }
+        lobbyPanel.onChange = { [weak self] shown in self?.lobbyChanged(shown != nil) }
         model.probe.holdReading = { [weak self] generation in self?.hold(generation) ?? 0 }
         model.probe.onCaptured = { [weak self] generation in self?.captured(generation) }
         model.probe.onApplied = { [weak self] startedAt in self?.readingApplied(captureStartedAt: startedAt) }
@@ -278,15 +302,22 @@ final class Rehearsal {
             case .api(let api):
                 answer(api, line)
                 changeAt = now
+                switch api {
+                case .game, .level, .resume: lastChangeWasAPI = false
+                case .refuse, .timeout, .malformed, .http: lastChangeWasAPI = true
+                }
             case .scene(let scene):
+                lastChangeWasAPI = false
                 await show(scene, line)
             case .delayReading(let seconds):
                 holdNext = seconds
                 heldGeneration = nil
             case .permission(let missing):
+                lastChangeWasAPI = false
                 model.permissionOverride = missing ? .missing : nil
                 changeAt = now
             case .front(let front):
+                lastChangeWasAPI = false
                 stage.front = front
                 // Stands in for the workspace telling the app that another app came forward.
                 model.surroundingsChanged()
@@ -295,10 +326,15 @@ final class Rehearsal {
                 try? await Task.sleep(for: .seconds(seconds))
             case .expect(let expectation):
                 await check(expectation, line)
+            case .lobby(let step):
+                showLobby(step)
+            case .expectLobby(let expectation):
+                await checkLobby(expectation, line)
             }
         }
 
         overlay.onChange = nil
+        lobbyPanel.onChange = nil
         model.probe.holdReading = nil
         model.probe.onCaptured = nil
         model.probe.onApplied = nil
@@ -339,6 +375,8 @@ final class Rehearsal {
             captures: model.probe.captures,
             readingsApplied: model.probe.applied,
             staleReadingsDiscarded: model.probe.discarded,
+            lobbyReadings: lobby.readings,
+            lobbyReadingsDiscarded: lobby.discarded,
             partialReads: partialReads,
             missedCards: missed,
             falsePositives: falsePositives,
@@ -441,6 +479,94 @@ final class Rehearsal {
         changeAt = now
     }
 
+    // MARK: Champion select
+
+    private func showLobby(_ step: ScenarioStep.Lobby) {
+        lobbyChangeAt = now
+        switch step {
+        case let .show(team, bench):
+            lobbyStage.window.orderFrontRegardless()
+            lobbyStage.show(.lobby(team: team, bench: bench))
+        case let .page(names):
+            lobbyStage.show(.clientPage(names: names))
+        case let .front(front):
+            lobbyStage.front = front
+            // Stands in for the workspace telling the app that another app came forward.
+            lobby.frontChanged()
+        case .close:
+            lobbyStage.window.orderOut(nil)
+        }
+    }
+
+    private func lobbyChanged(_ shown: Bool) {
+        if shown != lobbyWasShown {
+            lobbyShownAt = now
+            lobbyWasShown = shown
+        }
+    }
+
+    private func lobbyProblems(_ expectation: ScenarioStep.LobbyExpectation) -> [String] {
+        var problems: [String] = []
+        let shown = lobbyPanel.shown
+        if expectation.shown != (shown != nil) {
+            problems.append(expectation.shown ? "the champion select panel is not shown" : "the champion select panel is shown")
+        }
+        if expectation.shown != lobbyPanel.panel.isVisible {
+            problems.append("the champion select panel window is \(lobbyPanel.panel.isVisible ? "visible" : "not visible")")
+        }
+        if let shown, let names = expectation.names {
+            let listed: Set<String> = Set(shown.content.rows.map(\.name))
+            if listed != Set(names) {
+                let missing: Int = Set(names).subtracting(listed).count
+                let extra: Int = listed.subtracting(Set(names)).count
+                problems.append("the panel lists \(listed.count) champions: \(missing) missing, \(extra) not in the lobby")
+            }
+        }
+        if shown != nil {
+            if !lobbyPanel.panel.ignoresMouseEvents { problems.append("the champion list takes mouse events") }
+            if !lobbyPanel.panel.frame.contains(lobbyPanel.linkPanel.frame) { problems.append("the link region is outside the list") }
+            if lobbyPanel.linkPanel.frame.height > 20 { problems.append("the link region is larger than its words") }
+            if model.state.phase != .noGame { problems.append("the champion select panel shows during a game") }
+        }
+        if NSApp.isActive { problems.append("Mayhem became the active app") }
+        if lobbyPanel.panel.isKeyWindow || lobbyPanel.linkPanel.isKeyWindow { problems.append("a champion select panel became the key window") }
+        return problems
+    }
+
+    private func checkLobby(_ expectation: ScenarioStep.LobbyExpectation, _ line: Scenario.Line) async {
+        let began = now
+        var found = lobbyProblems(expectation)
+        while !found.isEmpty, now - began < expectation.within {
+            try? await Task.sleep(for: .milliseconds(15))
+            found = lobbyProblems(expectation)
+        }
+        var latency: Int?
+        if found.isEmpty, let changed = lobbyChangeAt, let at = lobbyShownAt, at >= changed {
+            let kind: String = expectation.shown ? "champion select panel appears" : "champion select panel hides"
+            latency = Int((at - changed) * 1000)
+            latencies[kind, default: []].append(latency ?? 0)
+        }
+        lobbyChangeAt = nil
+        let holdUntil = now + expectation.hold
+        while found.isEmpty, now < holdUntil {
+            try? await Task.sleep(for: .milliseconds(50))
+            found = lobbyProblems(expectation).map { "\($0) (during the \(Int(expectation.hold)) s hold)" }
+        }
+        let memory = ProcessUsage.memoryMB()
+        memoryWorst = max(memoryWorst, memory)
+        checks.append(RehearsalReport.Check(
+            section: section, line: line.number, step: line.text, passed: found.isEmpty, problems: found,
+            phase: model.state.phase.rawValue, overlayVisible: overlay.content != nil,
+            shown: [], onStage: [], frameMatchesStage: true,
+            appActive: NSApp.isActive, overlayIsKey: lobbyPanel.panel.isKeyWindow, frontmostIsMayhem: false,
+            clicksPassThrough: lobbyPanel.panel.ignoresMouseEvents, hitTest: "not checked",
+            latencyMs: latency, cpuPercent: 0, memoryMB: memory
+        ))
+        for problem in found {
+            fail(line, problem)
+        }
+    }
+
     // MARK: Watching the overlay
 
     private func hold(_ generation: Int) -> TimeInterval {
@@ -503,7 +629,10 @@ final class Rehearsal {
         switch (shownBefore, content) {
         case (nil, nil): return
         case (nil, _?): kind = "offer appears"
-        case (_?, nil): kind = "notes hide"
+        case (_?, nil):
+            // What a player feels is the first one. The second is the 10 s grace for a silent API, by design.
+            let apiLost: Bool = lastChangeWasAPI
+            kind = apiLost ? "notes hide after the API is lost (10 s grace)" : "notes hide after the cards vanish"
         case let (before?, now?):
             kind = before.slots != slots! ? (lateReadingPending ? "cards change (late reading held back)" : "cards change") : (before.frame != now.frame ? "window move or resize followed" : "same")
         }
@@ -614,6 +743,7 @@ final class Rehearsal {
             hit = number == stage.window.windowNumber ? "stage" : (number == overlay.panel.windowNumber ? "overlay" : "another window")
             if hit == "overlay" { found.append("a click on a note would land on the overlay") }
         }
+        if lobbyPanel.shown != nil, model.state.phase != .noGame { found.append("the champion select panel shows during a game") }
         if NSApp.isActive { found.append("Mayhem became the active app") }
         if overlayIsKey { found.append("the overlay became the key window") }
         if frontmostIsMayhem { found.append("Mayhem became the frontmost app") }

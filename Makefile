@@ -1,4 +1,4 @@
-.PHONY: app test run self-test rehearse demo-screenshot clean
+.PHONY: app test check ci run self-test rehearse screenshots shots clean
 
 APP := build/Mayhem.app
 BIN := $(APP)/Contents/MacOS/Mayhem
@@ -20,8 +20,30 @@ self-test: app
 rehearse: app
 	$(BIN) --rehearse --report build/rehearsal.json
 
-demo-screenshot: app
-	$(BIN) --demo-screenshot docs/demo.png
+# Content and docs checks, the same ones the CI workflow runs first.
+check:
+	python3 Scripts/check_content.py
+	python3 Scripts/check_docs.py
+
+# What CI runs, in the same order.
+ci: check
+	$(WRAP) swift build --build-tests
+	$(WRAP) swift test --skip-build --skip ReaderMatrix
+
+# The README images. They go into a public repository, so they are drawn without any downloaded
+# artwork (letter placeholders only), at one pixel per point.
+screenshots: app
+	mkdir -p docs/assets
+	$(BIN) --screenshot picker docs/assets/picker.png --no-art
+	$(BIN) --screenshot main-play docs/assets/main-window.png --no-art
+	$(BIN) --screenshot champ-select docs/assets/champion-select.png --no-art
+
+# The same views with real icons, for a pull request. Never committed: build/ is not in git.
+shots: app
+	mkdir -p build/shots
+	for view in picker picker-light picker-long picker-partial builds-missing-icons champ-select champ-select-crowded champ-select-unranked main-play main-champions main-setup; do \
+		$(BIN) --screenshot $$view build/shots/$$view.png || exit 1; \
+	done
 
 clean:
 	rm -rf .build build

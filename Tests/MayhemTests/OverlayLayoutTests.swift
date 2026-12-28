@@ -26,11 +26,68 @@ final class OverlayLayoutTests: XCTestCase {
             XCTAssertEqual(band.frame.minY, 0, "\(size)")
             XCTAssertLessThanOrEqual(band.frame.height, size.height * 0.11, "\(size)")
             XCTAssertLessThanOrEqual(band.frame.height, metrics.bandMaxHeight, "\(size)")
+            XCTAssertLessThan(BandLayout.make(window: size, needed: 1000).frame.maxY, size.height * 0.15, "\(size)")
             // The mock picker's heading starts at 15% of the height and the cards at 24%.
             XCTAssertLessThan(band.frame.maxY, size.height * 0.15, "\(size)")
         }
         XCTAssertEqual(BandLayout.make(window: CGSize(width: 1280, height: 720)).frame.height, 79)
         XCTAssertEqual(BandLayout.make(window: CGSize(width: 2560, height: 1440)).frame.height, 96)
+    }
+
+    /// Every note the bundled content can produce, at the two smallest supported windows.
+    func testNoNoteIsEverCutOffAndTheBandStaysAboveTheHeading() throws {
+        let store = try ContentStore.bundled()
+        let engine = NoteEngine(store: store)
+        let ids = store.augments.map(\.id)
+        var cards: [OverlayContent.Card] = []
+        var longestEffect = ""
+        var longestFit = ""
+        for champion in store.champions where champion.hasProfile {
+            for note in engine.notes(champion: champion.name, augmentIDs: ids).cards {
+                let card = OverlayContent.card(note)
+                cards.append(card)
+                if (card.effect?.count ?? 0) > longestEffect.count { longestEffect = card.effect ?? "" }
+                if (card.fit?.count ?? 0) > longestFit.count { longestFit = card.fit ?? "" }
+            }
+        }
+        XCTAssertGreaterThan(cards.count, 1000)
+        // The worst case on one card: the longest effect with the longest fit note under the widest label.
+        cards.append(OverlayContent.Card(augmentID: "worst", title: "Worst case", effect: longestEffect, fitLabel: "Tradeoff", fit: longestFit))
+
+        for size in [CGSize(width: 1280, height: 720), CGSize(width: 1024, height: 768)] {
+            let resting = BandLayout.make(window: size)
+            let width = BandLayout.textWidth(columnWidth: resting.columnWidth)
+            let limit = BandLayout.maxHeight(window: size)
+            XCTAssertLessThan(limit, size.height * 0.15, "the heading starts at 15% in the mock and 17% in the game")
+            var tallest: CGFloat = 0
+            for card in cards {
+                let plan = NotePlan.make(card, textWidth: width)
+                XCTAssertFalse(plan.truncated, "\(Int(size.width)): \(card.title): \(card.effect ?? "") / \(card.fit ?? "")")
+                XCTAssertLessThanOrEqual(plan.height, limit, "\(Int(size.width)): \(card.title)")
+                XCTAssertLessThanOrEqual(plan.effectLines, size.width >= 1280 ? 2 : 3, card.title)
+                XCTAssertLessThanOrEqual(plan.fitLines, 3)
+                tallest = max(tallest, plan.height)
+            }
+            let band = BandLayout.make(window: size, needed: tallest)
+            XCTAssertGreaterThanOrEqual(band.frame.height, tallest)
+            XCTAssertLessThanOrEqual(band.frame.maxY, limit)
+            XCTAssertGreaterThanOrEqual(BuildColumnLayout.make(window: size).frame.minY, band.frame.maxY)
+        }
+    }
+
+    func testShortNotesKeepTheBandAtItsRestingHeightAndRegularSize() {
+        let card = OverlayContent.Card(augmentID: "a", title: "Eureka", effect: "Short effect.", fitLabel: "Synergy", fit: "Short note.")
+        let plan = NotePlan.make(card, textWidth: 291)
+        XCTAssertEqual(plan.effectLines, 1)
+        XCTAssertEqual(plan.fitLines, 1)
+        XCTAssertEqual(plan.fitSize, metrics.bodySize)
+        XCTAssertFalse(plan.truncated)
+        let size = CGSize(width: 1280, height: 720)
+        XCTAssertEqual(BandLayout.make(window: size, needed: plan.height).frame.height, 79)
+        XCTAssertEqual(BandLayout.make(window: size, needed: 500).frame.height, BandLayout.maxHeight(window: size))
+        XCTAssertEqual(NotePlan.make(nil, textWidth: 291).fitLines, 0)
+        let long = String(repeating: "word ", count: 80)
+        XCTAssertTrue(NotePlan.make(OverlayContent.Card(augmentID: "a", title: "t", effect: "e", fitLabel: nil, fit: long), textWidth: 291).truncated)
     }
 
     func testEveryColumnIsCentredOnItsSlot() {

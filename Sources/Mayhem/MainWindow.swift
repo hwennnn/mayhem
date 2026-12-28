@@ -19,13 +19,15 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     private let model: AppModel
     private let checker: ReadinessChecker
     private let tiers: TierSource
+    private let lobby: LobbyWatcher?
     private var window: NSWindow?
     private var timer: Timer?
 
-    init(model: AppModel, checker: ReadinessChecker, tiers: TierSource) {
+    init(model: AppModel, checker: ReadinessChecker, tiers: TierSource, lobby: LobbyWatcher? = nil) {
         self.model = model
         self.checker = checker
         self.tiers = tiers
+        self.lobby = lobby
     }
 
     func show() {
@@ -38,7 +40,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
             window.isReleasedWhenClosed = false
             window.delegate = self
             window.contentMinSize = Self.minimumSize
-            window.contentView = NSHostingView(rootView: MainView(model: model, checker: checker, tiers: tiers))
+            window.contentView = NSHostingView(rootView: MainView(model: model, checker: checker, tiers: tiers, lobby: lobby))
             window.center()
             window.setFrameAutosaveName("MayhemMainWindow")
             self.window = window
@@ -77,6 +79,7 @@ struct MainView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var checker: ReadinessChecker
     let tiers: TierSource
+    var lobby: LobbyWatcher?
     @State var section = MainSection.play
     /// Preselects a champion; the screenshot flag uses it.
     var initialChampion: String?
@@ -102,7 +105,7 @@ struct MainView: View {
                     ChampionsView(store: model.store, icons: model.icons, tiers: tiers, selected: initialChampion)
                         .id(tierRevision)
                 case .setup:
-                    SetupView(model: model, checker: checker)
+                    SetupView(model: model, checker: checker, lobby: lobby)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -292,7 +295,7 @@ private struct ChampionsView: View {
                 Spacer(minLength: 16)
                 HStack(spacing: 4) {
                     Link(ChampionTiers.attribution, destination: tiers.championURL(for: row.id))
-                    Text(tiers.patch.map { "\u{00B7} patch \($0) \u{00B7} sampled games" } ?? "\u{00B7} tiers not loaded")
+                    Text("\u{00B7} " + LobbyContent.footnote(tiersPatch: tiers.patch))
                         .foregroundStyle(.tertiary)
                 }
                 .font(WindowType.caption)
@@ -332,6 +335,7 @@ struct TierBadgeView: View {
 private struct SetupView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var checker: ReadinessChecker
+    var lobby: LobbyWatcher?
     @State private var copied = false
     @State private var backdrop = Stage.Backdrop.busy
 
@@ -360,6 +364,10 @@ private struct SetupView: View {
                     .pickerStyle(.menu)
                     .fixedSize()
                     .onChange(of: backdrop) { _, value in model.demoBackdrop = value }
+                }
+                if let lobby {
+                    LobbySettings(lobby: lobby, gameDemo: model.state.simulation)
+                        .padding(.top, 16)
                 }
                 Text("Diagnostics hold states, sizes and timings only. Nothing read from the screen is kept.")
                     .font(WindowType.caption)
@@ -399,6 +407,21 @@ private struct SetupView: View {
         case .waiting: return "clock"
         case .notRun: return "circle.dashed"
         case .failed: return "exclamationmark.triangle"
+        }
+    }
+}
+
+/// Champion select: the switch for the tier list, and a drawn lobby to try it on.
+private struct LobbySettings: View {
+    @ObservedObject var lobby: LobbyWatcher
+    let gameDemo: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Toggle("Show tiers in champion select", isOn: $lobby.enabled)
+            Spacer()
+            Button(lobby.demo ? "Hide Demo Lobby" : "Show Demo Lobby") { lobby.setDemo(!lobby.demo) }
+                .disabled(gameDemo || !lobby.enabled)
         }
     }
 }

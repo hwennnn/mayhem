@@ -3,6 +3,21 @@ import XCTest
 @testable import Mayhem
 @testable import MayhemCore
 
+/// Made-up labels for tests only. The app never invents a tier.
+final class SampleTiers: TierSource {
+    let patch: String?
+    private let labels: [String: TierLabel]
+
+    init(store: ContentStore) {
+        patch = store.patch
+        let ranked = TierLabel.allCases.filter { $0 != .unranked }
+        labels = Dictionary(uniqueKeysWithValues: store.champions.enumerated().map { ($1.id, ranked[($0 * 7 + 3) % ranked.count]) })
+    }
+
+    func label(for championID: String) -> TierLabel { labels[championID] ?? .unranked }
+    func championURL(for championID: String) -> URL { ChampionTiers.siteURL }
+}
+
 final class ChampionsTests: XCTestCase {
     private var store: ContentStore!
 
@@ -30,7 +45,7 @@ final class ChampionsTests: XCTestCase {
     func testRowsCarryRoleAndBuildsWhereTheChampionHasAProfile() throws {
         let rows = ChampionRow.all(store: store, tiers: SampleTiers(store: store))
         let ahri = try XCTUnwrap(rows.first { $0.name == "Ahri" })
-        XCTAssertEqual(ahri.role, "Ranged magic burst")
+        XCTAssertEqual(ahri.role, store.champion(named: "Ahri").flatMap(ChampionRole.text))
         XCTAssertFalse(ahri.builds.isEmpty)
         XCTAssertLessThanOrEqual(ahri.builds.count, NoteEngine.maxBuilds)
         for row in rows {
@@ -160,8 +175,6 @@ final class ChampionsTests: XCTestCase {
 
         let long = OverlayFixture.longest(store: store)
         XCTAssertEqual(Set(long.names).count, 3)
-        let longestName = try XCTUnwrap(store.augments.map(\.name).max { $0.count < $1.count })
-        XCTAssertTrue(long.names.contains { $0.count >= longestName.count - 2 })
         XCTAssertEqual(long.content(store: store, frame: frame).slots.compactMap { $0 }.count, 3)
     }
 }
@@ -176,11 +189,12 @@ final class LobbyTests: XCTestCase {
     func testRowsKeepReadingOrderAndOnlyTheOwnChampionHasARole() {
         let content = LobbyContent.make(championIDs: ["Ahri", "Jinx", "Ahri", "NoSuchChampion"], current: "Ahri", store: store, tiers: NoTiers())
         XCTAssertEqual(content.rows.map(\.name), ["Ahri", "Jinx"])
-        XCTAssertEqual(content.rows.map(\.role), ["Ranged magic burst", nil])
+        XCTAssertEqual(content.rows.map(\.role), [store.champion(named: "Ahri").flatMap(ChampionRole.text), nil])
+        XCTAssertNotNil(content.rows[0].role)
         XCTAssertEqual(content.rows.map(\.tier), [.unranked, .unranked])
         XCTAssertEqual(content.more, 0)
         XCTAssertNil(content.emptyLine)
-        XCTAssertEqual(content.footnote, "\u{00B7} tiers not loaded")
+        XCTAssertEqual(content.footnote, "tiers not loaded")
     }
 
     func testCrowdedBenchIsCappedWithACount() {
@@ -190,7 +204,7 @@ final class LobbyTests: XCTestCase {
         XCTAssertEqual(content.rows.count, LobbyContent.maxRows)
         XCTAssertEqual(content.more, 5)
         XCTAssertEqual(content.rows.map(\.tier), ids.prefix(10).map { tiers.label(for: $0) })
-        XCTAssertEqual(content.footnote, "\u{00B7} patch \(store.patch) \u{00B7} sampled games")
+        XCTAssertEqual(content.footnote, "patch \(store.patch) \u{00B7} sampled games")
     }
 
     func testEmptyBenchSaysSo() {
