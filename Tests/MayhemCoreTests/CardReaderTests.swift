@@ -41,6 +41,36 @@ final class CardReaderTests: XCTestCase {
         ]
     }
 
+    /// In a real game a whole-band read took three to nine seconds while the title strip alone takes under one.
+    /// The strip is the reading only when it names every card; otherwise the whole band is read as before.
+    func testTitleStripAloneIsEnoughOnlyWhenItNamesEveryCard() throws {
+        let strip = CardReader.titleStrip
+        let inStrip = realFour().filter { strip.contains(CGPoint(x: $0.box.midX, y: $0.box.midY)) }
+        XCTAssertEqual(inStrip.map(\.text), ["Choose from 4 Augments!", "It's Killing Time", "CRIMSON COBALT", "Sap Magic", "Upgrade Sheen", "Damage"], "heading, titles and tags, no body text")
+        XCTAssertTrue(CardReader.namesEveryCard(CardReader.picker(in: inStrip, matcher: matcher), lines: inStrip))
+        // Three real cards: titles at 30.8%, 49.9% and 69.2% across.
+        let three = [("King Me", 0.308), ("Symphony of War", 0.499), ("Deft", 0.692)].map {
+            TextLine(text: $0.0, box: CGRect(x: $0.1 - 0.04, y: 0.4, width: 0.08, height: 0.024))
+        }
+        XCTAssertTrue(CardReader.namesEveryCard(CardReader.picker(in: three, matcher: matcher), lines: three))
+
+        let oneUnknown = realFour(third: "Zzzz Qqqq").filter { strip.contains(CGPoint(x: $0.box.midX, y: $0.box.midY)) }
+        XCTAssertFalse(CardReader.namesEveryCard(CardReader.picker(in: oneUnknown, matcher: matcher), lines: oneUnknown), "a card without a name sends the read to the whole band")
+        // The same with the heading hidden, as a kill banner hides it: three names must not pass for a three-card offer.
+        let hidden = Array(oneUnknown.dropFirst())
+        XCTAssertNotNil(CardReader.picker(in: hidden, matcher: matcher))
+        XCTAssertFalse(CardReader.namesEveryCard(CardReader.picker(in: hidden, matcher: matcher), lines: hidden))
+        XCTAssertFalse(CardReader.namesEveryCard(nil, lines: inStrip))
+        // Ordinary play: chat and names in the strip, no augment name. The whole band is then not read at all.
+        let play = ["Volibear", "ACE!", "has slain an enemy", "Shop [P]"].enumerated().map {
+            TextLine(text: $0.element, box: CGRect(x: 0.2 + CGFloat($0.offset) * 0.15, y: 0.2, width: 0.08, height: 0.02))
+        }
+        XCTAssertFalse(CardReader.hintsAtPicker(play, matcher: matcher))
+        XCTAssertTrue(CardReader.hintsAtPicker(play + [inStrip[1]], matcher: matcher), "one name is a hint")
+        XCTAssertTrue(CardReader.hintsAtPicker([inStrip[0]], matcher: matcher), "so is the heading alone")
+        XCTAssertTrue(CardReader.band.contains(strip), "the strip is part of the band the rules already cover")
+    }
+
     func testRealFourCardOfferIsReadIntoFourSlots() throws {
         let reading = try XCTUnwrap(CardReader.reading(in: realFour(), matcher: matcher))
         XCTAssertTrue(reading.headingVisible)

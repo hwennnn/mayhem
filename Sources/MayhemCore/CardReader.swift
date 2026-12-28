@@ -125,6 +125,32 @@ public enum CardReader {
 
     public static let band = CGRect(x: 0.05, y: 0.05, width: 0.9, height: 0.75)
 
+    /// The heading and the card titles with their tags, and none of the body text under them. Measured in real three-
+    /// and four-card offers: heading at 29% down when it shows, titles at 40%, a wrapped second line and the tags just under.
+    public static let titleStrip = CGRect(x: 0.12, y: 0.12, width: 0.76, height: 0.35)
+
+    /// True when the strip holds a heading or at least one augment name.
+    static func hintsAtPicker(_ lines: [TextLine], matcher: NameMatcher) -> Bool {
+        lines.contains { WexiSlots.isHeading($0.text, midY: $0.box.midY) } || !titles(in: lines, matcher: matcher).isEmpty
+    }
+
+    /// True when every slot has a name and nothing else of a title's size stands on the titles' line.
+    /// A title that was not recognised would otherwise let four cards pass for three.
+    static func namesEveryCard(_ found: Found?, lines: [TextLine]) -> Bool {
+        guard let found, !found.reading.slots.isEmpty else { return false }
+        var boxes: [CGRect] = []
+        for slot in found.reading.slots {
+            guard case let .matched(card) = slot else { return false }
+            boxes.append(card.box)
+        }
+        guard let rowY = boxes.map(\.midY).min(), let height = boxes.map(\.height).min() else { return false }
+        return !lines.contains { line in
+            // On the titles' own line: the tags sit a full line lower and are not cards.
+            abs(line.box.midY - rowY) < height * 0.6 && line.box.height > height * 0.6
+                && !WexiSlots.isHeading(line.text, midY: line.box.midY) && !boxes.contains { $0.intersects(line.box) }
+        }
+    }
+
     public static func read(_ image: CGImage, matcher: NameMatcher) async -> PickerReading? {
         await readDetailed(image, matcher: matcher).reading
     }
@@ -132,8 +158,17 @@ public enum CardReader {
     /// `trace` is called once with what the reading saw. It is nil unless the field trace was switched on.
     public static func readDetailed(_ image: CGImage, matcher: NameMatcher, trace: (@Sendable (ReadTrace) -> Void)? = nil) async -> DetailedReading {
         let started = DispatchTime.now().uptimeNanoseconds
-        var lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: band)
+        // The whole band holds every card's body text, thirty lines or more, and recognising them takes seconds while
+        // the game is drawing. The strip where the real game sets its titles holds a handful of lines. When that strip
+        // alone names every card, that is the reading; anything less falls back to the whole band, as before.
+        var lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: titleStrip)
         var found = picker(in: lines, matcher: matcher)
+        // No augment name and no heading in the strip: no picker is open, and the whole band is not read at all.
+        // During play that band holds chat, names and scores, and reading it held up the next frame for many seconds.
+        if !Self.namesEveryCard(found, lines: lines), Self.hintsAtPicker(lines, matcher: matcher) {
+            lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: band)
+            found = picker(in: lines, matcher: matcher)
+        }
         let again = slotsToReadAgain(lines: lines, found: found)
         defer { trace?(Self.trace(lines: lines, found: found, secondLooks: again)) }
         let layout = Self.layout(for: lines, found: found)

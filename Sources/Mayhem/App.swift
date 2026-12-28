@@ -96,6 +96,8 @@ struct LaunchOptions: Equatable {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// Held for as long as the app runs; see where it is set.
+    private var fullSpeed: NSObjectProtocol?
     static let openedWindowKey = "hasOpenedMainWindow"
 
     private let options: LaunchOptions
@@ -162,6 +164,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let model = AppModel(store: store, log: log, icons: icons, offscreen: options.isHeadless)
         if !options.isHeadless {
             model.augmentTiers = AugmentTiers(store: store, directory: IconCache.cacheDirectory)
+            // Mayhem has no window in front during a game, and macOS slows such apps down. Reading a pick late is
+            // the one thing the app must not do, so it asks to be kept at full speed for as long as it runs.
+            fullSpeed = ProcessInfo.processInfo.beginActivity(
+                options: [.userInitiated, .latencyCritical], reason: "Reading the augment picker as soon as it opens"
+            )
         }
         let overlay = OverlayController(model: model, offscreen: options.isHeadless)
         let checker = ReadinessChecker(model: model, overlay: overlay)

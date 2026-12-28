@@ -94,7 +94,7 @@ final class SessionTrackerTests: XCTestCase {
         XCTAssertEqual(read(nil, generation: 2, at: 7.5).nextProbeDelay, 1)
 
         _ = game(level: 1, time: 61, at: 67)
-        XCTAssertEqual(probe(nil, at: 67).nextProbeDelay, 6)
+        XCTAssertEqual(probe(nil, at: 67).nextProbeDelay, ProbeSchedule.slowDelay)
         XCTAssertEqual(events.filter { if case .phase = $0 { return true } else { return false } }, [
             .phase(from: .noGame, to: .loading), .phase(from: .loading, to: .inGame),
         ])
@@ -110,10 +110,11 @@ final class SessionTrackerTests: XCTestCase {
 
         for (level, ids) in offers {
             _ = game(level: level - 1, time: gameTime, at: now)
-            XCTAssertEqual(probe(nil, at: now).nextProbeDelay, 6)
+            XCTAssertEqual(probe(nil, at: now).nextProbeDelay, ProbeSchedule.slowDelay)
 
             let reached = game(level: level, time: gameTime + 6, at: now + 6)
-            XCTAssertLessThanOrEqual(reached.nextProbeDelay ?? 99, 1)
+            // Either a look starts at once (the quiet pace had one due) or the next one is at most a second away.
+            XCTAssertTrue(reached.capture != nil || (reached.nextProbeDelay ?? 99) <= 1)
             let shown = probe(ids, at: now + 6.3)
             XCTAssertEqual(shown.phase, .picker)
             XCTAssertEqual(shown.offer?.augmentIDs, ids)
@@ -366,11 +367,11 @@ final class SessionTrackerTests: XCTestCase {
         _ = game(level: 5, time: 300, at: 0)
         _ = read(nil, generation: 1, at: 0.2)
         _ = game(level: 5, time: 400, at: 100)
-        XCTAssertEqual(probe(nil, at: 100).nextProbeDelay, 6)
+        XCTAssertEqual(probe(nil, at: 100).nextProbeDelay, ProbeSchedule.slowDelay)
         let manual = keep(tracker.manualRead(now: 102))
         XCTAssertNotNil(manual.capture)
         XCTAssertEqual(read(nil, generation: manual.capture!, at: 102.2).nextProbeDelay, 1)
         XCTAssertEqual(probe(nil, at: 161).nextProbeDelay, 1)
-        XCTAssertEqual(probe(nil, at: 162.5).nextProbeDelay, 6)
+        XCTAssertEqual(probe(nil, at: 162.5).nextProbeDelay, ProbeSchedule.slowDelay)
     }
 }
