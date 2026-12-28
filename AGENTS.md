@@ -25,7 +25,7 @@ Mayhem is a macOS overlay that explains ARAM Mayhem augment cards. Read `README.
 | Notes for an offer, as JSON | `swift run mayhem-sim --explain < offer.json` | 0 on success |
 | Simulated offers for review | `python3 Scripts/simulate_offers.py --seed 1 --count 60` | 0 |
 
-An offer for `mayhem-sim` looks like `{"champion":"Ahri","level":7,"items":[],"augments":["Eureka","Mystic Punch","Jeweled Gauntlet"]}`. Pass one object or an array.
+`mayhem-sim` reads a JSON array of offers on stdin: `[{"champion":"Ahri","level":7,"items":[],"augments":["Eureka","Mystic Punch","Jeweled Gauntlet"]}]`. Anything else exits 1.
 
 On a shared machine, prefix heavy commands with a queue wrapper: `make WRAP=<wrapper> ci`.
 

@@ -15,13 +15,6 @@ enum ScreenshotView: String, CaseIterable {
     case mainPlay = "main-play"
     case mainChampions = "main-champions"
     case mainSetup = "main-setup"
-
-    var isOverlay: Bool {
-        switch self {
-        case .mainPlay, .mainChampions, .mainSetup, .champSelect, .champSelectCrowded, .champSelectUnranked: return false
-        default: return true
-        }
-    }
 }
 
 /// What an overlay screenshot shows: the mock scene on the stage and the notes over it.

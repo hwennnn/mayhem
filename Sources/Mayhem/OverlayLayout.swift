@@ -102,7 +102,6 @@ struct BuildColumnLayout: Equatable {
     let frame: CGRect
 
     static func make(window: CGSize, metrics: OverlayMetrics = .standard) -> BuildColumnLayout {
-        let band = BandLayout.make(window: window, metrics: metrics)
         let limit: CGFloat = window.width * metrics.cardsStart - 2 * metrics.edgeInset
         let share: CGFloat = window.width * metrics.buildWidthFraction
         let fitting: CGFloat = min(share, limit, metrics.buildMaxWidth)

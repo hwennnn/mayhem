@@ -25,7 +25,6 @@ struct OverlayView: View {
                         .frame(height: builds.frame.height, alignment: .leading)
                         .offset(x: builds.frame.minX, y: builds.frame.minY)
                 }
-
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }

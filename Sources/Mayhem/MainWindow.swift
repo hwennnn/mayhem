@@ -100,7 +100,7 @@ struct MainView: View {
             Group {
                 switch section {
                 case .play:
-                    PlayView(model: model, checker: checker, tiers: tiers)
+                    PlayView(model: model, checker: checker)
                 case .champions:
                     ChampionsView(store: model.store, icons: model.icons, tiers: tiers, selected: initialChampion)
                         .id(tierRevision)
@@ -124,7 +124,6 @@ struct MainView: View {
 private struct PlayView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var checker: ReadinessChecker
-    let tiers: TierSource
 
     var body: some View {
         let status = PlayStatus.make(state: model.state, league: checker.input.league)
