@@ -91,7 +91,7 @@ public struct SessionTracker: Sendable {
         guard accept(generation) else { return output(now: now) }
 
         if let reading {
-            let cards = stable.observe(reading.slots, exactTriple: reading.exactTriple)
+            let cards = stable.observe(reading.slots, exactTriple: reading.exactTriple, prints: reading.prints)
             let next = cards.isEmpty ? nil : Offer(cards: cards, unreadSlots: Self.slots - cards.count)
             if let next, offer?.augmentIDs != next.augmentIDs {
                 events.append(.overlay(shown: true, reason: offer == nil ? .newOffer : .offerChanged, cards: next.cards.count))

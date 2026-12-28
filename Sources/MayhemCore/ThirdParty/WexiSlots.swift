@@ -120,6 +120,10 @@ public enum WexiSlots {
 
 /// Keeps the three augment columns independent. A changed column is committed after two
 /// matching readings, or at once for an exact three-card row.
+///
+/// Not from upstream: a column with no title line is kept for `emptyReadingsKept` further readings
+/// only while its title area still looks the same. When the pixels there changed (`SlotPrint`),
+/// the card is something else and the column clears at once.
 public struct StableCards: Equatable, Sendable {
     public static let confirmations = 2
     public static let emptyReadingsKept = 2
@@ -132,6 +136,7 @@ public struct StableCards: Equatable, Sendable {
     private var committed: [ReadCard?] = Array(repeating: nil, count: WexiSlots.count)
     private var pending: [Pending?] = Array(repeating: nil, count: WexiSlots.count)
     private var emptyReadings = Array(repeating: 0, count: WexiSlots.count)
+    private var prints = [SlotPrint?](repeating: nil, count: WexiSlots.count)
 
     public init() {}
 
@@ -141,7 +146,10 @@ public struct StableCards: Equatable, Sendable {
         self = StableCards()
     }
 
-    public mutating func observe(_ slots: [SlotReading], exactTriple: Bool) -> [ReadCard] {
+    public mutating func observe(_ slots: [SlotReading], exactTriple: Bool, prints seen: [SlotPrint?] = []) -> [ReadCard] {
+        func print(_ slot: Int) -> SlotPrint? {
+            seen.indices.contains(slot) ? seen[slot] : nil
+        }
         let matched = slots.prefix(WexiSlots.count).map { slot -> ReadCard? in
             if case let .matched(card) = slot { return card }
             return nil
@@ -149,6 +157,7 @@ public struct StableCards: Equatable, Sendable {
         if exactTriple, matched.count == WexiSlots.count, Set(matched.compactMap { $0?.augmentID }).count == WexiSlots.count {
             self = StableCards()
             committed = matched
+            prints = (0..<WexiSlots.count).map(print)
             return cards
         }
 
@@ -158,17 +167,24 @@ public struct StableCards: Equatable, Sendable {
                 committed[slot] = nil
                 pending[slot] = nil
                 emptyReadings[slot] = 0
+                prints[slot] = nil
             case .empty:
                 pending[slot] = nil
                 emptyReadings[slot] += 1
-                if emptyReadings[slot] > Self.emptyReadingsKept {
+                var changed = false
+                if let before = prints[slot], let now = print(slot) {
+                    changed = now.differs(from: before)
+                }
+                if changed || emptyReadings[slot] > Self.emptyReadingsKept {
                     committed[slot] = nil
+                    prints[slot] = nil
                 }
             case let .matched(card):
                 emptyReadings[slot] = 0
                 if committed[slot]?.augmentID == card.augmentID {
                     committed[slot] = card
                     pending[slot] = nil
+                    prints[slot] = print(slot) ?? prints[slot]
                 } else if committed.enumerated().contains(where: { $0.offset != slot && $0.element?.augmentID == card.augmentID }) {
                     pending[slot] = nil
                 } else {
@@ -176,6 +192,7 @@ public struct StableCards: Equatable, Sendable {
                     if pending[slot]!.count >= Self.confirmations {
                         committed[slot] = card
                         pending[slot] = nil
+                        prints[slot] = print(slot)
                     }
                 }
             }

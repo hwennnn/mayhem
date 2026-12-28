@@ -25,6 +25,8 @@ public struct PickerReading: Equatable, Sendable {
     public let slots: [SlotReading]
     public let exactTriple: Bool
     public let headingVisible: Bool
+    /// What each slot's title area looked like in this frame; empty when the reading has no picture.
+    public var prints: [SlotPrint?] = []
 
     public init(cards: [ReadCard]) {
         var slots = [SlotReading](repeating: .empty, count: WexiSlots.count)
@@ -87,8 +89,10 @@ public enum CardReader {
         let started = DispatchTime.now().uptimeNanoseconds
         let lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: band)
         let found = picker(in: lines, matcher: matcher)
+        var reading = found?.reading
+        reading?.prints = SlotPrint.prints(of: image)
         return DetailedReading(
-            reading: found?.reading,
+            reading: reading,
             stats: ReadStats(
                 durationMs: Int((DispatchTime.now().uptimeNanoseconds - started) / 1_000_000),
                 lineCount: lines.count,
