@@ -63,7 +63,7 @@ The three card notes always look the same and stay in screen order. A fit line i
 
 | Content | Source | Refreshed |
 | --- | --- | --- |
-| Augment names and game text, champions, items | Riot's Data Dragon and Community Dragon, patch 16.24 | `python3 Scripts/build_data.py` on a new patch |
+| Augment names and game text, champions, items | Riot's Data Dragon and Community Dragon, patch 26.24 (the data files call it 16.24) | `python3 Scripts/build_data.py` on a new patch |
 | Effect lines, fit notes, build paths, reroll facts | Written by hand for this project: 243 augments, 173 champions | Edited in `Sources/MayhemCore/Resources`; see [docs/CONTENT.md](docs/CONTENT.md) |
 | Champion and item icons | Data Dragon, downloaded when first shown and cached on disk. Not in this repository | Automatically, by patch |
 | Champion tier labels | [AramMeta](https://arammeta.com/en/?ref=mayhem), under its [data-use terms](https://github.com/Lanternko/arammeta#data-use-terms) | One request per patch, cached |

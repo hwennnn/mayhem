@@ -4,3 +4,4 @@ research/
 .DS_Store
 *.xcodeproj
 .swiftpm/
+docs/assets/champion-select.png

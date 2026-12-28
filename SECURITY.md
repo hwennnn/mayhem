@@ -2,7 +2,9 @@
 
 ## Reporting
 
-Report a vulnerability through GitHub's private reporting: the **Security** tab of this repository, then **Report a vulnerability**. Please do not open a public issue for it.
+This repository has no private reporting channel yet: GitHub's private vulnerability reporting is not switched on.
+
+Until it is, open an issue that says only that you have a security report, with no details of the problem. The maintainer will arrange a private way to send them. Please do not post how to exploit something in a public issue.
 
 ## What Mayhem can reach
 

@@ -47,7 +47,7 @@ On a shared machine, prefix heavy commands with a queue wrapper: `make WRAP=<wra
 - **Notes or builds:** edit the JSON in `Resources`, follow `docs/CONTENT.md`, run `make check`, then look at a few offers with `mayhem-sim --explain`.
 - **Card reading or game state:** change `MayhemCore`, add a test next to the change, run `make ci`, then `make rehearse`.
 - **Overlay or windows:** change `Sources/Mayhem`, run `make ci` and `make rehearse`, and look at `make screenshots` output before and after.
-- **New patch:** `python3 Scripts/build_data.py` refreshes `base.json` from Data Dragon and Community Dragon. Review the diff; new augments need notes.
+- **New patch:** `python3 Scripts/build_data.py` refreshes `base.json` from Data Dragon and Community Dragon. Review the diff; new augments need notes. The data files number patches 16.x; the app shows the player's number (26.x) through `PatchName.display`.
 
 Keep Swift expressions short. The CI compiler is older than a current local one and gives up on long chains ("unable to type-check this expression in reasonable time"): give array literals an explicit type and build long strings in steps.
 
