@@ -39,6 +39,122 @@ final class CardReaderTests: XCTestCase {
         }
     }
 
+    /// On a 21:9 or 32:9 screen the game keeps its interface 16:9 in the middle, so the cards sit closer
+    /// together as a share of the window.
+    func testReadsAPickerCentredOnAWiderScreen() async throws {
+        let picker = MockPicker.render(names: offer, size: size)
+        for (width, height) in [(2560, 1080), (3440, 1440)] {
+            let wide = try XCTUnwrap(Self.centred(picker, width: width, height: height))
+            let reading = await CardReader.read(wide, matcher: matcher)
+            XCTAssertEqual(names(reading), offer, "\(width)x\(height)")
+            XCTAssertEqual(reading?.cards.map(\.slot), [0, 1, 2], "\(width)x\(height)")
+        }
+    }
+
+    /// At 32:9 a centred picker puts the outer cards inside the middle slot's share of the window.
+    /// Where the game really draws them there is unknown, so the reader does not guess: it may miss
+    /// the outer cards, and it must not put a name in the wrong slot.
+    func testSuperWideScreenNeverPutsANameInTheWrongSlot() async throws {
+        let picker = MockPicker.render(names: offer, size: size)
+        let wide = try XCTUnwrap(Self.centred(picker, width: 3840, height: 1080))
+        let reading = await CardReader.read(wide, matcher: matcher)
+        for card in reading?.cards ?? [] {
+            let name = try XCTUnwrap(store.augment(id: card.augmentID)?.name)
+            XCTAssertEqual(offer.firstIndex(of: name), card.slot, name)
+        }
+    }
+
+    private static func centred(_ image: CGImage, width: Int, height: Int) -> CGImage? {
+        let info = CGImageAlphaInfo.premultipliedLast.rawValue
+        guard let context = CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: info
+        ) else { return nil }
+        context.setFillColor(CGColor(red: 0.05, green: 0.07, blue: 0.1, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        let inner = CGFloat(height) * CGFloat(image.width) / CGFloat(image.height)
+        context.draw(image, in: CGRect(x: (CGFloat(width) - inner) / 2, y: 0, width: inner, height: CGFloat(height)))
+        return context.makeImage()
+    }
+
+    /// A scaled Mac display captures at 1.5 or 1.6 pixels per point. There the two lines of a wrapped
+    /// name come back with heights up to 1.55 apart, which the old 1.5 limit refused to join.
+    func testJoinsAWrappedNameWhoseLinesDifferInHeight() async {
+        let offer = ["First-Aid Kit", "Dawnbringer's Resolve", "Mountain Soul"]
+        for scale in [CGFloat(1.5), 1.6] {
+            let image = MockPicker.render(.picker(names: offer), size: CGSize(width: 1440, height: 900), scale: scale)
+            let reading = await CardReader.read(image, matcher: matcher)
+            XCTAssertEqual(names(reading), offer, "scale \(scale)")
+        }
+        let upper = TextLine(text: "Dawnbringer's", box: CGRect(x: 0.4425, y: 0.3665, width: 0.115, height: 0.031))
+        let lower = TextLine(text: "Resolve", box: CGRect(x: 0.469, y: 0.401, width: 0.062, height: 0.02))
+        XCTAssertEqual(names(read(line("Deft", x: 0.26), upper, lower, line("RISE", x: 0.74))), ["Deft", "Dawnbringer's Resolve", "RISE"])
+    }
+
+    /// Body text under a title is much smaller than the title and must not be joined to it.
+    func testDoesNotJoinATitleToSmallTextUnderIt() {
+        let title = TextLine(text: "Jeweled", box: CGRect(x: 0.44, y: 0.3675, width: 0.12, height: 0.025))
+        let body = TextLine(text: "Gauntlet", box: CGRect(x: 0.46, y: 0.396, width: 0.08, height: 0.0125))
+        let reading = read(line("Deft", x: 0.26), title, body, line("RISE", x: 0.74))
+        XCTAssertEqual(names(reading), ["Deft", "RISE"])
+    }
+
+    /// Read whole, these three pickers each lose one title to the busy background ("RSE" for "RISE").
+    /// The second look at the one slot reads it.
+    func testSecondLookReadsATitleTheWholeFrameGarbled() async {
+        let offers = [
+            ["Dashing", "Dawnbringer's Resolve", "Deft"],
+            ["Holy Snowball", "Homeguard", "Icathia's Fall"],
+            ["RISE", "Ravenous Bind", "Recoil"],
+        ]
+        for offer in offers {
+            let image = MockPicker.render(.picker(names: offer), size: CGSize(width: 1024, height: 768), scale: 1.5)
+            let reading = await CardReader.read(image, matcher: matcher)
+            XCTAssertEqual(names(reading), offer)
+            XCTAssertEqual(reading?.cards.map(\.slot), [0, 1, 2])
+        }
+    }
+
+    func testSecondLookIsOnlyForAnOpenPickerWithANamelessSlot() throws {
+        let heading = TextLine(text: "Choose an Augment", box: CGRect(x: 0.4, y: 0.16, width: 0.2, height: 0.03))
+        let two = [heading, line("Deft", x: 0.26), line("RSE", x: 0.5, confidence: 0.5), line("Recoil", x: 0.74)]
+        XCTAssertEqual(CardReader.slotsToReadAgain(lines: two, found: CardReader.picker(in: two, matcher: matcher)), [1])
+        let three = [heading, line("Deft", x: 0.26), line("RISE", x: 0.5), line("Recoil", x: 0.74)]
+        XCTAssertEqual(CardReader.slotsToReadAgain(lines: three, found: CardReader.picker(in: three, matcher: matcher)), [])
+        XCTAssertEqual(CardReader.slotsToReadAgain(lines: [heading], found: nil), [0, 1, 2], "cards still fading in")
+        XCTAssertEqual(CardReader.slotsToReadAgain(lines: [line("Shop", x: 0.5)], found: nil), [], "not a picker")
+
+        let bands = (0..<WexiSlots.count).map(CardReader.slotBand)
+        for (slot, centre) in WexiSlots.centres.enumerated() {
+            XCTAssertTrue(bands[slot].contains(CGPoint(x: centre, y: WexiSlots.titleBand.midY)))
+            XCTAssertEqual(WexiSlots.slot(forX: bands[slot].midX), slot)
+        }
+        XCTAssertEqual(bands[0].maxX, bands[1].minX)
+        XCTAssertEqual(bands[1].maxX, bands[2].minX)
+    }
+
+    func testSecondLookReplacesOnlyItsSlotAndNeverLosesACard() throws {
+        let heading = TextLine(text: "Choose an Augment", box: CGRect(x: 0.4, y: 0.16, width: 0.2, height: 0.03))
+        let first = [heading, line("Deft", x: 0.26), line("RSE", x: 0.5, confidence: 0.5), line("Recoil", x: 0.74)]
+        let found = CardReader.picker(in: first, matcher: matcher)
+
+        let fixed = CardReader.replacing(first, slot: 1, with: [line("RISE", x: 0.5)])
+        XCTAssertEqual(fixed.map(\.text).sorted(), ["Choose an Augment", "Deft", "RISE", "Recoil"])
+        let again = CardReader.picker(in: fixed, matcher: matcher)
+        XCTAssertTrue(CardReader.reads(again, moreThan: found))
+        XCTAssertEqual(names(again?.reading), ["Deft", "RISE", "Recoil"])
+
+        // A line cut off by the side of the band could be the start of a longer name.
+        let band = CardReader.slotBand(1)
+        let cut = TextLine(text: "Stats!", box: CGRect(x: band.minX, y: 0.37, width: 0.06, height: 0.025))
+        XCTAssertEqual(CardReader.replacing(first, slot: 1, with: [cut]).map(\.text).sorted(), ["Choose an Augment", "Deft", "Recoil"])
+
+        XCTAssertFalse(CardReader.reads(found, moreThan: found), "the same cards are not more")
+        XCTAssertFalse(CardReader.reads(nil, moreThan: found))
+        let swapped = CardReader.picker(in: [heading, line("RISE", x: 0.26), line("Deft", x: 0.5), line("Recoil", x: 0.74)], matcher: matcher)
+        XCTAssertFalse(CardReader.reads(swapped, moreThan: found), "a card that changed slot was lost")
+    }
+
     func testReadsWrappedAndLookalikeNames() async {
         let offers = [
             ["Stats on Stats on Stats!", "Stats on Stats!", "Stats!"],

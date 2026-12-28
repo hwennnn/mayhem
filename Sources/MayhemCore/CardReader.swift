@@ -87,8 +87,17 @@ public enum CardReader {
 
     public static func readDetailed(_ image: CGImage, matcher: NameMatcher) async -> DetailedReading {
         let started = DispatchTime.now().uptimeNanoseconds
-        let lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: band)
-        let found = picker(in: lines, matcher: matcher)
+        var lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: band)
+        var found = picker(in: lines, matcher: matcher)
+        for slot in slotsToReadAgain(lines: lines, found: found) {
+            let closer = await recognise(image, customWords: matcher.names, band: slotBand(slot))
+            let candidate = replacing(lines, slot: slot, with: closer)
+            let again = picker(in: candidate, matcher: matcher)
+            if reads(again, moreThan: found) {
+                lines = candidate
+                found = again
+            }
+        }
         var reading = found?.reading
         reading?.prints = SlotPrint.prints(of: image)
         return DetailedReading(
@@ -129,6 +138,53 @@ public enum CardReader {
                 continuation.resume(returning: lines)
             }
         }
+    }
+
+    // MARK: Second look
+    //
+    // Reading the whole window at once sometimes garbles or drops one title over a busy background.
+    // The same pixels read alone, one slot at a time, come back clean. The second look runs only while
+    // the picker is open and a slot gave no name, and its result goes through the same row rules.
+
+    /// Slots that gave no name although the picker is open.
+    static func slotsToReadAgain(lines: [TextLine], found: Found?) -> [Int] {
+        guard let found else {
+            let heading = lines.contains { WexiSlots.isHeading($0.text, midY: $0.box.midY) }
+            return heading ? Array(0..<WexiSlots.count) : []
+        }
+        return found.reading.slots.indices.filter { index in
+            if case .matched = found.reading.slots[index] { return false }
+            return true
+        }
+    }
+
+    /// One slot's column across, the title band down.
+    static func slotBand(_ slot: Int) -> CGRect {
+        let range = WexiSlots.horizontalRange
+        let edges: [CGFloat] = [range.lowerBound] + WexiSlots.boundaries + [range.upperBound]
+        let band = WexiSlots.titleBand
+        return CGRect(x: edges[slot], y: band.minY, width: edges[slot + 1] - edges[slot], height: band.height)
+    }
+
+    /// `lines` with one slot's title lines swapped for a closer reading of that slot.
+    /// A closer line that touches the side of its band may be cut short, so it is left out.
+    static func replacing(_ lines: [TextLine], slot: Int, with closer: [TextLine]) -> [TextLine] {
+        let band = slotBand(slot)
+        let margin = band.width * 0.02
+        let whole = closer.filter { $0.box.minX > band.minX + margin && $0.box.maxX < band.maxX - margin }
+        let kept = lines.filter { !band.contains(CGPoint(x: $0.box.midX, y: $0.box.midY)) }
+        return kept + whole
+    }
+
+    /// True when `again` names more cards than `found` and loses none of them.
+    static func reads(_ again: Found?, moreThan found: Found?) -> Bool {
+        guard let again else { return false }
+        let before = found?.reading.cards ?? []
+        let after = again.reading.cards
+        let kept = before.allSatisfy { card in
+            after.contains { $0.augmentID == card.augmentID && $0.slot == card.slot }
+        }
+        return kept && after.count > before.count
     }
 
     struct Found: Equatable {
@@ -196,12 +252,16 @@ public enum CardReader {
         return chains
     }
 
+    static let wrapHeightRatio: CGFloat = 1.8
+
     private static func wraps(_ upper: CGRect, into lower: CGRect) -> Bool {
         let gap = lower.minY - upper.maxY
         let lineHeight = min(upper.height, lower.height)
         let overlap = min(upper.maxX, lower.maxX) - max(upper.minX, lower.minX)
+        // A line with letters below the baseline ("Dawnbringer's") comes back up to 1.55 times as tall as
+        // one without ("Resolve") at display scales of 1.5 and 1.6. Body text under a title is smaller still.
         return gap > -lineHeight * 0.3 && gap < lineHeight * 0.9
-            && max(upper.height, lower.height) < lineHeight * 1.5
+            && max(upper.height, lower.height) < lineHeight * wrapHeightRatio
             && overlap > 0 && abs(upper.midX - lower.midX) < max(upper.width, lower.width) * 0.5
     }
 }

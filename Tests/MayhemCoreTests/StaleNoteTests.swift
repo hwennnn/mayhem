@@ -143,4 +143,39 @@ final class StaleNoteTests: XCTestCase {
         let two = tracker.reading(reading(next, exact: false, changed), generation: capture(tracker.tick(now: now)), now: now + 0.05)
         XCTAssertEqual(two.offer?.augmentIDs, ["a", "d", "c"])
     }
+
+    /// Cards in the game glow and shimmer. A small brightness drift over the whole title must not
+    /// count as a new card, or a single missed reading would drop a note that is still right.
+    func testShimmerIsNotAChangedCard() throws {
+        let image = MockPicker.render(.picker(names: offer), size: size)
+        let before = SlotPrint.prints(of: image)
+        for drift in [-16, -8, 8, 16] {
+            let after = SlotPrint.prints(of: try XCTUnwrap(Self.shifted(image, by: drift)))
+            for slot in 0..<WexiSlots.count {
+                XCTAssertEqual(before[slot]?.differs(from: after[slot]!), false, "drift \(drift), slot \(slot)")
+            }
+        }
+        var stable = StableCards()
+        _ = stable.observe(full(["a", "b", "c"]), exactTriple: true, prints: before)
+        let glow = SlotPrint.prints(of: try XCTUnwrap(Self.shifted(image, by: 16)))
+        let dropout: [SlotReading] = [.matched(card("a", 0)), .empty, .matched(card("c", 2))]
+        XCTAssertEqual(stable.observe(dropout, exactTriple: false, prints: glow).count, 3)
+    }
+
+    /// The same picture, every pixel brighter or darker by `amount` of 255.
+    private static func shifted(_ image: CGImage, by amount: Int) -> CGImage? {
+        let space = CGColorSpaceCreateDeviceRGB()
+        let info = CGImageAlphaInfo.premultipliedLast.rawValue
+        guard let context = CGContext(
+            data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: info
+        ) else { return nil }
+        let whole = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        context.draw(image, in: whole)
+        context.setBlendMode(amount > 0 ? .plusLighter : .plusDarker)
+        let level = CGFloat(abs(amount)) / 255
+        let grey = amount > 0 ? level : 1 - level
+        context.setFillColor(CGColor(red: grey, green: grey, blue: grey, alpha: 1))
+        context.fill(whole)
+        return context.makeImage()
+    }
 }

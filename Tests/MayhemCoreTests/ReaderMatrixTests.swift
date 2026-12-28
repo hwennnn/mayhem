@@ -169,6 +169,41 @@ final class ReaderMatrixTests: XCTestCase {
         return label.padding(toLength: width, withPad: " ", startingAt: 0)
             + zip(values, widths).map { String($0).leftPadded(to: $1) }.joined(separator: " ")
     }
+
+    /// Every augment name, three to a picker, at the in-between scales a scaled Mac display captures at.
+    /// A name that wraps onto two lines is the hard case: its two lines come back with different heights.
+    func testEveryNameAtInBetweenScales() async throws {
+        let store = try ContentStore.bundled()
+        let matcher = NameMatcher(augments: store.augments)
+        let names = store.augments.filter { !$0.variantOnly && !$0.name.isEmpty }.map(\.name).sorted()
+        let offers: [[String]] = stride(from: 0, to: names.count - 2, by: 3).map { Array(names[$0..<$0 + 3]) }
+        let sizes: [CGSize] = [CGSize(width: 1440, height: 900), CGSize(width: 1280, height: 720), CGSize(width: 1024, height: 768)]
+        let scales: [CGFloat] = [1.5, 1.6]
+        var missed: [String] = []
+        var wrong: [String] = []
+        var pickers = 0
+        for size in sizes {
+            for scale in scales {
+                for offer in offers {
+                    let image = MockPicker.render(.picker(names: offer), size: size, scale: scale)
+                    let reading = await CardReader.read(image, matcher: matcher)
+                    let read: [String] = (reading?.cards ?? []).compactMap { store.augment(id: $0.augmentID)?.name }
+                    pickers += 1
+                    let label = "\(Int(size.width))x\(Int(size.height))@\(scale)"
+                    for name in read where !offer.contains(name) {
+                        wrong.append("\(label) \(name)")
+                    }
+                    for name in offer where !read.contains(name) {
+                        missed.append("\(label) \(name)")
+                    }
+                }
+            }
+        }
+        print("in-between scales: \(pickers) pickers, \(missed.count) names missed, \(wrong.count) wrong")
+        print(missed.joined(separator: "\n"))
+        XCTAssertEqual(wrong, [])
+        XCTAssertEqual(missed, [])
+    }
 }
 
 private extension String {
