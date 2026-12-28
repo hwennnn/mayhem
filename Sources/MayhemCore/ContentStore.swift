@@ -173,6 +173,14 @@ public final class ContentStore: Sendable {
         championsByKey[Self.championKey(name)]
     }
 
+    /// The name to look this player's champion up by. `championName` follows the client's language and
+    /// `rawChampionName` does not, so whichever one has notes wins, the language-independent one first.
+    public func championName(of snapshot: GameSnapshot?) -> String? {
+        guard let snapshot else { return nil }
+        let names = [snapshot.rawChampionName, snapshot.championName].filter { !$0.isEmpty }
+        return names.first { champion(named: $0) != nil } ?? names.last
+    }
+
     func pairNote(championID: String, augmentID: String) -> (note: String, kind: NoteKind?)? {
         pairNotes[Self.pairKey(championID, augmentID)].map { ($0.note, $0.kind.flatMap(NoteKind.init(rawValue:))) }
     }

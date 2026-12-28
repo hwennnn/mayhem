@@ -320,7 +320,7 @@ struct OverlayContent: Equatable {
             frame: frame,
             windowLayer: state.windowLayer,
             slots: slots,
-            champion: champion(named: AppState.champion(of: state.snapshot), store: store),
+            champion: champion(named: store.championName(of: state.snapshot), store: store),
             builds: notes.builds.prefix(NoteEngine.maxBuilds).map { build($0, store: store) },
             simulation: state.simulation
         )
