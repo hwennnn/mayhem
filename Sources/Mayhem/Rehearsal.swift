@@ -1,0 +1,574 @@
+import AppKit
+import Darwin
+import MayhemCore
+
+/// What `--rehearse` writes with `--report`. Nothing in it comes from a real game or a real screen.
+struct RehearsalReport: Codable, Equatable {
+    struct Check: Codable, Equatable {
+        var section: String
+        var line: Int
+        var step: String
+        var passed: Bool
+        var problems: [String]
+        var phase: String
+        var overlayVisible: Bool
+        var shown: [String?]
+        var onStage: [String?]
+        var frameMatchesStage: Bool
+        var appActive: Bool
+        var overlayIsKey: Bool
+        var frontmostIsMayhem: Bool
+        var clicksPassThrough: Bool
+        var hitTest: String
+        var latencyMs: Int?
+        var cpuPercent: Double
+        var memoryMB: Double
+    }
+
+    struct Latency: Codable, Equatable {
+        var kind: String
+        var count: Int
+        var medianMs: Int
+        var worstMs: Int
+    }
+
+    var seed: UInt64
+    var champions: [String]
+    var capture: String
+    var realCaptureExercised: Bool
+    var screenRecordingGranted: Bool
+    var endpoint: String
+    var skippedSizes: [String]
+    var checks: [Check]
+    var latencies: [Latency]
+    var readMs: Latency
+    var probeIntervalMs: Latency
+    var captures: Int
+    var readingsApplied: Int
+    var staleReadingsDiscarded: Int
+    var partialReads: Int
+    var missedCards: Int
+    var falsePositives: Int
+    var wrongOrStaleNotes: Int
+    var frontmostChanges: Int
+    var cpuPercentAverage: Double
+    var cpuPercentWorst: Double
+    var memoryMBWorst: Double
+    var seconds: Double
+    var failures: [String]
+    var diagnostics: String
+
+    var passed: Bool { failures.isEmpty }
+
+    static func latency(_ kind: String, _ values: [Int]) -> Latency {
+        let sorted = values.sorted()
+        return Latency(kind: kind, count: sorted.count, medianMs: sorted.isEmpty ? 0 : sorted[sorted.count / 2], worstMs: sorted.last ?? 0)
+    }
+
+    /// The short table printed at the end of a run.
+    var summary: String {
+        func pad(_ text: String, _ width: Int) -> String {
+            text.count >= width ? text : text + String(repeating: " ", count: width - text.count)
+        }
+        var lines = ["Mayhem rehearsal: \(checks.filter(\.passed).count) of \(checks.count) checks passed in \(Int(seconds)) s"]
+        lines.append("frames: \(capture)")
+        lines.append("champions: \(champions.joined(separator: ", "))   seed: \(seed)")
+        if !skippedSizes.isEmpty {
+            lines.append("sizes skipped (screen too small): \(skippedSizes.joined(separator: ", "))")
+        }
+        lines.append("")
+        lines.append(pad("section", 52) + pad("checks", 8) + "result")
+        var order: [String] = []
+        for check in checks where !order.contains(check.section) {
+            order.append(check.section)
+        }
+        for section in order {
+            let group = checks.filter { $0.section == section }
+            lines.append(pad(section, 52) + pad("\(group.count)", 8) + (group.allSatisfy(\.passed) ? "pass" : "FAIL"))
+        }
+        lines.append("")
+        lines.append(pad("measure", 34) + pad("count", 8) + pad("median", 10) + "worst")
+        for row in latencies + [readMs, probeIntervalMs] {
+            lines.append(pad(row.kind, 34) + pad("\(row.count)", 8) + pad("\(row.medianMs) ms", 10) + "\(row.worstMs) ms")
+        }
+        lines.append("")
+        lines.append("captures \(captures), readings applied \(readingsApplied), stale readings discarded \(staleReadingsDiscarded)")
+        lines.append("partial reads \(partialReads), missed cards \(missedCards), false positives \(falsePositives), wrong or stale notes \(wrongOrStaleNotes)")
+        lines.append(String(format: "cpu average %.1f%%, worst %.1f%%; memory worst %.0f MB; frontmost app changes %d", cpuPercentAverage, cpuPercentWorst, memoryMBWorst, frontmostChanges))
+        if !failures.isEmpty {
+            lines.append("")
+            lines.append("failures:")
+            lines += failures.map { "  " + $0 }
+        }
+        return lines.joined(separator: "\n") + "\n"
+    }
+}
+
+/// CPU time and memory of this process, for the rehearsal's own measurements.
+enum ProcessUsage {
+    static func cpuSeconds() -> Double {
+        var usage = rusage()
+        getrusage(RUSAGE_SELF, &usage)
+        func seconds(_ time: timeval) -> Double { Double(time.tv_sec) + Double(time.tv_usec) / 1_000_000 }
+        return seconds(usage.ru_utime) + seconds(usage.ru_stime)
+    }
+
+    static func memoryMB() -> Double {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        return result == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : 0
+    }
+}
+
+/// Small repeatable generator so a run can be replayed with `--seed`.
+struct SeededGenerator: RandomNumberGenerator {
+    private var state: UInt64
+
+    init(seed: UInt64) {
+        state = seed
+    }
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+}
+
+enum RehearsalCast {
+    /// Champions and augment names for one run: `c1`..., `a1`... Champions with notes and augments with notes come first.
+    static func variables(store: ContentStore, seed: UInt64) -> [String: String] {
+        var generator = SeededGenerator(seed: seed)
+        func pick(_ preferred: [String], _ others: [String], _ count: Int) -> [String] {
+            Array((preferred.shuffled(using: &generator) + others.shuffled(using: &generator)).prefix(count))
+        }
+        let champions = pick(
+            store.champions.filter(\.hasProfile).map(\.name), store.champions.filter { !$0.hasProfile }.map(\.name),
+            RehearsalScript.champions
+        )
+        let usable = store.augments.filter { !$0.variantOnly }
+        let augments = pick(
+            usable.filter { $0.effect != nil }.map(\.name), usable.filter { $0.effect == nil }.map(\.name),
+            RehearsalScript.augments
+        )
+        var variables: [String: String] = [:]
+        for (index, name) in champions.enumerated() {
+            variables["c\(index + 1)"] = name.replacingOccurrences(of: " ", with: "_")
+        }
+        for (index, name) in augments.enumerated() {
+            variables["a\(index + 1)"] = name
+        }
+        return variables
+    }
+}
+
+/// Runs a scenario against the real app loop: the fake Live Client server answers the production
+/// client, the stage stands in for the game window, and every step is checked and timed.
+@MainActor
+final class Rehearsal {
+    private let model: AppModel
+    private let overlay: OverlayController
+    private let stage: Stage
+    private let server: FakeLiveServer
+    private let scenario: Scenario
+    private let seed: UInt64
+    private let champions: [String]
+    private let realCapture: Bool
+
+    private var section = ""
+    private var game: FakeGame?
+    private var checks: [RehearsalReport.Check] = []
+    private var failures: [String] = []
+    private var skippedSizes: [String] = []
+
+    // What the stage shows, as the overlay should show it: one augment id per slot, or nil for "nothing".
+    private var truth: [String?]?
+    private var previousTruth: [String?]?
+    private var truthChangedAt: TimeInterval = 0
+    private var freshReadings = 0
+    private var lateReadingPending = false
+    private var holdNext: TimeInterval = 0
+    private var heldGeneration: Int?
+
+    private var changeAt: TimeInterval?
+    private var lastOverlayChange: (at: TimeInterval, kind: String)?
+    private var shownBefore: (slots: [String?], frame: CGRect)?
+    private var latencies: [String: [Int]] = [:]
+    private var partialReads = 0
+    private var falsePositives = 0
+    private var wrongNotes = 0
+    private var frontmostChanges = 0
+    private var lastFrontmost: pid_t?
+    private var cpuSamples: [Double] = []
+    private var memoryWorst = 0.0
+    private var lastCPU = (at: 0.0, seconds: 0.0)
+
+    init(model: AppModel, overlay: OverlayController, stage: Stage, server: FakeLiveServer, scenario: Scenario,
+         seed: UInt64, champions: [String], realCapture: Bool) {
+        self.model = model
+        self.overlay = overlay
+        self.stage = stage
+        self.server = server
+        self.scenario = scenario
+        self.seed = seed
+        self.champions = champions
+        self.realCapture = realCapture
+    }
+
+    /// A real capture can still return the window's previous picture for a moment after it redraws.
+    static let realCaptureLag: TimeInterval = 0.7
+
+    private var now: TimeInterval { model.now }
+
+    func run() async -> RehearsalReport {
+        let started = now
+        lastCPU = (now, ProcessUsage.cpuSeconds())
+        lastFrontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        overlay.onChange = { [weak self] content in self?.overlayChanged(content) }
+        model.probe.holdReading = { [weak self] generation in self?.hold(generation) ?? 0 }
+        model.probe.onCaptured = { [weak self] generation in self?.captured(generation) }
+        model.probe.onApplied = { [weak self] startedAt in self?.readingApplied(captureStartedAt: startedAt) }
+
+        var skipping = false
+        for line in scenario.lines {
+            if case .size = line.step {
+                skipping = false
+            } else if skipping {
+                continue
+            }
+            switch line.step {
+            case .section(let name):
+                section = name
+            case .size(let size, let optional):
+                if stage.resize(to: size) {
+                    changeAt = now
+                } else if optional {
+                    skipping = true
+                    skippedSizes.append("\(Int(size.width))x\(Int(size.height))")
+                } else {
+                    fail(line, "the screen is too small for \(Int(size.width))x\(Int(size.height))")
+                    skipping = true
+                }
+            case .move(let offset):
+                stage.move(by: offset)
+                changeAt = now
+            case .api(let api):
+                answer(api, line)
+                changeAt = now
+            case .scene(let scene):
+                await show(scene, line)
+            case .delayReading(let seconds):
+                holdNext = seconds
+                heldGeneration = nil
+            case .permission(let missing):
+                model.permissionOverride = missing ? .missing : nil
+                changeAt = now
+            case .front(let front):
+                stage.front = front
+                // Stands in for the workspace telling the app that another app came forward.
+                model.surroundingsChanged()
+                changeAt = now
+            case .wait(let seconds):
+                try? await Task.sleep(for: .seconds(seconds))
+            case .expect(let expectation):
+                await check(expectation, line)
+            }
+        }
+
+        overlay.onChange = nil
+        model.probe.holdReading = nil
+        model.probe.onCaptured = nil
+        model.probe.onApplied = nil
+
+        let starts = model.probe.captureStarts
+        let intervals = zip(starts.dropFirst(), starts).map { Int(($0 - $1) * 1000) }.filter { $0 < 900 }
+        let missed = checks.reduce(0) { total, check in
+            total + (check.overlayVisible ? zip(check.shown, check.onStage).filter { $0 == nil && $1 != nil }.count : 0)
+        }
+        return RehearsalReport(
+            seed: seed,
+            champions: champions,
+            capture: realCapture
+                ? "real ScreenCaptureKit capture of the stage window"
+                : "drawn in memory and injected; real capture NOT exercised (Screen Recording not granted to this build)",
+            realCaptureExercised: realCapture,
+            screenRecordingGranted: ScreenCapture.permission == .granted,
+            endpoint: "http://127.0.0.1:\(server.port)",
+            skippedSizes: skippedSizes,
+            checks: checks,
+            latencies: latencies.keys.sorted().map { RehearsalReport.latency($0, latencies[$0] ?? []) },
+            readMs: RehearsalReport.latency("card reading (OCR)", model.probe.readTimes),
+            probeIntervalMs: RehearsalReport.latency("probe interval while cards show", intervals),
+            captures: model.probe.captures,
+            readingsApplied: model.probe.applied,
+            staleReadingsDiscarded: model.probe.discarded,
+            partialReads: partialReads,
+            missedCards: missed,
+            falsePositives: falsePositives,
+            wrongOrStaleNotes: wrongNotes,
+            frontmostChanges: frontmostChanges,
+            cpuPercentAverage: cpuSamples.isEmpty ? 0 : cpuSamples.reduce(0, +) / Double(cpuSamples.count),
+            cpuPercentWorst: cpuSamples.max() ?? 0,
+            memoryMBWorst: memoryWorst,
+            seconds: now - started,
+            failures: failures,
+            diagnostics: model.log.report()
+        )
+    }
+
+    // MARK: Steps
+
+    private func fail(_ line: Scenario.Line, _ message: String) {
+        failures.append("line \(line.number) (\(section)): \(message)")
+    }
+
+    private func answer(_ api: ScenarioStep.API, _ line: Scenario.Line) {
+        let next: FakeAnswer
+        switch api {
+        case .refuse: next = .refuse
+        case .timeout: next = .timeout
+        case .malformed: next = .malformed
+        case .http(let status): next = .http(status)
+        case .game(let champion, let level, let mode):
+            game = FakeGame(champion: champion, level: level, mode: mode, baseTime: 0, startedAt: now)
+            next = .game(game!)
+        case .level(let level):
+            game?.level = level
+            guard let game else { return fail(line, "no game is running") }
+            next = .game(game)
+        case .resume:
+            guard let game else { return fail(line, "no game is running") }
+            next = .game(game)
+        }
+        do {
+            try server.set(next)
+        } catch {
+            fail(line, "the fake Live Client server could not switch: \(error)")
+        }
+    }
+
+    private func id(_ name: String, _ line: Scenario.Line) -> String? {
+        let augment = model.store.augments.first { $0.name == name }
+        if augment == nil {
+            fail(line, "no augment is called \"\(name)\"")
+        }
+        return augment?.id
+    }
+
+    private func show(_ scene: ScenarioStep.Scene, _ line: Scenario.Line) async {
+        if holdNext > 0 {
+            // Wait until the reading that will be held back has taken its picture of the old cards.
+            let deadline = now + 4
+            while heldGeneration == nil, now < deadline {
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+            if heldGeneration == nil {
+                fail(line, "no capture happened to hold back")
+            }
+            lateReadingPending = true
+        }
+
+        let mock: MockPicker.Scene
+        let next: [String?]?
+        switch scene {
+        case .picker(let names):
+            mock = .picker(names: names)
+            next = names.map { id($0, line) }
+        case .unreadable(let index, let names):
+            mock = .pickerUnreadable(names: names, unreadable: index)
+            next = names.enumerated().map { $0.offset == index ? nil : id($0.element, line) }
+        case .shop:
+            mock = .shop(items: Array(model.store.items.prefix(30)))
+            next = nil
+        case .combat:
+            mock = .combat
+            next = nil
+        case .scoreboard(let sentence, let stacked):
+            mock = .scoreboard(sentenceAugment: sentence, stacked: stacked)
+            next = nil
+        }
+        stage.show(mock)
+        previousTruth = truth
+        truth = next
+        truthChangedAt = now
+        freshReadings = 0
+        changeAt = now
+    }
+
+    // MARK: Watching the overlay
+
+    private func hold(_ generation: Int) -> TimeInterval {
+        generation == heldGeneration ? holdNext : 0
+    }
+
+    private func captured(_ generation: Int) {
+        if holdNext > 0, heldGeneration == nil {
+            heldGeneration = generation
+        }
+    }
+
+    private static func agrees(_ shown: [String?], with stage: [String?]?) -> Bool {
+        guard let stage, shown.count == stage.count else { return false }
+        return zip(shown, stage).allSatisfy { $0 == nil || $0 == $1 }
+    }
+
+    /// Readings whose picture was taken after the stage changed, that the overlay may still lag behind.
+    private var staleAllowance: Int {
+        truth == nil ? SessionTracker.negativesToHide : 1
+    }
+
+    private func judge(_ shown: [String?], after event: String) {
+        if Self.agrees(shown, with: truth) { return }
+        let age = now - truthChangedAt
+        let limit = lateReadingPending ? SessionTracker.captureWatchdog + 3 : 3
+        if Self.agrees(shown, with: previousTruth), freshReadings < staleAllowance, age < limit { return }
+        wrongNotes += 1
+        if truth == nil {
+            falsePositives += 1
+        }
+        let shownText = shown.map { $0 ?? "-" }.joined(separator: ", ")
+        let stageText = truth.map { $0.map { $0 ?? "-" }.joined(separator: ", ") } ?? "nothing"
+        failures.append("\(section): after \(event) the overlay showed [\(shownText)] while the stage showed [\(stageText)] (\(Int(age * 1000)) ms after the stage changed, \(freshReadings) fresh readings applied)")
+    }
+
+    private func overlayChanged(_ content: OverlayContent?) {
+        let slots = content?.slots.map { $0?.augmentID }
+        let kind: String
+        switch (shownBefore, content) {
+        case (nil, nil): return
+        case (nil, _?): kind = "offer appears"
+        case (_?, nil): kind = "notes hide"
+        case let (before?, now?):
+            kind = before.slots != slots! ? (lateReadingPending ? "cards change (late reading held back)" : "cards change") : (before.frame != now.frame ? "window move or resize followed" : "same")
+        }
+        shownBefore = content.map { (slots!, $0.frame) }
+        lastOverlayChange = (now, kind)
+        if let slots {
+            judge(slots, after: "an overlay update")
+            if Self.agrees(slots, with: truth), slots != truth! {
+                partialReads += 1
+            }
+        }
+    }
+
+    private func readingApplied(captureStartedAt: TimeInterval) {
+        guard captureStartedAt > truthChangedAt + (realCapture ? Self.realCaptureLag : 0) else {
+            if lateReadingPending, holdNext > 0 {
+                // The held-back reading of the old cards has now arrived, after a newer one.
+                lateReadingPending = false
+                holdNext = 0
+                heldGeneration = nil
+            }
+            return
+        }
+        freshReadings += 1
+        if freshReadings >= staleAllowance, let content = overlay.content {
+            judge(content.slots.map { $0?.augmentID }, after: "a fresh reading")
+        }
+    }
+
+    // MARK: Checks
+
+    private func problems(_ expectation: ScenarioStep.Expectation) -> [String] {
+        var problems: [String] = []
+        let content = overlay.content
+        if let phase = expectation.phase, model.state.phase != phase {
+            problems.append("phase is \(model.state.phase.rawValue), expected \(phase.rawValue)")
+        }
+        if expectation.overlayShown != (content != nil) {
+            problems.append(expectation.overlayShown ? "overlay is hidden, expected shown" : "overlay is shown, expected hidden")
+        }
+        if overlay.panel.isVisible != (content != nil) {
+            problems.append("overlay window visibility does not match its content")
+        }
+        if expectation.overlayShown, let content {
+            let shown = content.slots.map { $0?.augmentID }
+            if shown != truth ?? [] {
+                problems.append("overlay slots do not match the stage")
+            }
+            if overlay.panel.frame != stage.window.frame {
+                problems.append("overlay frame \(overlay.panel.frame) is not the stage frame \(stage.window.frame)")
+            }
+            if let champion = expectation.champion, content.champion?.name != champion {
+                problems.append("overlay champion is \(content.champion?.name ?? "none"), expected \(champion)")
+            }
+            if !content.simulation {
+                problems.append("overlay is not marked SIMULATION")
+            }
+        }
+        return problems
+    }
+
+    private func check(_ expectation: ScenarioStep.Expectation, _ line: Scenario.Line) async {
+        let began = now
+        var found = problems(expectation)
+        while !found.isEmpty, now - began < expectation.within {
+            try? await Task.sleep(for: .milliseconds(15))
+            found = problems(expectation)
+        }
+        var latency: Int?
+        if found.isEmpty, let changeAt, let change = lastOverlayChange, change.at >= changeAt, change.kind != "same" {
+            latency = Int((change.at - changeAt) * 1000)
+            latencies[change.kind, default: []].append(latency!)
+        }
+        changeAt = nil
+
+        let holdUntil = now + expectation.hold
+        while found.isEmpty, now < holdUntil {
+            try? await Task.sleep(for: .milliseconds(50))
+            found = problems(expectation).map { "\($0) (during the \(Int(expectation.hold)) s hold)" }
+        }
+
+        // The app must stay out of the way: never active, never key, clicks go to the game.
+        let content = overlay.content
+        let frontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        if frontmost != lastFrontmost {
+            frontmostChanges += 1
+            lastFrontmost = frontmost
+        }
+        let frontmostIsMayhem = frontmost == ProcessInfo.processInfo.processIdentifier
+        let overlayIsKey = NSApp.keyWindow === overlay.panel || overlay.panel.isKeyWindow
+        var hit = "not checked"
+        if let content, let slot = content.slots.firstIndex(where: { $0 != nil }) {
+            let band = BandLayout.make(window: content.frame.size)
+            let point = CGPoint(
+                x: content.frame.minX + band.columnMinXs[slot] + band.columnWidth / 2,
+                y: content.frame.maxY - band.frame.height / 2
+            )
+            let number = NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0)
+            hit = number == stage.window.windowNumber ? "stage" : (number == overlay.panel.windowNumber ? "overlay" : "another window")
+            if hit == "overlay" { found.append("a click on a note would land on the overlay") }
+        }
+        if NSApp.isActive { found.append("Mayhem became the active app") }
+        if overlayIsKey { found.append("the overlay became the key window") }
+        if frontmostIsMayhem { found.append("Mayhem became the frontmost app") }
+        if !overlay.panel.ignoresMouseEvents { found.append("the overlay takes mouse events") }
+
+        let cpu = ProcessUsage.cpuSeconds()
+        let percent = (cpu - lastCPU.seconds) / max(now - lastCPU.at, 0.001) * 100
+        lastCPU = (now, cpu)
+        cpuSamples.append(percent)
+        let memory = ProcessUsage.memoryMB()
+        memoryWorst = max(memoryWorst, memory)
+
+        checks.append(RehearsalReport.Check(
+            section: section, line: line.number, step: line.text, passed: found.isEmpty, problems: found,
+            phase: model.state.phase.rawValue, overlayVisible: content != nil,
+            shown: content?.slots.map { $0?.augmentID } ?? [], onStage: truth ?? [],
+            frameMatchesStage: content == nil || overlay.panel.frame == stage.window.frame,
+            appActive: NSApp.isActive, overlayIsKey: overlayIsKey, frontmostIsMayhem: frontmostIsMayhem,
+            clicksPassThrough: overlay.panel.ignoresMouseEvents, hitTest: hit,
+            latencyMs: latency, cpuPercent: percent, memoryMB: memory
+        ))
+        for problem in found {
+            fail(line, problem)
+        }
+    }
+}

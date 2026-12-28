@@ -1,0 +1,155 @@
+import CoreGraphics
+import XCTest
+@testable import Mayhem
+@testable import MayhemCore
+
+final class StateTests: XCTestCase {
+    private var store: ContentStore!
+    private let frame = CGRect(x: 0, y: 0, width: 1280, height: 720)
+    private let ahri = GameSnapshot(gameMode: "KIWI", gameTime: 10, championName: "Ahri", rawChampionName: "", level: 3, items: [])
+    private let ids = ["ARAM_JeweledGauntlet", "ARAM_Eureka", "ARAM_MysticPunch"]
+
+    override func setUpWithError() throws {
+        store = try ContentStore.bundled()
+    }
+
+    private func card(_ id: String, at centre: CGFloat) -> ReadCard {
+        ReadCard(augmentID: id, box: CGRect(x: centre - 0.07, y: 0.4, width: 0.14, height: 0.04))
+    }
+
+    private func picker(_ cards: [ReadCard], snapshot: GameSnapshot? = nil) -> AppState {
+        let snapshot = snapshot ?? ahri
+        var state = AppState()
+        state.phase = .picker
+        state.snapshot = snapshot
+        state.offer = SessionTracker.Offer(cards: cards, unreadSlots: SessionTracker.slots - cards.count)
+        state.notes = NoteEngine(store: store).notes(champion: snapshot.championName, augmentIDs: cards.map(\.augmentID))
+        state.windowFrame = frame
+        state.gameFront = true
+        return state
+    }
+
+    private var threeCards: [ReadCard] {
+        [card(ids[0], at: 0.285), card(ids[1], at: 0.5), card(ids[2], at: 0.715)]
+    }
+
+    private func content(_ state: AppState) -> OverlayContent? {
+        OverlayContent.make(state: state, store: store)
+    }
+
+    func testStatusLines() {
+        var state = AppState()
+        XCTAssertEqual(StatusLine.text(for: state), "No game")
+        state.phase = .loading
+        XCTAssertEqual(StatusLine.text(for: state), "Loading")
+        state.phase = .inGame
+        state.snapshot = ahri
+        XCTAssertEqual(StatusLine.text(for: state), "In game: Ahri level 3, mode KIWI")
+        XCTAssertEqual(StatusLine.text(for: picker(threeCards)), "Picker read: Jeweled Gauntlet, Eureka, Mystic Punch")
+        state.simulation = true
+        XCTAssertEqual(StatusLine.text(for: state), "Simulation. In game: Ahri level 3, mode KIWI")
+    }
+
+    func testOverlayShowsOneNotePerSlotInScreenOrder() throws {
+        let shown = try XCTUnwrap(content(picker(threeCards)))
+        XCTAssertEqual(shown.slots.map { $0?.augmentID }, ids)
+        XCTAssertEqual(shown.slots.map { $0?.title }, ["Jeweled Gauntlet", "Eureka", "Mystic Punch"])
+        XCTAssertEqual(shown.unreadSlots, 0)
+        XCTAssertEqual(shown.champion?.name, "Ahri")
+        XCTAssertEqual(shown.champion?.id, "Ahri")
+        XCTAssertEqual(shown.champion?.role, "Ranged magic burst")
+        XCTAssertEqual(shown.frame, frame)
+        XCTAssertFalse(shown.simulation)
+    }
+
+    func testOverlayIsHiddenUnlessThePickerIsInFront() {
+        var state = picker(threeCards)
+        XCTAssertNotNil(content(state))
+        state.gameFront = false
+        XCTAssertNil(content(state), "another app is in front")
+        state.gameFront = true
+        state.overlayHidden = true
+        XCTAssertNil(content(state), "hidden from the menu")
+        state.overlayHidden = false
+        state.windowFrame = nil
+        XCTAssertNil(content(state), "no window to sit on")
+        state.windowFrame = frame
+        state.phase = .inGame
+        XCTAssertNil(content(state), "no picker")
+    }
+
+    func testOverlayDoesNotChangeWhenOnlyGameTimeMoves() {
+        let later = GameSnapshot(gameMode: "KIWI", gameTime: 12, championName: "Ahri", rawChampionName: "", level: 3, items: [])
+        XCTAssertEqual(content(picker(threeCards)), content(picker(threeCards, snapshot: later)))
+    }
+
+    func testOverlayDoesNotChangeWhenTheReaderBoxesJitter() {
+        let jittered = [card(ids[0], at: 0.279), card(ids[1], at: 0.504), card(ids[2], at: 0.72)]
+        XCTAssertEqual(content(picker(threeCards)), content(picker(jittered)))
+    }
+
+    func testUnreadCardLeavesItsSlotEmpty() throws {
+        let shown = try XCTUnwrap(content(picker([threeCards[0], threeCards[2]])))
+        XCTAssertEqual(shown.slots.map { $0?.augmentID }, [ids[0], nil, ids[2]])
+        XCTAssertEqual(shown.unreadSlots, 1)
+    }
+
+    func testCardWithoutEffectShowsNoFitLines() throws {
+        let bare = try XCTUnwrap(store.augments.first { $0.effect == nil })
+        let shown = try XCTUnwrap(content(picker([card(bare.id, at: 0.26), threeCards[1]])))
+        XCTAssertEqual(shown.slots[0]?.title, bare.name)
+        XCTAssertNil(shown.slots[0]?.effect)
+        XCTAssertNil(shown.slots[0]?.fit)
+        XCTAssertNil(shown.slots[0]?.fitLabel)
+    }
+
+    func testEveryCardHasTheSameStructureAndAPlainFitLabel() throws {
+        let shown = try XCTUnwrap(content(picker(threeCards)))
+        for card in shown.slots.compactMap({ $0 }) {
+            XCTAssertNotNil(card.effect, card.title)
+            if let label = card.fitLabel {
+                XCTAssertTrue(["Synergy", "Tradeoff", "Conflict"].contains(label), label)
+                XCTAssertNotNil(card.fit)
+            } else {
+                XCTAssertNil(card.fit)
+            }
+        }
+        XCTAssertEqual([NoteKind.synergy, .tradeoff, .conflict].map(OverlayContent.label), ["Synergy", "Tradeoff", "Conflict"])
+    }
+
+    func testBuildsCarryItemsInPurchaseOrderWithTheirIDs() throws {
+        let shown = try XCTUnwrap(content(picker(threeCards)))
+        let profile = try XCTUnwrap(store.champion(named: "Ahri"))
+        XCTAssertEqual(shown.builds.count, min(profile.builds.count, NoteEngine.maxBuilds))
+        XCTAssertLessThanOrEqual(shown.builds.count, 3)
+        for (build, source) in zip(shown.builds, profile.builds) {
+            XCTAssertEqual(build.name, source.name)
+            XCTAssertEqual(build.items.map(\.name), Array(source.items.prefix(BuildPath.shownItems)))
+            XCTAssertFalse(build.reason.isEmpty)
+            for item in build.items {
+                XCTAssertEqual(item.id, store.itemID(named: item.name), item.name)
+            }
+        }
+    }
+
+    func testUnknownChampionShowsTheNameWithoutRoleOrBuilds() throws {
+        let other = GameSnapshot(gameMode: "KIWI", gameTime: 1, championName: "Nobody", rawChampionName: "", level: 3, items: [])
+        let shown = try XCTUnwrap(content(picker(threeCards, snapshot: other)))
+        XCTAssertEqual(shown.champion, OverlayContent.Champion(id: nil, name: "Nobody", role: nil))
+        XCTAssertEqual(shown.builds, [])
+        XCTAssertEqual(shown.slots.compactMap { $0 }.count, 3)
+    }
+
+    func testSimulationIsMarked() throws {
+        var state = picker(threeCards)
+        state.simulation = true
+        XCTAssertTrue(try XCTUnwrap(content(state)).simulation)
+    }
+
+    func testChampionFallsBackToTheRawName() {
+        let raw = GameSnapshot(gameMode: "KIWI", gameTime: 1, championName: "", rawChampionName: "game_character_displayname_Ahri", level: 1, items: [])
+        XCTAssertEqual(AppState.champion(of: raw), "game_character_displayname_Ahri")
+        XCTAssertEqual(AppState.champion(of: ahri), "Ahri")
+        XCTAssertNil(AppState.champion(of: nil))
+    }
+}

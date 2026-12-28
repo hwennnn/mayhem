@@ -1,0 +1,193 @@
+import CoreGraphics
+import XCTest
+@testable import Mayhem
+@testable import MayhemCore
+
+final class OverlayLayoutTests: XCTestCase {
+    private let metrics = OverlayMetrics.standard
+
+    private func box(centre: CGFloat) -> CGRect {
+        CGRect(x: centre - 0.06, y: 0.4, width: 0.12, height: 0.04)
+    }
+
+    private let sizes = [
+        CGSize(width: 800, height: 600), CGSize(width: 1024, height: 768), CGSize(width: 1280, height: 720),
+        CGSize(width: 1440, height: 900), CGSize(width: 1720, height: 720), CGSize(width: 1920, height: 1080),
+        CGSize(width: 2560, height: 1440), CGSize(width: 3440, height: 1440),
+    ]
+
+    private func card(_ id: String, centre: CGFloat) -> ReadCard {
+        ReadCard(augmentID: id, box: box(centre: centre))
+    }
+
+    func testBandIsDockedAtTheTopAndNeverTallerThanItsShareOfTheWindow() {
+        for size in sizes {
+            let band = BandLayout.make(window: size)
+            XCTAssertEqual(band.frame.minY, 0, "\(size)")
+            XCTAssertLessThanOrEqual(band.frame.height, size.height * 0.11, "\(size)")
+            XCTAssertLessThanOrEqual(band.frame.height, metrics.bandMaxHeight, "\(size)")
+            // The mock picker's heading starts at 15% of the height and the cards at 24%.
+            XCTAssertLessThan(band.frame.maxY, size.height * 0.15, "\(size)")
+        }
+        XCTAssertEqual(BandLayout.make(window: CGSize(width: 1280, height: 720)).frame.height, 79)
+        XCTAssertEqual(BandLayout.make(window: CGSize(width: 2560, height: 1440)).frame.height, 96)
+    }
+
+    func testEveryColumnIsCentredOnItsSlot() {
+        for size in sizes {
+            let band = BandLayout.make(window: size)
+            XCTAssertEqual(band.columnMinXs.count, 3)
+            for (minX, centre) in zip(band.columnMinXs, metrics.slotCentres) {
+                XCTAssertEqual(minX + band.columnWidth / 2, centre * size.width, accuracy: 1, "\(size)")
+            }
+            XCTAssertGreaterThanOrEqual(band.frame.minX, 0)
+            XCTAssertLessThanOrEqual(band.frame.maxX, size.width)
+            XCTAssertEqual(band.frame.width, band.columnWidth * 3, accuracy: 2)
+        }
+        XCTAssertEqual(metrics.slotCentres, [0.26, 0.50, 0.74])
+    }
+
+    func testBuildColumnNeverCrossesWhereTheCardsStart() {
+        for size in sizes {
+            let column = BuildColumnLayout.make(window: size)
+            XCTAssertLessThan(column.frame.maxX, size.width * 0.16, "\(size)")
+            XCTAssertLessThanOrEqual(column.frame.width, size.width * 0.14, "\(size)")
+            XCTAssertGreaterThanOrEqual(column.frame.minX, metrics.edgeInset)
+            XCTAssertGreaterThanOrEqual(column.frame.minY, BandLayout.make(window: size).frame.maxY, "below the band")
+            XCTAssertLessThanOrEqual(column.frame.maxY, size.height)
+        }
+    }
+
+    func testIconRowsFitInsideTheBuildColumn() {
+        for size in sizes {
+            let width = BuildColumnLayout.make(window: size).frame.width
+            let count = BuildColumnLayout.iconsPerRow(width: width)
+            let used = CGFloat(count) * metrics.iconSize + CGFloat(max(0, count - 1)) * metrics.iconGap
+            XCTAssertLessThanOrEqual(used, width - 2 * metrics.buildPadding, "\(size)")
+            XCTAssertGreaterThanOrEqual(count, 3, "\(size)")
+        }
+        XCTAssertEqual(BuildColumnLayout.iconsPerRow(width: 0), 0)
+        XCTAssertTrue((22...24).contains(metrics.iconSize))
+    }
+
+    func testOneTypeScaleOfThreeSizes() {
+        XCTAssertEqual(Set([metrics.leadSize, metrics.bodySize, metrics.captionSize]).count, 3)
+        XCTAssertGreaterThanOrEqual(metrics.backingOpacity, 0.8, "readable over a white backdrop")
+    }
+
+    func testCardsSnapToTheNearestSlot() {
+        XCTAssertEqual(SlotLayout.slot(for: card("a", centre: 0.285)), 0)
+        XCTAssertEqual(SlotLayout.slot(for: card("a", centre: 0.24)), 0)
+        XCTAssertEqual(SlotLayout.slot(for: card("a", centre: 0.51)), 1)
+        XCTAssertEqual(SlotLayout.slot(for: card("a", centre: 0.715)), 2)
+        XCTAssertEqual(SlotLayout.slot(for: card("a", centre: 0.95)), 2)
+        // The slot Core reports wins over the box.
+        XCTAssertEqual(SlotLayout.slot(for: ReadCard(augmentID: "a", box: box(centre: 0.26), slot: 2)), 2)
+    }
+
+    func testAssignKeepsScreenOrderAndLeavesUnreadSlotsEmpty() {
+        func ids(_ cards: [ReadCard]) -> [String?] { SlotLayout.assign(cards).map { $0?.augmentID } }
+        XCTAssertEqual(ids([card("a", centre: 0.26), card("c", centre: 0.74)]), ["a", nil, "c"])
+        XCTAssertEqual(ids([card("b", centre: 0.5)]), [nil, "b", nil])
+        XCTAssertEqual(ids([]), [nil, nil, nil])
+        // Jitter from one reading to the next does not move a card to another slot.
+        XCTAssertEqual(ids([card("a", centre: 0.27), card("b", centre: 0.49), card("c", centre: 0.75)]), ["a", "b", "c"])
+        // The reader's order does not matter, only where the card is.
+        XCTAssertEqual(ids([card("c", centre: 0.74), card("a", centre: 0.26)]), ["a", nil, "c"])
+    }
+
+    func testTwoCardsInOneSlotKeepTheFirst() {
+        let slots = SlotLayout.assign([card("a", centre: 0.25), card("x", centre: 0.3), card("c", centre: 0.74)])
+        XCTAssertEqual(slots.map { $0?.augmentID }, ["a", nil, "c"])
+    }
+
+    func testPlaceholderLetters() {
+        XCTAssertEqual(IconPlaceholder.letters(for: "Luden's Echo"), "LE")
+        XCTAssertEqual(IconPlaceholder.letters(for: "Rabadon's Deathcap"), "RD")
+        XCTAssertEqual(IconPlaceholder.letters(for: "Shadowflame"), "SH")
+        XCTAssertEqual(IconPlaceholder.letters(for: "Blade of the Ruined King"), "BO")
+        XCTAssertEqual(IconPlaceholder.letters(for: ""), "")
+    }
+
+    func testTopLeftFrameConvertsToAppKit() {
+        let frame = ScreenGeometry.appKitFrame(fromTopLeft: CGRect(x: 100, y: 50, width: 1280, height: 720), primaryScreenHeight: 1117)
+        XCTAssertEqual(frame, CGRect(x: 100, y: 347, width: 1280, height: 720))
+        // A display above the primary one has a negative top-left y.
+        let above = ScreenGeometry.appKitFrame(fromTopLeft: CGRect(x: 0, y: -1080, width: 1920, height: 1080), primaryScreenHeight: 1117)
+        XCTAssertEqual(above.minY, 1117)
+    }
+
+    func testCaptureHasALongEdgeOf2048AndNeverGoesAboveTwoTimes() {
+        let large = ScreenGeometry.captureSize(window: CGSize(width: 2560, height: 1440))
+        XCTAssertEqual(large.width, 2048)
+        XCTAssertEqual(large.height, 1152)
+        let medium = ScreenGeometry.captureSize(window: CGSize(width: 1728, height: 1117))
+        XCTAssertEqual(medium.width, 2048)
+        XCTAssertEqual(ScreenGeometry.captureScale(window: CGSize(width: 1280, height: 720)), 1.6)
+        let small = ScreenGeometry.captureSize(window: CGSize(width: 800, height: 600))
+        XCTAssertEqual(small.width, 1600)
+        XCTAssertEqual(small.height, 1200)
+        let tall = ScreenGeometry.captureSize(window: CGSize(width: 1024, height: 2048))
+        XCTAssertEqual(tall.height, 2048)
+    }
+
+    func testOverlayLevelIsAboveTheShieldAndTheGameWindow() {
+        let shield = Int(CGShieldingWindowLevel())
+        XCTAssertEqual(OverlayPanel.level(aboveWindowLayer: 0).rawValue, shield + 1)
+        XCTAssertEqual(OverlayPanel.level(aboveWindowLayer: shield + 5).rawValue, shield + 6)
+    }
+
+    func testGameIsRecognisedWhateverTheCaseOfItsBundleID() {
+        XCTAssertTrue(GameApp.isGame(bundleID: "com.riotgames.LeagueofLegends.GameClient", name: "League of Legends"))
+        XCTAssertTrue(GameApp.isGame(bundleID: "com.riotgames.leagueoflegends.gameclient", name: nil))
+        XCTAssertTrue(GameApp.isGame(bundleID: nil, name: "League of Legends"))
+        XCTAssertFalse(GameApp.isGame(bundleID: "com.apple.finder", name: "Finder"))
+    }
+
+    func testLauncherIsTheClientAndNeverTheGame() {
+        for id in ["com.riotgames.LeagueofLegends.LeagueClientUx", "com.riotgames.leagueoflegends.leagueclientuxrender", "com.riotgames.LeagueofLegends.LeagueClient"] {
+            XCTAssertTrue(GameApp.isClient(bundleID: id), id)
+            XCTAssertFalse(GameApp.isGame(bundleID: id, name: "League of Legends"), id)
+        }
+        XCTAssertFalse(GameApp.isClient(bundleID: "com.riotgames.leagueoflegends.gameclient"))
+        XCTAssertFalse(GameApp.isClient(bundleID: nil))
+    }
+
+    func testLargestWindowThatIsBigEnoughIsTheGameWindow() {
+        let sizes = [CGSize(width: 64, height: 64), CGSize(width: 1280, height: 720), CGSize(width: 1920, height: 1080), CGSize(width: 3000, height: 100)]
+        XCTAssertEqual(GameApp.pickWindow(sizes: sizes), 2)
+        XCTAssertNil(GameApp.pickWindow(sizes: [CGSize(width: 200, height: 100)]))
+        XCTAssertNil(GameApp.pickWindow(sizes: []))
+    }
+
+    func testLaunchOptions() {
+        XCTAssertEqual(LaunchOptions.parse(["Mayhem"]), LaunchOptions())
+        XCTAssertEqual(LaunchOptions.parse(["Mayhem", "--demo"]), LaunchOptions(demo: true))
+        XCTAssertEqual(LaunchOptions.parse(["Mayhem", "--demo-screenshot", "out.png"]), LaunchOptions(screenshotPath: "out.png"))
+        XCTAssertEqual(LaunchOptions.parse(["Mayhem", "--self-test"]), LaunchOptions(selfTest: true))
+        XCTAssertEqual(
+            LaunchOptions.parse(["Mayhem", "--rehearse", "--report", "r.json", "--seed", "7"]),
+            LaunchOptions(rehearse: true, reportPath: "r.json", seed: 7)
+        )
+        XCTAssertEqual(LaunchOptions.parse(["Mayhem", "-psn_0_1"]), LaunchOptions())
+        XCTAssertEqual(
+            LaunchOptions.parse(["Mayhem", "--screenshot", "picker-light", "p.png"])?.screenshot,
+            Screenshots.Request(view: .pickerLight, path: "p.png", size: nil, dark: true)
+        )
+        XCTAssertEqual(
+            LaunchOptions.parse(["Mayhem", "--screenshot", "main-play", "m.png", "--size", "900x700", "--appearance", "light"])?.screenshot,
+            Screenshots.Request(view: .mainPlay, path: "m.png", size: CGSize(width: 900, height: 700), dark: false)
+        )
+        XCTAssertNil(LaunchOptions.parse(["Mayhem", "--screenshot", "nonsense", "p.png"]))
+        XCTAssertNil(LaunchOptions.parse(["Mayhem", "--screenshot", "picker"]))
+        XCTAssertNil(LaunchOptions.parse(["Mayhem", "--size", "900x700"]), "a size needs --screenshot")
+        XCTAssertNil(LaunchOptions.parse(["Mayhem", "--screenshot", "picker", "p.png", "--size", "big"]))
+        XCTAssertTrue(LaunchOptions.parse(["Mayhem", "--screenshot", "picker", "p.png"])?.isHeadless == true)
+        XCTAssertNil(LaunchOptions.parse(["Mayhem", "--demo-screenshot"]))
+        XCTAssertNil(LaunchOptions.parse(["Mayhem", "--report", "r.json"]), "a report needs --rehearse")
+        XCTAssertNil(LaunchOptions.parse(["Mayhem", "--rehearse", "--seed", "x"]))
+        XCTAssertNil(LaunchOptions.parse(["Mayhem", "--nonsense"]))
+        XCTAssertTrue(LaunchOptions(selfTest: true).isHeadless)
+        XCTAssertFalse(LaunchOptions(demo: true).isHeadless)
+    }
+}

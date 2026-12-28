@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "MayhemCore", targets: ["MayhemCore"]),
         .executable(name: "mayhem-sim", targets: ["mayhem-sim"]),
+        .executable(name: "Mayhem", targets: ["Mayhem"]),
     ],
     targets: [
         .target(
@@ -16,6 +17,14 @@ let package = Package(
         .executableTarget(
             name: "mayhem-sim",
             dependencies: ["MayhemCore"]
+        ),
+        .executableTarget(
+            name: "Mayhem",
+            dependencies: ["MayhemCore"]
+        ),
+        .testTarget(
+            name: "MayhemTests",
+            dependencies: ["Mayhem", "MayhemCore"]
         ),
         .testTarget(
             name: "MayhemCoreTests",

@@ -1,0 +1,72 @@
+import CoreGraphics
+import Foundation
+import MayhemCore
+
+enum ScreenPermission: Equatable {
+    case granted
+    case missing
+
+    var diagnostic: PermissionState {
+        self == .granted ? .granted : .denied
+    }
+}
+
+/// What the last capture looked like. Numbers only; the picture itself is never kept.
+struct CaptureInfo: Equatable {
+    var windowSize: CGSize
+    var pixelWidth: Int
+    var pixelHeight: Int
+    var scale: Double
+    /// False when the frame was drawn in memory instead of captured from the screen.
+    var real: Bool
+}
+
+/// The one state value. The tracker in Core decides phase and offer; the rest is what the app sees around it.
+struct AppState: Equatable {
+    var phase: GamePhase = .noGame
+    var snapshot: GameSnapshot?
+    var offer: SessionTracker.Offer?
+    var notes: OfferNotes?
+    var api: APIOutcome?
+    var permission: ScreenPermission = .missing
+    var overlayHidden = false
+    /// Demo or rehearsal: the picker on screen is a drawn mock.
+    var simulation = false
+    /// Frame of the game window in AppKit screen coordinates, and its window layer.
+    var windowFrame: CGRect?
+    var windowLayer = 0
+    /// The game is the frontmost app and its window is on screen.
+    var gameFront = false
+    var lastCapture: CaptureInfo?
+    var lastRead: ReadStats?
+
+    static func champion(of snapshot: GameSnapshot?) -> String? {
+        guard let snapshot else { return nil }
+        return [snapshot.championName, snapshot.rawChampionName].first { !$0.isEmpty }
+    }
+}
+
+enum StatusLine {
+    static func text(for state: AppState) -> String {
+        let line: String
+        switch state.phase {
+        case .noGame:
+            line = "No game"
+        case .loading:
+            line = "Loading"
+        case .inGame:
+            line = inGame(state.snapshot)
+        case .picker:
+            let titles = state.notes?.cards.map(\.title) ?? []
+            line = titles.isEmpty ? inGame(state.snapshot) : "Picker read: " + titles.joined(separator: ", ")
+        }
+        return state.simulation ? "Simulation. \(line)" : line
+    }
+
+    private static func inGame(_ snapshot: GameSnapshot?) -> String {
+        guard let snapshot else { return "In game" }
+        let champion = snapshot.championName.isEmpty ? "unknown champion" : snapshot.championName
+        let mode = snapshot.gameMode.isEmpty ? "unknown" : snapshot.gameMode
+        return "In game: \(champion) level \(snapshot.level), mode \(mode)"
+    }
+}
