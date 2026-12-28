@@ -40,6 +40,7 @@ ci: check
 screenshots: app
 	mkdir -p docs/assets
 	$(BIN) --screenshot picker docs/assets/picker.png --no-art
+	$(BIN) --screenshot picker-four docs/assets/picker-four.png --no-art
 	$(BIN) --screenshot main-play docs/assets/main-window.png --no-art
 	$(BIN) --screenshot champ-select docs/assets/champion-select.png --no-art
 
