@@ -1,0 +1,6 @@
+{
+  "champSelectHeadings": [
+    { "text": "Pick your champion" },
+    { "text": "Available Champions", "bench": true }
+  ]
+}

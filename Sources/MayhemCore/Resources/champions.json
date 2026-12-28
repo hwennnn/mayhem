@@ -1,0 +1,93 @@
+{
+  "Ahri": {
+    "damage": "magic",
+    "range": "ranged",
+    "scalesWith": ["AP"],
+    "traits": ["abilityPower", "burst", "dashes", "crowdControl", "poke"],
+    "summary": "Lands Charm, then bursts the charmed target with abilities.",
+    "builds": [
+      { "name": "Burst", "when": "The enemy team is mostly squishy.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap", "Void Staff"] },
+      { "name": "Long fights", "when": "The enemy team has several tanks or bruisers.", "items": ["Liandry's Torment", "Rylai's Crystal Scepter", "Cosmic Drive", "Void Staff"] },
+      { "name": "Safe", "when": "Enemy divers keep reaching you.", "items": ["Luden's Echo", "Zhonya's Hourglass", "Banshee's Veil", "Rabadon's Deathcap"] }
+    ]
+  },
+  "Brand": {
+    "damage": "magic",
+    "range": "ranged",
+    "scalesWith": ["AP"],
+    "traits": ["abilityPower", "damageOverTime", "areaDamage", "poke", "immobile", "crowdControl"],
+    "summary": "Sets groups ablaze; his burn deals damage based on the target's maximum health.",
+    "builds": [
+      { "name": "Burn", "when": "The enemy team has high-health targets.", "items": ["Liandry's Torment", "Blackfire Torch", "Rylai's Crystal Scepter", "Void Staff"] },
+      { "name": "Burst", "when": "The enemy team is mostly squishy.", "items": ["Luden's Echo", "Shadowflame", "Rabadon's Deathcap", "Void Staff"] }
+    ]
+  },
+  "Garen": {
+    "damage": "physical",
+    "range": "melee",
+    "scalesWith": ["AD", "attack speed", "crit"],
+    "traits": ["attackDamage", "crit", "tank", "manaless", "immobile", "executes", "sustainedDamage"],
+    "summary": "Spins through enemies with Judgment and finishes low targets with his ultimate.",
+    "builds": [
+      { "name": "Bruiser", "when": "You need to survive in the middle of fights.", "items": ["Stridebreaker", "Black Cleaver", "Sterak's Gage", "Dead Man's Plate"] },
+      { "name": "Crit", "when": "Your team already has a front line.", "items": ["Stridebreaker", "Phantom Dancer", "Infinity Edge", "Mortal Reminder"] },
+      { "name": "Tank", "when": "Your team has no front line.", "items": ["Heartsteel", "Sunfire Aegis", "Force of Nature", "Thornmail"] }
+    ]
+  },
+  "Jinx": {
+    "damage": "physical",
+    "range": "ranged",
+    "scalesWith": ["AD", "attack speed", "crit"],
+    "traits": ["autoAttacker", "attackDamage", "crit", "immobile", "longRange", "sustainedDamage", "areaDamage"],
+    "summary": "Attacks with a fast minigun or long-range rockets that splash.",
+    "builds": [
+      { "name": "Crit", "when": "You can attack freely from the back.", "items": ["Yun Tal Wildarrows", "Runaan's Hurricane", "Infinity Edge", "Lord Dominik's Regards"] },
+      { "name": "Tank shredding", "when": "The enemy front line has a lot of health.", "items": ["Kraken Slayer", "Runaan's Hurricane", "Infinity Edge", "Lord Dominik's Regards"] },
+      { "name": "Safer", "when": "Enemy divers keep reaching you.", "items": ["Yun Tal Wildarrows", "Immortal Shieldbow", "Infinity Edge", "Bloodthirster"] }
+    ]
+  },
+  "Leona": {
+    "damage": "magic",
+    "range": "melee",
+    "scalesWith": ["health", "armor", "magic resist"],
+    "traits": ["tank", "crowdControl", "dashes", "ultReliant"],
+    "summary": "Dives in and chains stuns; her damage is low and mostly magic.",
+    "builds": [
+      { "name": "Front line", "when": "You are the main tank.", "items": ["Sunfire Aegis", "Thornmail", "Kaenic Rookern", "Jak'Sho, The Protean"] },
+      { "name": "Team support", "when": "Your team has another tank and carries to protect.", "items": ["Locket of the Iron Solari", "Knight's Vow", "Zeke's Convergence", "Frozen Heart"] }
+    ]
+  },
+  "MonkeyKing": {
+    "damage": "physical",
+    "range": "melee",
+    "scalesWith": ["AD"],
+    "traits": ["attackDamage", "dashes", "stealth", "crowdControl", "ultReliant", "areaDamage", "burst"],
+    "summary": "Dashes in and knocks up groups with his spinning ultimate.",
+    "builds": [
+      { "name": "Bruiser", "when": "You need to survive in the middle of fights.", "items": ["Trinity Force", "Sundered Sky", "Black Cleaver", "Sterak's Gage"] },
+      { "name": "Lethality", "when": "The enemy team is mostly squishy.", "items": ["Eclipse", "Serylda's Grudge", "Edge of Night", "Death's Dance"] }
+    ]
+  },
+  "Sona": {
+    "damage": "magic",
+    "range": "ranged",
+    "scalesWith": ["AP", "ability haste"],
+    "traits": ["abilityPower", "healer", "shielder", "poke", "lowCooldowns", "immobile", "crowdControl", "ultReliant"],
+    "summary": "Pokes with Q and empowered attacks, heals and shields allies with W.",
+    "builds": [
+      { "name": "Enchanter", "when": "Your team has carries to keep alive.", "items": ["Moonstone Renewer", "Ardent Censer", "Staff of Flowing Water", "Redemption"] },
+      { "name": "AP poke", "when": "Your team lacks magic damage.", "items": ["Luden's Echo", "Lich Bane", "Rabadon's Deathcap", "Void Staff"] }
+    ]
+  },
+  "Yasuo": {
+    "damage": "physical",
+    "range": "melee",
+    "scalesWith": ["AD", "attack speed", "crit"],
+    "traits": ["autoAttacker", "attackDamage", "crit", "onHit", "dashes", "manaless", "lowCooldowns", "sustainedDamage", "ultReliant"],
+    "summary": "Dashes through enemies; his basic attacks and Q can both crit.",
+    "builds": [
+      { "name": "Crit", "when": "You can reach the enemy back line.", "items": ["Blade of The Ruined King", "Infinity Edge", "Immortal Shieldbow", "Mortal Reminder"] },
+      { "name": "Durable", "when": "You get focused as soon as you go in.", "items": ["Blade of The Ruined King", "Infinity Edge", "Death's Dance", "Sterak's Gage"] }
+    ]
+  }
+}

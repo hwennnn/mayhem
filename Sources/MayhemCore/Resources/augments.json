@@ -1,0 +1,103 @@
+{
+  "ARAM_JeweledGauntlet": {
+    "effect": "Your abilities can critically strike.",
+    "rules": [
+      { "when": ["crit"], "kind": "synergy", "weight": 3, "note": "Crit chance from your items also applies to your abilities." },
+      { "when": ["abilityPower"], "unless": ["crit"], "kind": "tradeoff", "weight": 2, "note": "AP items carry no crit chance, so ability crits need another source of it." }
+    ]
+  },
+  "ARAM_ItsCritical": {
+    "effect": "Grants critical strike chance.",
+    "rules": [
+      { "when": ["crit"], "kind": "synergy", "weight": 2, "note": "Adds to the crit chance your items already give." },
+      { "when": ["autoAttacker"], "unless": ["crit"], "kind": "synergy", "note": "Crit chance applies to your basic attacks." },
+      { "when": ["abilityPower"], "unless": ["autoAttacker", "crit"], "kind": "conflict", "weight": 2, "note": "Crit chance does nothing for abilities on its own." }
+    ]
+  },
+  "ARAM_BluntForce": {
+    "effect": "Increases your attack damage.",
+    "rules": [
+      { "when": ["attackDamage"], "kind": "synergy", "note": "Your kit scales with attack damage." },
+      { "when": ["abilityPower"], "unless": ["attackDamage"], "kind": "conflict", "weight": 2, "note": "Your abilities scale with ability power, not attack damage." }
+    ]
+  },
+  "ARAM_WitchfulThinking": {
+    "effect": "Grants ability power.",
+    "rules": [
+      { "when": ["abilityPower"], "kind": "synergy", "note": "Your kit scales with ability power." },
+      { "when": ["attackDamage"], "unless": ["abilityPower"], "kind": "conflict", "weight": 2, "note": "Your kit scales with attack damage, not ability power." }
+    ]
+  },
+  "ARAM_Deft": {
+    "effect": "Grants attack speed.",
+    "rules": [
+      { "when": ["autoAttacker", "onHit"], "kind": "synergy", "weight": 2, "note": "More attacks mean more on-hit triggers." },
+      { "when": ["autoAttacker"], "kind": "synergy", "note": "Most of your damage comes from basic attacks." },
+      { "when": ["abilityPower"], "unless": ["autoAttacker"], "kind": "conflict", "note": "Most of your damage comes from abilities, not basic attacks." }
+    ]
+  },
+  "ARAM_ScopedWeapons": {
+    "effect": "Increases your attack range.",
+    "rules": [
+      { "when": ["autoAttacker"], "kind": "synergy", "note": "Most of your damage comes from basic attacks." }
+    ]
+  },
+  "ARAM_MysticPunch": {
+    "effect": "Hitting with basic attacks reduces your ability cooldowns.",
+    "rules": [
+      { "when": ["autoAttacker"], "kind": "synergy", "weight": 2, "note": "You attack often, so the cooldown reduction triggers often." },
+      { "when": ["poke"], "unless": ["autoAttacker"], "kind": "tradeoff", "weight": 2, "note": "You have to stand in basic attack range to trigger it." }
+    ]
+  },
+  "ARAM_Eureka": {
+    "effect": "Grants ability haste based on your ability power.",
+    "rules": [
+      { "when": ["abilityPower"], "kind": "synergy", "weight": 2, "note": "The ability power you build turns into ability haste." },
+      { "when": ["attackDamage"], "unless": ["abilityPower"], "kind": "conflict", "weight": 2, "note": "Your usual items carry little ability power for this to convert." }
+    ]
+  },
+  "ARAM_CriticalHealing": {
+    "effect": "Your heals and shields can critically strike.",
+    "rules": [
+      { "when": ["healer", "shielder"], "kind": "synergy", "weight": 3, "note": "Your kit has both a heal and a shield this applies to." },
+      { "when": ["healer"], "kind": "synergy", "weight": 2, "note": "Your kit has a heal this applies to." },
+      { "when": ["shielder"], "kind": "synergy", "weight": 2, "note": "Your kit has a shield this applies to." }
+    ]
+  },
+  "ARAM_Typhoon": {
+    "effect": "Your basic attacks fire a bolt at an extra nearby target.",
+    "rules": [
+      { "when": ["autoAttacker"], "kind": "synergy", "note": "Triggers on every basic attack you make." }
+    ]
+  },
+  "ARAM_EtherealWeapon": {
+    "effect": "Your abilities apply on-hit effects.",
+    "rules": [
+      { "when": ["onHit"], "kind": "synergy", "weight": 2, "note": "On-hit items you build also trigger from abilities." },
+      { "when": ["poke"], "kind": "synergy", "note": "Your poke abilities carry on-hit effects from range." }
+    ]
+  },
+  "ARAM_Recursion": {
+    "effect": "Grants ability haste.",
+    "rules": [
+      { "when": ["ultReliant"], "kind": "synergy", "weight": 2, "note": "Ability haste also shortens your ultimate's cooldown." },
+      { "when": ["manaless"], "kind": "synergy", "note": "You have no mana to run out of when casting more often." }
+    ]
+  },
+  "ARAM_GetExcited": {
+    "effect": "Takedowns grant a burst of move speed and attack speed.",
+    "rules": [
+      { "when": ["autoAttacker"], "kind": "synergy", "weight": 2, "note": "The attack speed adds to your basic attack damage after a takedown." },
+      { "when": ["immobile"], "kind": "synergy", "note": "The move speed helps you reposition after a takedown." }
+    ]
+  },
+  "ARAM_HeavyHitter": {
+    "effect": "Your basic attacks deal bonus damage based on your maximum health.",
+    "rules": [
+      { "when": ["melee"], "kind": "synergy", "note": "You fight inside basic attack range." },
+      { "when": ["tank"], "kind": "synergy", "weight": 3, "note": "The health you build raises the bonus damage." },
+      { "when": ["autoAttacker"], "kind": "synergy", "weight": 2, "note": "Triggers on every basic attack you make." },
+      { "when": ["abilityPower"], "unless": ["autoAttacker", "tank"], "kind": "tradeoff", "note": "Most of your damage comes from abilities, not basic attacks." }
+    ]
+  }
+}

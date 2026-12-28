@@ -1,0 +1,6 @@
+[
+  { "champion": "Yasuo", "augment": "ARAM_ItsCritical", "kind": "synergy", "note": "Yasuo's passive multiplies his critical strike chance, so he reaches the cap with less of it." },
+  { "champion": "Garen", "augment": "ARAM_Deft", "kind": "synergy", "note": "Garen's Judgment gains extra spins from attack speed." },
+  { "champion": "Jinx", "augment": "ARAM_GetExcited", "kind": "tradeoff", "note": "Jinx's own passive already gives a similar move and attack speed bonus on takedowns." },
+  { "champion": "Sona", "augment": "ARAM_CriticalHealing", "kind": "synergy", "note": "Sona's W heals and shields allies, so both parts can crit." }
+]

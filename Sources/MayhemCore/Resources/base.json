@@ -1,0 +1,5342 @@
+{
+ "patch": "16.24",
+ "dataDragonVersion": "16.24.1",
+ "fetched": "2026-12-28",
+ "sources": [
+  "https://ddragon.leagueoflegends.com/api/versions.json",
+  "https://raw.communitydragon.org/latest/content-metadata.json",
+  "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/augment-lists.json",
+  "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/cherry-augments.json",
+  "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion.json",
+  "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/item.json"
+ ],
+ "augments": [
+  {
+   "id": "ARAM_BigBrain",
+   "name": "Big Brain",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_AllForYou",
+   "name": "All For You",
+   "rarity": "gold",
+   "tags": [
+    "kResilience",
+    "kAlly"
+   ]
+  },
+  {
+   "id": "ARAM_ApexInventor",
+   "name": "Apex Inventor",
+   "rarity": "gold",
+   "tags": [
+    "kSpeed",
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_BacktoBasics",
+   "name": "Back To Basics",
+   "rarity": "prismatic",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_BluntForce",
+   "name": "Blunt Force",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_BreadAndButter",
+   "name": "Bread And Butter",
+   "rarity": "gold",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_BreadAndCheese",
+   "name": "Bread and Cheese",
+   "rarity": "gold",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_BreadAndJam",
+   "name": "Bread And Jam",
+   "rarity": "gold",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_CantTouchThis",
+   "name": "Can't Touch This",
+   "rarity": "prismatic",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_CelestialBody",
+   "name": "Celestial Body",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_CircleofDeath",
+   "name": "Circle of Death",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_CourageoftheColossus",
+   "name": "Courage of the Colossus",
+   "rarity": "prismatic",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_CriticalHealing",
+   "name": "Critical Healing",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_Dashing",
+   "name": "Dashing",
+   "rarity": "prismatic",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_DawnbringersResolve",
+   "name": "Dawnbringer's Resolve",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_Deft",
+   "name": "Deft",
+   "rarity": "silver",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_DiveBomber",
+   "name": "Dive Bomber",
+   "rarity": "silver",
+   "tags": [
+    "kAlly",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_DontBlink",
+   "name": "Don't Blink",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_EtherealWeapon",
+   "name": "Ethereal Weapon",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_Eureka",
+   "name": "Eureka",
+   "rarity": "prismatic",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_Firebrand",
+   "name": "Firebrand",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_FirstAidKit",
+   "name": "First-Aid Kit",
+   "rarity": "silver",
+   "tags": [
+    "kUtility",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_Flashy",
+   "name": "Flashy",
+   "rarity": "gold",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_GetExcited",
+   "name": "Get Excited!",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Goliath",
+   "name": "Goliath",
+   "rarity": "prismatic",
+   "tags": [
+    "kResilience",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Goredrink",
+   "name": "Goredrink",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_HeavyHitter",
+   "name": "Heavy Hitter",
+   "rarity": "silver",
+   "tags": [
+    "kResilience",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_IceCold",
+   "name": "Ice Cold",
+   "rarity": "silver",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_InfernalConduit",
+   "name": "Infernal Conduit",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage",
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_InfernalSoul",
+   "name": "Infernal Soul",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_ItsCritical",
+   "name": "It's Critical",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_JeweledGauntlet",
+   "name": "Jeweled Gauntlet",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_LegDay",
+   "name": "Leg Day",
+   "rarity": "silver",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_MadScientist",
+   "name": "Mad Scientist",
+   "rarity": "prismatic",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_Marksmage",
+   "name": "Marksmage",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_MasterofDuality",
+   "name": "Master of Duality",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_MindtoMatter",
+   "name": "Mind to Matter",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_Minionmancer",
+   "name": "Minionmancer",
+   "rarity": "gold",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_MountainSoul",
+   "name": "Mountain Soul",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_MysticPunch",
+   "name": "Mystic Punch",
+   "rarity": "prismatic",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_OceanSoul",
+   "name": "Ocean Soul",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_OmniSoul",
+   "name": "Omni Soul",
+   "rarity": "prismatic",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_OutlawsGrit",
+   "name": "Outlaw's Grit",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_Overflow",
+   "name": "Overflow",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_ProteinShake",
+   "name": "Protein Shake",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_Quest_UrfsChampion",
+   "name": "Urf's Champion",
+   "rarity": "prismatic",
+   "tags": [
+    "kGeneral",
+    "kDamage",
+    "kQuest"
+   ]
+  },
+  {
+   "id": "ARAM_Quest_WoogletsWitchcap",
+   "name": "Wooglet's Witchcap",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage",
+    "kUtility",
+    "kQuest"
+   ]
+  },
+  {
+   "id": "ARAM_RabbleRousing",
+   "name": "Rejuvenation",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_Recursion",
+   "name": "Recursion",
+   "rarity": "gold",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_ScopedWeapons",
+   "name": "Scoped Weapons",
+   "rarity": "silver",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_ScopierWeapons",
+   "name": "Scopier Weapons",
+   "rarity": "gold",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_ScopiestWeapons",
+   "name": "Scopiest Weapons",
+   "rarity": "prismatic",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_SkilledSniper",
+   "name": "Skilled Sniper",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_SlapAround",
+   "name": "Slap Around",
+   "rarity": "silver",
+   "tags": [
+    "kDamage",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_SonicBoom",
+   "name": "Sonic Boom",
+   "rarity": "silver",
+   "tags": [
+    "kAlly",
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_SoulSiphon",
+   "name": "Soul Siphon",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_SpinToWin",
+   "name": "Spin To Win",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_TankEngine",
+   "name": "Tank Engine",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_TankItOrLeaveIt",
+   "name": "Tank It Or Leave It",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_TapDancer",
+   "name": "Tap Dancer",
+   "rarity": "prismatic",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_ThreadtheNeedle",
+   "name": "Thread the Needle",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Upgrade_Collector",
+   "name": "Upgrade Collector",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Upgrade_IE",
+   "name": "Upgrade Infinity Edge",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Upgrade_Immolate",
+   "name": "Upgrade Immolate",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Upgrade_ZH",
+   "name": "Upgrade Zhonya's",
+   "rarity": "silver",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_Vulnerability",
+   "name": "Vulnerability",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_WitchfulThinking",
+   "name": "Witchful Thinking",
+   "rarity": "silver",
+   "tags": [
+    "kDamage",
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_WithHaste",
+   "name": "With Haste",
+   "rarity": "gold",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "Nightstalking",
+   "name": "Nightstalking",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_Erosion",
+   "name": "Erosion",
+   "rarity": "silver",
+   "tags": [
+    "kUtility",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "VeilOfWarding",
+   "name": "Veil of Warding",
+   "rarity": "silver",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_ItsKillingTime",
+   "name": "It's Killing Time",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Homeguard",
+   "name": "Homeguard",
+   "rarity": "silver",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_LightemUp",
+   "name": "Light 'Em Up!",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_SearingDawn",
+   "name": "Searing Dawn",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kAlly"
+   ]
+  },
+  {
+   "id": "ARAM_ShadowRunner",
+   "name": "Shadow Runner",
+   "rarity": "silver",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_Typhoon",
+   "name": "Typhoon",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_WindspeakersBlessing",
+   "name": "Windspeaker's Blessing",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_UltimateUnstoppable",
+   "name": "Ultimate Unstoppable",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_DivineIntervention",
+   "name": "Divine Intervention",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_DrawYourSword",
+   "name": "Draw Your Sword",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_DualWield",
+   "name": "Dual Wield",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_FeyMagic",
+   "name": "Fey Magic",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_Flashbang",
+   "name": "Flashbang",
+   "rarity": "silver",
+   "tags": [
+    "kSpeed",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_UltimateRevolution",
+   "name": "Ultimate Revolution",
+   "rarity": "prismatic",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_MagicMissile",
+   "name": "Magic Missile",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_OkBoomerang",
+   "name": "Ok Boomerang",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_FromBeginningToEnd",
+   "name": "From Beginning To End",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_Impassable",
+   "name": "Impassable",
+   "rarity": "gold",
+   "tags": [
+    "kUtility",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_SymphonyofWar",
+   "name": "Symphony of War",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage",
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "OminousPact",
+   "name": "Ominous Pact",
+   "rarity": "prismatic",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "CriticalRhythm",
+   "name": "Critical Rhythm",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "EscapePlan",
+   "name": "Escape Plan",
+   "rarity": "silver",
+   "tags": [
+    "kSpeed",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "GlassCannon",
+   "name": "Glass Cannon",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Quest_SteelYourHeart",
+   "name": "Steel Your Heart",
+   "rarity": "gold",
+   "tags": [
+    "kResilience",
+    "kQuest"
+   ]
+  },
+  {
+   "id": "BiggestSnowballEver",
+   "name": "Biggest Snowball Ever",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "KingMe",
+   "name": "King Me",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "Goldrend",
+   "name": "Goldrend",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_ADAPt",
+   "name": "ADAPt",
+   "rarity": "silver",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_escAPADe",
+   "name": "escAPADe",
+   "rarity": "silver",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "EmpyreanPromise",
+   "name": "Empyrean Promise",
+   "rarity": "prismatic",
+   "tags": [
+    "kResilience",
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_GiantSlayer",
+   "name": "Giant Slayer",
+   "rarity": "prismatic",
+   "tags": [
+    "kSpeed",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Cruelty",
+   "name": "Cruelty",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "Quest_Sneakerhead",
+   "name": "Sneakerhead",
+   "rarity": "prismatic",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_TransmutePrismatic",
+   "name": "Transmute: Prismatic",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_TransmuteChaos",
+   "name": "Transmute: Chaos",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "FinalForm",
+   "name": "Final Form",
+   "rarity": "prismatic",
+   "tags": [
+    "kResilience",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "Poltergeist",
+   "name": "Poltergeist",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "Flash2",
+   "name": "Flash 2",
+   "rarity": "silver",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_Upgrade_Sheen",
+   "name": "Upgrade Sheen",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "UltimateAwakening",
+   "name": "Ultimate Awakening",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "MightyShield",
+   "name": "Mighty Shield",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "SwiftAndSafe",
+   "name": "Swift and Safe",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_Earthwake",
+   "name": "Earthwake",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_ShrinkRay",
+   "name": "Shrink Ray",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_StatsOnStatsOnStats",
+   "name": "Stats on Stats on Stats!",
+   "rarity": "prismatic",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_PandorasBox",
+   "name": "Pandora's Box",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "PinballSnowball",
+   "name": "Pinball",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_Quest_VoidImmolation",
+   "name": "Icathia's Fall",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage",
+    "kResilience",
+    "kQuest"
+   ]
+  },
+  {
+   "id": "ARAM_StatsOnStats",
+   "name": "Stats on Stats!",
+   "rarity": "gold",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "InfiniteRecursion",
+   "name": "Infinite Recursion",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_Stats",
+   "name": "Stats!",
+   "rarity": "silver",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "Donation",
+   "name": "Donation",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ShrinkEngine",
+   "name": "Shrink Engine",
+   "rarity": "gold",
+   "tags": [
+    "kUtility",
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_BladeWaltz",
+   "name": "Blade Waltz",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage",
+    "kUtility"
+   ]
+  },
+  {
+   "id": "YouSpinMeRightRound",
+   "name": "Spin Me Right Round",
+   "rarity": "silver",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "SoulEater",
+   "name": "Soul Eater",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "GrowthSpurt",
+   "name": "Growth Spurt",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_PhenomenalEvil",
+   "name": "Phenomenal Evil",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "GoldenSnowball",
+   "name": "Holy Snowball",
+   "rarity": "prismatic",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_StuckInHereWithMe",
+   "name": "Stuck In Here With Me",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_EmpoweredByTheFaithful",
+   "name": "Empowered By The Faithful",
+   "rarity": "prismatic",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "Twinfire",
+   "name": "Twin Fire",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "HextechSoul",
+   "name": "Hextech Soul",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_InfernoTriggered",
+   "name": "Triggered Inferno",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_TransmuteGold",
+   "name": "Transmute: Gold",
+   "rarity": "silver",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "HandOfBaron",
+   "name": "Hand of Baron",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "Sonata",
+   "name": "Sonata",
+   "rarity": "gold",
+   "tags": [
+    "kUtility",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "PromQueen",
+   "name": "Prom Queen",
+   "rarity": "prismatic",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "KillSecured",
+   "name": "Kill Secured",
+   "rarity": "silver",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "ARAM_Firefox",
+   "name": "FireFox",
+   "rarity": "silver",
+   "tags": [
+    "kSpeed",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Zealot",
+   "name": "Zealot",
+   "rarity": "silver",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_Purist_Caster",
+   "name": "Purist - Caster",
+   "rarity": "silver",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_DoubleTap",
+   "name": "Double Tap",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Juiced",
+   "name": "Juiced",
+   "rarity": "silver",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "Upgrade_SwordOfBlossom",
+   "name": "Upgrade Sword of Blossoming Dawn",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "FishBait",
+   "name": "Shark Bait",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "NatureIsHealing",
+   "name": "Nature is Healing",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "SpellVolley",
+   "name": "Tripleshot",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Multishot",
+   "name": "Multishot",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage",
+    "kQuestline"
+   ]
+  },
+  {
+   "id": "ARAM_Terror",
+   "name": "Terror",
+   "rarity": "gold",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "ARAM_Quickstep",
+   "name": "Quickstep",
+   "rarity": "gold",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "Missile_Split",
+   "name": "Spell Split",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_SustainingStrike",
+   "name": "Siphon",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "TitansPulse",
+   "name": "Stay Resolute",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ChainReaction",
+   "name": "Chain Reaction",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "DarkWind",
+   "name": "Ravenous Bind",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_ImTheJuggernaut",
+   "name": "Titan's Resolve",
+   "rarity": "prismatic",
+   "tags": [
+    "kResilience",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_Snowday",
+   "name": "Snowday",
+   "rarity": "silver",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "EchoCast",
+   "name": "Echo Cast",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "EndlessDecimation",
+   "name": "Endless Decimation",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_WeeWooWeeWoo",
+   "name": "Wee Woo Wee Woo",
+   "rarity": "gold",
+   "tags": [
+    "kAlly"
+   ]
+  },
+  {
+   "id": "ARAM_Archmage",
+   "name": "Archmage",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_StackosaurusRex",
+   "name": "Stackosaurus Rex",
+   "rarity": "silver",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "LittleExtraHelp",
+   "name": "Lil' Extra Help",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_SpecializedRecursion",
+   "name": "Pursuit of Haste",
+   "rarity": "gold",
+   "tags": [
+    "kUtility",
+    "kQuestline"
+   ]
+  },
+  {
+   "id": "ARAM_DivineDomain",
+   "name": "Rite of Ascension",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage",
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ARAM_BangBang",
+   "name": "From Downtown",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kQuest"
+   ]
+  },
+  {
+   "id": "ARAM_SpiritBomb",
+   "name": "Spirit Bomb",
+   "rarity": "prismatic",
+   "tags": [
+    "kAlly",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_Hellbent",
+   "name": "Hellbent",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "ARAM_EndlessHunt",
+   "name": "En Passant",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "Snowbomb",
+   "name": "Snowblast",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "PressureCooker",
+   "name": "Pressure Cooker",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kQuestline"
+   ]
+  },
+  {
+   "id": "SnapBack",
+   "name": "Snap Back",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kUtility"
+   ]
+  },
+  {
+   "id": "SpecializedEmpowerment",
+   "name": "Pursuit of Power",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kQuest"
+   ]
+  },
+  {
+   "id": "Overextender",
+   "name": "Overextender",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "SquishySlappyGrab",
+   "name": "Squishy Slappy Grab",
+   "rarity": "prismatic",
+   "tags": []
+  },
+  {
+   "id": "Bonk",
+   "name": "BONK!",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "Overloaded",
+   "name": "Overloaded",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "ItsGoTime",
+   "name": "It's Go Time",
+   "rarity": "silver",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "KeepGoing",
+   "name": "Reload",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "Terraind",
+   "name": "Terrain'd",
+   "rarity": "gold",
+   "tags": []
+  },
+  {
+   "id": "DontChangeTheChannel",
+   "name": "Don't Change the Channel",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "MercysStrike",
+   "name": "Mercy's Strike",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ForgedByTheMaster",
+   "name": "Forged By The Master",
+   "rarity": "silver",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "TrustyWeapon",
+   "name": "Trusty Weapon",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "WarlockJuicebox",
+   "name": "Warlock Juicebox",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "Overkill",
+   "name": "Pin Cushion",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage",
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "PinCushion",
+   "name": "Porcupine",
+   "rarity": "gold",
+   "tags": [
+    "kResilience",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "DoubleDefense",
+   "name": "Bolstered",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "WardingWeapon",
+   "name": "Adaptive Ward",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "Upgrade_SunderedSky",
+   "name": "Upgrade Sundered Sky",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "Upgrade_Ravenous",
+   "name": "Upgrade Ravenous Hydra",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "Sound_Barrier",
+   "name": "Sound Barrier",
+   "rarity": "silver",
+   "tags": [
+    "kSpeed",
+    "kAlly"
+   ]
+  },
+  {
+   "id": "Salvation",
+   "name": "Salvation",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "BrassBlast",
+   "name": "Brass Blast",
+   "rarity": "gold",
+   "tags": [
+    "kUtility",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "MoshMonster",
+   "name": "Mosh Monster",
+   "rarity": "prismatic",
+   "tags": [
+    "kResilience",
+    "kUtility"
+   ]
+  },
+  {
+   "id": "Recoil",
+   "name": "Recoil",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kUtility"
+   ]
+  },
+  {
+   "id": "Totentanz",
+   "name": "Totentanz",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "Quest_UltraHydra",
+   "name": "Ultra Hydra",
+   "rarity": "prismatic",
+   "tags": [
+    "kQuest",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "TickleMonster",
+   "name": "Tickle Monster",
+   "rarity": "gold",
+   "tags": [
+    "kSpeed"
+   ]
+  },
+  {
+   "id": "NoManaNoProblem",
+   "name": "No Mana, No Problem",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "GiftoftheDrowned",
+   "name": "Gift of the Drowned",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "LichBrain",
+   "name": "Lich Brain",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "BigShot",
+   "name": "Big Shot",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "BouncingBees",
+   "name": "Bouncing Bees",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "DoubleTime",
+   "name": "Double Time",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ThirdTimesTheHarm",
+   "name": "Third Times the Harm",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "Upgrade_DeathDance",
+   "name": "Upgrade Death's Dance",
+   "rarity": "silver",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "BEES",
+   "name": "BEES!!!",
+   "rarity": "gold",
+   "tags": [
+    "kUtility",
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ARAM_ClownCollege",
+   "name": "Clown College",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "TheBoomAndTheBass",
+   "name": "The Boom and the Bass",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kUtility"
+   ]
+  },
+  {
+   "id": "TakeemDownDownDown",
+   "name": "Take'em Down Down Down",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "ArmoredImpact",
+   "name": "Armored Impact",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "Fruitify",
+   "name": "Fruitify",
+   "rarity": "silver",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "JeweledBracelet",
+   "name": "Jeweled Bracelet",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "GetJinxed",
+   "name": "Get Jinxed",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "StillHere",
+   "name": "Still Here",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "SapMagic",
+   "name": "Sap Magic",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "HeavyIsTheCrown",
+   "name": "Heavy Is The Crown",
+   "rarity": "gold",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "BlueBarrier",
+   "name": "Blue Barrier",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "CrimsonCobalt",
+   "name": "CRIMSON COBALT",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "WeaponOfDestiny",
+   "name": "Weapon of Destiny",
+   "rarity": "gold",
+   "tags": [
+    "kGeneral"
+   ]
+  },
+  {
+   "id": "FlowOfSpirit",
+   "name": "Flow of Spirit",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "GroupHug",
+   "name": "Group Hug",
+   "rarity": "prismatic",
+   "tags": [
+    "kAlly"
+   ]
+  },
+  {
+   "id": "EnchantingButterflies",
+   "name": "Enchanting Butterflies",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "UltimateRecursion",
+   "name": "Ultimate Recursion",
+   "rarity": "silver",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "HandsOffTheTalent",
+   "name": "Hands off the Talent",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "LonelyWarrior",
+   "name": "Lonely Warrior",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ]
+  },
+  {
+   "id": "GoH_PentakillAug_Q",
+   "name": "HEAVY",
+   "rarity": "gold",
+   "tags": []
+  },
+  {
+   "id": "GoH_PentakillAug_W",
+   "name": "POWER",
+   "rarity": "gold",
+   "tags": []
+  },
+  {
+   "id": "GoH_PentakillAug_E",
+   "name": "THRASH",
+   "rarity": "gold",
+   "tags": []
+  },
+  {
+   "id": "GoH_PentakillAug_R",
+   "name": "DOOM",
+   "rarity": "gold",
+   "tags": []
+  },
+  {
+   "id": "ArcaneAxiom",
+   "name": "Arcane Axiom",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ]
+  },
+  {
+   "id": "GoH_PentakillAug_Generic",
+   "name": "",
+   "rarity": "gold",
+   "tags": []
+  },
+  {
+   "id": "Upgrade_Stormsurge",
+   "name": "Upgrade Stormsurge",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "RISE",
+   "name": "RISE",
+   "rarity": "prismatic",
+   "tags": []
+  },
+  {
+   "id": "OneHitWonder",
+   "name": "One Hit Wonder",
+   "rarity": "gold",
+   "tags": []
+  },
+  {
+   "id": "Fortified",
+   "name": "Fortified",
+   "rarity": "silver",
+   "tags": []
+  },
+  {
+   "id": "SteadfastPresence",
+   "name": "Steadfaster Presence",
+   "rarity": "gold",
+   "tags": []
+  },
+  {
+   "id": "ARAM_SlimeTime",
+   "name": "Slime Time",
+   "rarity": "silver",
+   "tags": [
+    "kDamage",
+    "kResilience"
+   ]
+  },
+  {
+   "id": "MysticGuard",
+   "name": "Mystic Guard",
+   "rarity": "silver",
+   "tags": []
+  },
+  {
+   "id": "BurstingTeeth",
+   "name": "Tooth Fairy",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ]
+  },
+  {
+   "id": "SurgeField",
+   "name": "Surge Field",
+   "rarity": "prismatic",
+   "tags": []
+  },
+  {
+   "id": "ARAM_Perseverance",
+   "name": "Perseverance",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "Adamant",
+   "name": "Adamant",
+   "rarity": "silver",
+   "tags": [
+    "kResilience"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "ARAM_QuantumComputing",
+   "name": "Quantum Computing",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage",
+    "kResilience"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "SnowballUpgrade",
+   "name": "Snowball Upgrade",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "ARAM_SpiritualPurification",
+   "name": "Spiritual Purification",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kUtility"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "Vampirism",
+   "name": "Vampirism",
+   "rarity": "gold",
+   "tags": [
+    "kResilience",
+    "kUtility"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "TrainOfTheDead",
+   "name": "Final City Transit",
+   "rarity": "gold",
+   "tags": [
+    "kUtility"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "Dropybara_Active",
+   "name": "Droppybara",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "ARAM_Dropkick",
+   "name": "Dropkick",
+   "rarity": "prismatic",
+   "tags": [
+    "kGeneral"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "CriticalMissile",
+   "name": "Critical Missile",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "ARAM_LittleDevil",
+   "name": "Devil on Your Shoulder",
+   "rarity": "prismatic",
+   "tags": [
+    "kGeneral"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "ARAM_FanTheHammer",
+   "name": "Fan The Hammer",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "ARAM_DropBear",
+   "name": "DropBear",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "SharkTempest",
+   "name": "Shark Tempest",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "BrushPower",
+   "name": "Hide on Bush",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "DimensionShift_Active",
+   "name": "Dimension Shift",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "Equilibrium",
+   "name": "Our Healing",
+   "rarity": "gold",
+   "tags": [
+    "kResilience"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "ARAM_YowchMyCoins",
+   "name": "Yowch, My Coins!",
+   "rarity": "gold",
+   "tags": [
+    "kEconomy"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "VoidDash",
+   "name": "Void Dash",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "BloodMoneyBurn",
+   "name": "Combusting Interest",
+   "rarity": "gold",
+   "tags": [
+    "kEconomy"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "PatOnTheBack",
+   "name": "Pat On The Back",
+   "rarity": "gold",
+   "tags": [],
+   "variantOnly": true
+  },
+  {
+   "id": "DoubleStrike",
+   "name": "Double Strike",
+   "rarity": "silver",
+   "tags": [
+    "kDamage"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "DontStopCleavin",
+   "name": "Don't Stop Cleavin'",
+   "rarity": "gold",
+   "tags": [
+    "kClassicish"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "Upgrade_ZzRotPortal",
+   "name": "Upgrade: Zz'Rot Portal",
+   "rarity": "silver",
+   "tags": [
+    "kClassicish"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "DoOrDie",
+   "name": "Do or Die",
+   "rarity": "prismatic",
+   "tags": [
+    "kClassicish",
+    "kGeneral"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "DrinkUp",
+   "name": "Drink Up",
+   "rarity": "silver",
+   "tags": [
+    "kClassicish"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "FutureSightHeartsteel",
+   "name": "Time Warp: Heartsteel",
+   "rarity": "gold",
+   "tags": [
+    "kClassicish",
+    "kResilience"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "HasteMakesWaste",
+   "name": "Haste Makes Waste",
+   "rarity": "prismatic",
+   "tags": [
+    "kClassicish"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "StabbyStabby",
+   "name": "Stabby Stabby",
+   "rarity": "silver",
+   "tags": [
+    "kClassicish"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "Upgrade_DeathFireGrasp",
+   "name": "Upgrade: Deathfire Grasp",
+   "rarity": "gold",
+   "tags": [
+    "kClassicish",
+    "kDamage"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "Upgrade_InnervatingLocket",
+   "name": "Upgrade: Innervating Locket",
+   "rarity": "gold",
+   "tags": [
+    "kClassicish",
+    "kUtility"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "DoransBiggestFan",
+   "name": "Doran's Biggest Fan",
+   "rarity": "prismatic",
+   "tags": [
+    "kClassicish"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "TrueEternity",
+   "name": "True Eternity",
+   "rarity": "prismatic",
+   "tags": [
+    "kClassicish"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "HexCore",
+   "name": "The Hex Core",
+   "rarity": "prismatic",
+   "tags": [
+    "kClassicish"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "SpiritOfTheJungleMain",
+   "name": "Spirit of the Jungle Main",
+   "rarity": "gold",
+   "tags": [
+    "kClassicish"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "DipDiveDodge",
+   "name": "Ragebait",
+   "rarity": "silver",
+   "tags": [
+    "kClassicish"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "ARAM_PoroKing",
+   "name": "Bounce of the Poro King",
+   "rarity": "prismatic",
+   "tags": [
+    "kGeneral"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "GrandmasChiliOil",
+   "name": "Grandma's Chili Oil",
+   "rarity": "gold",
+   "tags": [
+    "kDamage",
+    "kUtility"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "LaserHeal",
+   "name": "Laser Heal",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage",
+    "kResilience"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "SnowballRoulette",
+   "name": "Snowball Roulette",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "ARAM_Poro_Blast",
+   "name": "Poro Blaster",
+   "rarity": "gold",
+   "tags": [
+    "kDamage"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "BabyKitty",
+   "name": "I'm a Baby Kitty Where is Mama",
+   "rarity": "prismatic",
+   "tags": [
+    "kUtility"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "ARAM_MissingPingAugment",
+   "name": "???",
+   "rarity": "prismatic",
+   "tags": [
+    "kDamage"
+   ],
+   "variantOnly": true
+  },
+  {
+   "id": "SummonersSafari",
+   "name": "Summoner's Safari",
+   "rarity": "silver",
+   "tags": [
+    "kClassicish"
+   ],
+   "variantOnly": true
+  }
+ ],
+ "champions": [
+  {
+   "id": "Aatrox",
+   "key": 266,
+   "name": "Aatrox",
+   "tags": [
+    "Fighter"
+   ],
+   "resource": "Blood Well",
+   "attackRange": 175
+  },
+  {
+   "id": "Ahri",
+   "key": 103,
+   "name": "Ahri",
+   "tags": [
+    "Mage",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Akali",
+   "key": 84,
+   "name": "Akali",
+   "tags": [
+    "Assassin"
+   ],
+   "resource": "Energy",
+   "attackRange": 125
+  },
+  {
+   "id": "Akshan",
+   "key": 166,
+   "name": "Akshan",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 500
+  },
+  {
+   "id": "Alistar",
+   "key": 12,
+   "name": "Alistar",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Ambessa",
+   "key": 799,
+   "name": "Ambessa",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Energy",
+   "attackRange": 125
+  },
+  {
+   "id": "Amumu",
+   "key": 32,
+   "name": "Amumu",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Anivia",
+   "key": 34,
+   "name": "Anivia",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 600
+  },
+  {
+   "id": "Annie",
+   "key": 1,
+   "name": "Annie",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 625
+  },
+  {
+   "id": "Aphelios",
+   "key": 523,
+   "name": "Aphelios",
+   "tags": [
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Ashe",
+   "key": 22,
+   "name": "Ashe",
+   "tags": [
+    "Marksman",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 600
+  },
+  {
+   "id": "AurelionSol",
+   "key": 136,
+   "name": "Aurelion Sol",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Aurora",
+   "key": 893,
+   "name": "Aurora",
+   "tags": [
+    "Mage",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Azir",
+   "key": 268,
+   "name": "Azir",
+   "tags": [
+    "Mage",
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Bard",
+   "key": 432,
+   "name": "Bard",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 500
+  },
+  {
+   "id": "Belveth",
+   "key": 200,
+   "name": "Bel'Veth",
+   "tags": [
+    "Fighter"
+   ],
+   "resource": "",
+   "attackRange": 150
+  },
+  {
+   "id": "Blitzcrank",
+   "key": 53,
+   "name": "Blitzcrank",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Brand",
+   "key": 63,
+   "name": "Brand",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Braum",
+   "key": 201,
+   "name": "Braum",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Briar",
+   "key": 233,
+   "name": "Briar",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Fury",
+   "attackRange": 125
+  },
+  {
+   "id": "Caitlyn",
+   "key": 51,
+   "name": "Caitlyn",
+   "tags": [
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 650
+  },
+  {
+   "id": "Camille",
+   "key": 164,
+   "name": "Camille",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Cassiopeia",
+   "key": 69,
+   "name": "Cassiopeia",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Chogath",
+   "key": 31,
+   "name": "Cho'Gath",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Corki",
+   "key": 42,
+   "name": "Corki",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Darius",
+   "key": 122,
+   "name": "Darius",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Diana",
+   "key": 131,
+   "name": "Diana",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 150
+  },
+  {
+   "id": "DrMundo",
+   "key": 36,
+   "name": "Dr. Mundo",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "resource": "None",
+   "attackRange": 125
+  },
+  {
+   "id": "Draven",
+   "key": 119,
+   "name": "Draven",
+   "tags": [
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Ekko",
+   "key": 245,
+   "name": "Ekko",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Elise",
+   "key": 60,
+   "name": "Elise",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Evelynn",
+   "key": 28,
+   "name": "Evelynn",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Ezreal",
+   "key": 81,
+   "name": "Ezreal",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Fiddlesticks",
+   "key": 9,
+   "name": "Fiddlesticks",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 480
+  },
+  {
+   "id": "Fiora",
+   "key": 114,
+   "name": "Fiora",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 150
+  },
+  {
+   "id": "Fizz",
+   "key": 105,
+   "name": "Fizz",
+   "tags": [
+    "Assassin",
+    "Fighter"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Galio",
+   "key": 3,
+   "name": "Galio",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 150
+  },
+  {
+   "id": "Gangplank",
+   "key": 41,
+   "name": "Gangplank",
+   "tags": [
+    "Fighter"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Garen",
+   "key": 86,
+   "name": "Garen",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "None",
+   "attackRange": 175
+  },
+  {
+   "id": "Gnar",
+   "key": 150,
+   "name": "Gnar",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Rage",
+   "attackRange": 175
+  },
+  {
+   "id": "Gragas",
+   "key": 79,
+   "name": "Gragas",
+   "tags": [
+    "Fighter",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Graves",
+   "key": 104,
+   "name": "Graves",
+   "tags": [
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 425
+  },
+  {
+   "id": "Gwen",
+   "key": 887,
+   "name": "Gwen",
+   "tags": [
+    "Fighter"
+   ],
+   "resource": "Mana",
+   "attackRange": 150
+  },
+  {
+   "id": "Hecarim",
+   "key": 120,
+   "name": "Hecarim",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Heimerdinger",
+   "key": 74,
+   "name": "Heimerdinger",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Hwei",
+   "key": 910,
+   "name": "Hwei",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Illaoi",
+   "key": 420,
+   "name": "Illaoi",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Irelia",
+   "key": 39,
+   "name": "Irelia",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 200
+  },
+  {
+   "id": "Ivern",
+   "key": 427,
+   "name": "Ivern",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 475
+  },
+  {
+   "id": "Janna",
+   "key": 40,
+   "name": "Janna",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "JarvanIV",
+   "key": 59,
+   "name": "Jarvan IV",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Jax",
+   "key": 24,
+   "name": "Jax",
+   "tags": [
+    "Fighter"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Jayce",
+   "key": 126,
+   "name": "Jayce",
+   "tags": [
+    "Fighter",
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Jhin",
+   "key": 202,
+   "name": "Jhin",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Jinx",
+   "key": 222,
+   "name": "Jinx",
+   "tags": [
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "KSante",
+   "key": 897,
+   "name": "K'Sante",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "resource": "Mana",
+   "attackRange": 150
+  },
+  {
+   "id": "Kaisa",
+   "key": 145,
+   "name": "Kai'Sa",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Kalista",
+   "key": 429,
+   "name": "Kalista",
+   "tags": [
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Karma",
+   "key": 43,
+   "name": "Karma",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Karthus",
+   "key": 30,
+   "name": "Karthus",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 450
+  },
+  {
+   "id": "Kassadin",
+   "key": 38,
+   "name": "Kassadin",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 150
+  },
+  {
+   "id": "Katarina",
+   "key": 55,
+   "name": "Katarina",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "resource": "None",
+   "attackRange": 125
+  },
+  {
+   "id": "Kayle",
+   "key": 10,
+   "name": "Kayle",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Kayn",
+   "key": 141,
+   "name": "Kayn",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Kennen",
+   "key": 85,
+   "name": "Kennen",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Energy",
+   "attackRange": 550
+  },
+  {
+   "id": "Khazix",
+   "key": 121,
+   "name": "Kha'Zix",
+   "tags": [
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Kindred",
+   "key": 203,
+   "name": "Kindred",
+   "tags": [
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 500
+  },
+  {
+   "id": "Kled",
+   "key": 240,
+   "name": "Kled",
+   "tags": [
+    "Fighter"
+   ],
+   "resource": "Courage",
+   "attackRange": 125
+  },
+  {
+   "id": "KogMaw",
+   "key": 96,
+   "name": "Kog'Maw",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 500
+  },
+  {
+   "id": "Leblanc",
+   "key": 7,
+   "name": "LeBlanc",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "LeeSin",
+   "key": 64,
+   "name": "Lee Sin",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Energy",
+   "attackRange": 125
+  },
+  {
+   "id": "Leona",
+   "key": 89,
+   "name": "Leona",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Lillia",
+   "key": 876,
+   "name": "Lillia",
+   "tags": [
+    "Fighter",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 325
+  },
+  {
+   "id": "Lissandra",
+   "key": 127,
+   "name": "Lissandra",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Locke",
+   "key": 805,
+   "name": "Locke",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Lucian",
+   "key": 236,
+   "name": "Lucian",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 500
+  },
+  {
+   "id": "Lulu",
+   "key": 117,
+   "name": "Lulu",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Lux",
+   "key": 99,
+   "name": "Lux",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Malphite",
+   "key": 54,
+   "name": "Malphite",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Malzahar",
+   "key": 90,
+   "name": "Malzahar",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 500
+  },
+  {
+   "id": "Maokai",
+   "key": 57,
+   "name": "Maokai",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "MasterYi",
+   "key": 11,
+   "name": "Master Yi",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Mel",
+   "key": 800,
+   "name": "Mel",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Milio",
+   "key": 902,
+   "name": "Milio",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "MissFortune",
+   "key": 21,
+   "name": "Miss Fortune",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Mordekaiser",
+   "key": 82,
+   "name": "Mordekaiser",
+   "tags": [
+    "Fighter",
+    "Mage"
+   ],
+   "resource": "Shield",
+   "attackRange": 175
+  },
+  {
+   "id": "Morgana",
+   "key": 25,
+   "name": "Morgana",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 450
+  },
+  {
+   "id": "Naafiri",
+   "key": 950,
+   "name": "Naafiri",
+   "tags": [
+    "Assassin",
+    "Fighter"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Nami",
+   "key": 267,
+   "name": "Nami",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Nasus",
+   "key": 75,
+   "name": "Nasus",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Nautilus",
+   "key": 111,
+   "name": "Nautilus",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Neeko",
+   "key": 518,
+   "name": "Neeko",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Nidalee",
+   "key": 76,
+   "name": "Nidalee",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Nilah",
+   "key": 895,
+   "name": "Nilah",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 225
+  },
+  {
+   "id": "Nocturne",
+   "key": 56,
+   "name": "Nocturne",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Nunu",
+   "key": 20,
+   "name": "Nunu & Willump",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Olaf",
+   "key": 2,
+   "name": "Olaf",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Orianna",
+   "key": 61,
+   "name": "Orianna",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Ornn",
+   "key": 516,
+   "name": "Ornn",
+   "tags": [
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Pantheon",
+   "key": 80,
+   "name": "Pantheon",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Poppy",
+   "key": 78,
+   "name": "Poppy",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Pyke",
+   "key": 555,
+   "name": "Pyke",
+   "tags": [
+    "Support",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 150
+  },
+  {
+   "id": "Qiyana",
+   "key": 246,
+   "name": "Qiyana",
+   "tags": [
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 150
+  },
+  {
+   "id": "Quinn",
+   "key": 133,
+   "name": "Quinn",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Rakan",
+   "key": 497,
+   "name": "Rakan",
+   "tags": [
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 300
+  },
+  {
+   "id": "Rammus",
+   "key": 33,
+   "name": "Rammus",
+   "tags": [
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "RekSai",
+   "key": 421,
+   "name": "Rek'Sai",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Rage",
+   "attackRange": 175
+  },
+  {
+   "id": "Rell",
+   "key": 526,
+   "name": "Rell",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Renata",
+   "key": 888,
+   "name": "Renata Glasc",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Renekton",
+   "key": 58,
+   "name": "Renekton",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Fury",
+   "attackRange": 125
+  },
+  {
+   "id": "Rengar",
+   "key": 107,
+   "name": "Rengar",
+   "tags": [
+    "Assassin",
+    "Fighter"
+   ],
+   "resource": "Ferocity",
+   "attackRange": 125
+  },
+  {
+   "id": "Riven",
+   "key": 92,
+   "name": "Riven",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "None",
+   "attackRange": 125
+  },
+  {
+   "id": "Rumble",
+   "key": 68,
+   "name": "Rumble",
+   "tags": [
+    "Fighter",
+    "Mage"
+   ],
+   "resource": "Heat",
+   "attackRange": 125
+  },
+  {
+   "id": "Ryze",
+   "key": 13,
+   "name": "Ryze",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Samira",
+   "key": 360,
+   "name": "Samira",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 500
+  },
+  {
+   "id": "Sejuani",
+   "key": 113,
+   "name": "Sejuani",
+   "tags": [
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 150
+  },
+  {
+   "id": "Senna",
+   "key": 235,
+   "name": "Senna",
+   "tags": [
+    "Support",
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 600
+  },
+  {
+   "id": "Seraphine",
+   "key": 147,
+   "name": "Seraphine",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Sett",
+   "key": 875,
+   "name": "Sett",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Grit",
+   "attackRange": 125
+  },
+  {
+   "id": "Shaco",
+   "key": 35,
+   "name": "Shaco",
+   "tags": [
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Shen",
+   "key": 98,
+   "name": "Shen",
+   "tags": [
+    "Tank"
+   ],
+   "resource": "Energy",
+   "attackRange": 125
+  },
+  {
+   "id": "Shyvana",
+   "key": 102,
+   "name": "Shyvana",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Fury",
+   "attackRange": 150
+  },
+  {
+   "id": "Singed",
+   "key": 27,
+   "name": "Singed",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Sion",
+   "key": 14,
+   "name": "Sion",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Sivir",
+   "key": 15,
+   "name": "Sivir",
+   "tags": [
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 500
+  },
+  {
+   "id": "Skarner",
+   "key": 72,
+   "name": "Skarner",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "resource": "Mana",
+   "attackRange": 150
+  },
+  {
+   "id": "Smolder",
+   "key": 901,
+   "name": "Smolder",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Sona",
+   "key": 37,
+   "name": "Sona",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Soraka",
+   "key": 16,
+   "name": "Soraka",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Swain",
+   "key": 50,
+   "name": "Swain",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Sylas",
+   "key": 517,
+   "name": "Sylas",
+   "tags": [
+    "Mage",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Syndra",
+   "key": 134,
+   "name": "Syndra",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "TahmKench",
+   "key": 223,
+   "name": "Tahm Kench",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Taliyah",
+   "key": 163,
+   "name": "Taliyah",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Talon",
+   "key": 91,
+   "name": "Talon",
+   "tags": [
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Taric",
+   "key": 44,
+   "name": "Taric",
+   "tags": [
+    "Support",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 150
+  },
+  {
+   "id": "Teemo",
+   "key": 17,
+   "name": "Teemo",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 500
+  },
+  {
+   "id": "Thresh",
+   "key": 412,
+   "name": "Thresh",
+   "tags": [
+    "Support",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 450
+  },
+  {
+   "id": "Tristana",
+   "key": 18,
+   "name": "Tristana",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Trundle",
+   "key": 48,
+   "name": "Trundle",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Tryndamere",
+   "key": 23,
+   "name": "Tryndamere",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Fury",
+   "attackRange": 175
+  },
+  {
+   "id": "TwistedFate",
+   "key": 4,
+   "name": "Twisted Fate",
+   "tags": [
+    "Mage",
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Twitch",
+   "key": 29,
+   "name": "Twitch",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Udyr",
+   "key": 77,
+   "name": "Udyr",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Urgot",
+   "key": 6,
+   "name": "Urgot",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 350
+  },
+  {
+   "id": "Varus",
+   "key": 110,
+   "name": "Varus",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 575
+  },
+  {
+   "id": "Vayne",
+   "key": 67,
+   "name": "Vayne",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Veigar",
+   "key": 45,
+   "name": "Veigar",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Velkoz",
+   "key": 161,
+   "name": "Vel'Koz",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Vex",
+   "key": 711,
+   "name": "Vex",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Vi",
+   "key": 254,
+   "name": "Vi",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "Viego",
+   "key": 234,
+   "name": "Viego",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "None",
+   "attackRange": 200
+  },
+  {
+   "id": "Viktor",
+   "key": 112,
+   "name": "Viktor",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Vladimir",
+   "key": 8,
+   "name": "Vladimir",
+   "tags": [
+    "Mage",
+    "Fighter"
+   ],
+   "resource": "Crimson Rush",
+   "attackRange": 450
+  },
+  {
+   "id": "Volibear",
+   "key": 106,
+   "name": "Volibear",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 150
+  },
+  {
+   "id": "Warwick",
+   "key": 19,
+   "name": "Warwick",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 125
+  },
+  {
+   "id": "MonkeyKing",
+   "key": 62,
+   "name": "Wukong",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Xayah",
+   "key": 498,
+   "name": "Xayah",
+   "tags": [
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "Xerath",
+   "key": 101,
+   "name": "Xerath",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 525
+  },
+  {
+   "id": "XinZhao",
+   "key": 5,
+   "name": "Xin Zhao",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Yasuo",
+   "key": 157,
+   "name": "Yasuo",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Flow",
+   "attackRange": 175
+  },
+  {
+   "id": "Yone",
+   "key": 777,
+   "name": "Yone",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "resource": "Flow",
+   "attackRange": 175
+  },
+  {
+   "id": "Yorick",
+   "key": 83,
+   "name": "Yorick",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Yunara",
+   "key": 804,
+   "name": "Yunara",
+   "tags": [
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 575
+  },
+  {
+   "id": "Yuumi",
+   "key": 350,
+   "name": "Yuumi",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 425
+  },
+  {
+   "id": "Zaahen",
+   "key": 904,
+   "name": "Zaahen",
+   "tags": [
+    "Fighter"
+   ],
+   "resource": "Mana",
+   "attackRange": 175
+  },
+  {
+   "id": "Zac",
+   "key": 154,
+   "name": "Zac",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "resource": "None",
+   "attackRange": 175
+  },
+  {
+   "id": "Zed",
+   "key": 238,
+   "name": "Zed",
+   "tags": [
+    "Assassin"
+   ],
+   "resource": "Energy",
+   "attackRange": 125
+  },
+  {
+   "id": "Zeri",
+   "key": 221,
+   "name": "Zeri",
+   "tags": [
+    "Marksman"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Ziggs",
+   "key": 115,
+   "name": "Ziggs",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Zilean",
+   "key": 26,
+   "name": "Zilean",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Zoe",
+   "key": 142,
+   "name": "Zoe",
+   "tags": [
+    "Mage"
+   ],
+   "resource": "Mana",
+   "attackRange": 550
+  },
+  {
+   "id": "Zyra",
+   "key": 143,
+   "name": "Zyra",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "resource": "Mana",
+   "attackRange": 575
+  }
+ ],
+ "items": [
+  {
+   "id": 8020,
+   "name": "Abyssal Mask"
+  },
+  {
+   "id": 773001,
+   "name": "Abyssal Scepter"
+  },
+  {
+   "id": 2522,
+   "name": "Actualizer"
+  },
+  {
+   "id": 773105,
+   "name": "Aegis of the Legion"
+  },
+  {
+   "id": 3113,
+   "name": "Aether Wisp"
+  },
+  {
+   "id": 1052,
+   "name": "Amplifying Tome"
+  },
+  {
+   "id": 3003,
+   "name": "Archangel's Staff"
+  },
+  {
+   "id": 3504,
+   "name": "Ardent Censer"
+  },
+  {
+   "id": 773005,
+   "name": "Atma's Impaler"
+  },
+  {
+   "id": 3039,
+   "name": "Atma's Reckoning"
+  },
+  {
+   "id": 773093,
+   "name": "Avarice Blade"
+  },
+  {
+   "id": 6696,
+   "name": "Axiom Arc"
+  },
+  {
+   "id": 1038,
+   "name": "B. F. Sword"
+  },
+  {
+   "id": 6660,
+   "name": "Bami's Cinder"
+  },
+  {
+   "id": 4642,
+   "name": "Bandleglass Mirror"
+  },
+  {
+   "id": 2524,
+   "name": "Bandlepipes"
+  },
+  {
+   "id": 773060,
+   "name": "Banner of Command"
+  },
+  {
+   "id": 3102,
+   "name": "Banshee's Veil"
+  },
+  {
+   "id": 3006,
+   "name": "Berserker's Greaves"
+  },
+  {
+   "id": 773144,
+   "name": "Bilgewater Cutlass"
+  },
+  {
+   "id": 3071,
+   "name": "Black Cleaver"
+  },
+  {
+   "id": 2503,
+   "name": "Blackfire Torch"
+  },
+  {
+   "id": 3153,
+   "name": "Blade of The Ruined King"
+  },
+  {
+   "id": 1026,
+   "name": "Blasting Wand"
+  },
+  {
+   "id": 4630,
+   "name": "Blighting Jewel"
+  },
+  {
+   "id": 8010,
+   "name": "Bloodletter's Curse"
+  },
+  {
+   "id": 3072,
+   "name": "Bloodthirster"
+  },
+  {
+   "id": 1001,
+   "name": "Boots"
+  },
+  {
+   "id": 773117,
+   "name": "Boots of Mobility"
+  },
+  {
+   "id": 771001,
+   "name": "Boots of Speed"
+  },
+  {
+   "id": 3009,
+   "name": "Boots of Swiftness"
+  },
+  {
+   "id": 3076,
+   "name": "Bramble Vest"
+  },
+  {
+   "id": 771051,
+   "name": "Brawler's Gloves"
+  },
+  {
+   "id": 2141,
+   "name": "Cappa Juice"
+  },
+  {
+   "id": 3803,
+   "name": "Catalyst of Aeons"
+  },
+  {
+   "id": 773010,
+   "name": "Catalyst the Protector"
+  },
+  {
+   "id": 3133,
+   "name": "Caulfield's Warhammer"
+  },
+  {
+   "id": 1031,
+   "name": "Chain Vest"
+  },
+  {
+   "id": 773028,
+   "name": "Chalice of Harmony"
+  },
+  {
+   "id": 6609,
+   "name": "Chempunk Chainsword"
+  },
+  {
+   "id": 1018,
+   "name": "Cloak of Agility"
+  },
+  {
+   "id": 1029,
+   "name": "Cloth Armor"
+  },
+  {
+   "id": 4629,
+   "name": "Cosmic Drive"
+  },
+  {
+   "id": 3137,
+   "name": "Cryptbloom"
+  },
+  {
+   "id": 3801,
+   "name": "Crystalline Bracer"
+  },
+  {
+   "id": 772041,
+   "name": "Crystalline Flask"
+  },
+  {
+   "id": 1042,
+   "name": "Dagger"
+  },
+  {
+   "id": 6621,
+   "name": "Dawncore"
+  },
+  {
+   "id": 3742,
+   "name": "Dead Man's Plate"
+  },
+  {
+   "id": 6333,
+   "name": "Death's Dance"
+  },
+  {
+   "id": 773128,
+   "name": "Deathfire Grasp"
+  },
+  {
+   "id": 2530,
+   "name": "Diadem of Songs"
+  },
+  {
+   "id": 1055,
+   "name": "Doran's Blade"
+  },
+  {
+   "id": 1086,
+   "name": "Doran's Bow"
+  },
+  {
+   "id": 1120,
+   "name": "Doran's Helm"
+  },
+  {
+   "id": 1056,
+   "name": "Doran's Ring"
+  },
+  {
+   "id": 1054,
+   "name": "Doran's Shield"
+  },
+  {
+   "id": 2510,
+   "name": "Dusk and Dawn"
+  },
+  {
+   "id": 6620,
+   "name": "Echoes of Helia"
+  },
+  {
+   "id": 6692,
+   "name": "Eclipse"
+  },
+  {
+   "id": 3814,
+   "name": "Edge of Night"
+  },
+  {
+   "id": 773173,
+   "name": "Eleisa's Miracle"
+  },
+  {
+   "id": 772038,
+   "name": "Elixir of Agility"
+  },
+  {
+   "id": 772039,
+   "name": "Elixir of Brilliance"
+  },
+  {
+   "id": 772037,
+   "name": "Elixir of Fortitude"
+  },
+  {
+   "id": 2138,
+   "name": "Elixir of Iron"
+  },
+  {
+   "id": 2139,
+   "name": "Elixir of Sorcery"
+  },
+  {
+   "id": 2140,
+   "name": "Elixir of Wrath"
+  },
+  {
+   "id": 773052,
+   "name": "Emblem of Valor"
+  },
+  {
+   "id": 2517,
+   "name": "Endless Hunger"
+  },
+  {
+   "id": 3508,
+   "name": "Essence Reaver"
+  },
+  {
+   "id": 3123,
+   "name": "Executioner's Calling"
+  },
+  {
+   "id": 3073,
+   "name": "Experimental Hexplate"
+  },
+  {
+   "id": 1004,
+   "name": "Faerie Charm"
+  },
+  {
+   "id": 3363,
+   "name": "Farsight Alteration"
+  },
+  {
+   "id": 2508,
+   "name": "Fated Ashes"
+  },
+  {
+   "id": 773160,
+   "name": "Feral Flare"
+  },
+  {
+   "id": 2512,
+   "name": "Fiendhunter Bolts"
+  },
+  {
+   "id": 3108,
+   "name": "Fiendish Codex"
+  },
+  {
+   "id": 3121,
+   "name": "Fimbulwinter"
+  },
+  {
+   "id": 3114,
+   "name": "Forbidden Idol"
+  },
+  {
+   "id": 4401,
+   "name": "Force of Nature"
+  },
+  {
+   "id": 3110,
+   "name": "Frozen Heart"
+  },
+  {
+   "id": 773022,
+   "name": "Frozen Mallet"
+  },
+  {
+   "id": 1011,
+   "name": "Giant's Belt"
+  },
+  {
+   "id": 3024,
+   "name": "Glacial Buckler"
+  },
+  {
+   "id": 773024,
+   "name": "Glacial Shroud"
+  },
+  {
+   "id": 2022,
+   "name": "Glowing Mote"
+  },
+  {
+   "id": 3008,
+   "name": "Gluttonous Greaves"
+  },
+  {
+   "id": 994403,
+   "name": "Golden Spatula"
+  },
+  {
+   "id": 773026,
+   "name": "Guardian Angel"
+  },
+  {
+   "id": 3177,
+   "name": "Guardian's Blade"
+  },
+  {
+   "id": 3184,
+   "name": "Guardian's Hammer"
+  },
+  {
+   "id": 2051,
+   "name": "Guardian's Horn"
+  },
+  {
+   "id": 3112,
+   "name": "Guardian's Orb"
+  },
+  {
+   "id": 3124,
+   "name": "Guinsoo's Rageblade"
+  },
+  {
+   "id": 3147,
+   "name": "Haunting Guise"
+  },
+  {
+   "id": 2003,
+   "name": "Health Potion"
+  },
+  {
+   "id": 773132,
+   "name": "Heart of Gold"
+  },
+  {
+   "id": 3051,
+   "name": "Hearthbound Axe"
+  },
+  {
+   "id": 3084,
+   "name": "Heartsteel"
+  },
+  {
+   "id": 773514,
+   "name": "Hex Core mk-1"
+  },
+  {
+   "id": 773515,
+   "name": "Hex Core mk-2"
+  },
+  {
+   "id": 3155,
+   "name": "Hexdrinker"
+  },
+  {
+   "id": 2523,
+   "name": "Hexoptics C44"
+  },
+  {
+   "id": 3145,
+   "name": "Hextech Alternator"
+  },
+  {
+   "id": 3146,
+   "name": "Hextech Gunblade"
+  },
+  {
+   "id": 773145,
+   "name": "Hextech Revolver"
+  },
+  {
+   "id": 3152,
+   "name": "Hextech Rocketbelt"
+  },
+  {
+   "id": 6664,
+   "name": "Hollow Radiance"
+  },
+  {
+   "id": 4628,
+   "name": "Horizon Focus"
+  },
+  {
+   "id": 126697,
+   "name": "Hubris"
+  },
+  {
+   "id": 3181,
+   "name": "Hullbreaker"
+  },
+  {
+   "id": 771039,
+   "name": "Hunter's Machete"
+  },
+  {
+   "id": 6662,
+   "name": "Iceborn Gauntlet"
+  },
+  {
+   "id": 6673,
+   "name": "Immortal Shieldbow"
+  },
+  {
+   "id": 4005,
+   "name": "Imperial Mandate"
+  },
+  {
+   "id": 3031,
+   "name": "Infinity Edge"
+  },
+  {
+   "id": 773084,
+   "name": "Innervating Locket"
+  },
+  {
+   "id": 3158,
+   "name": "Ionian Boots of Lucidity"
+  },
+  {
+   "id": 773178,
+   "name": "Ionic Spark"
+  },
+  {
+   "id": 6665,
+   "name": "Jak'Sho, The Protean"
+  },
+  {
+   "id": 2504,
+   "name": "Kaenic Rookern"
+  },
+  {
+   "id": 3599,
+   "name": "Kalista's Black Spear"
+  },
+  {
+   "id": 3067,
+   "name": "Kindlegem"
+  },
+  {
+   "id": 3109,
+   "name": "Knight's Vow"
+  },
+  {
+   "id": 6672,
+   "name": "Kraken Slayer"
+  },
+  {
+   "id": 3035,
+   "name": "Last Whisper"
+  },
+  {
+   "id": 773138,
+   "name": "Leviathan"
+  },
+  {
+   "id": 6653,
+   "name": "Liandry's Torment"
+  },
+  {
+   "id": 3100,
+   "name": "Lich Bane"
+  },
+  {
+   "id": 4003,
+   "name": "Lifeline"
+  },
+  {
+   "id": 3190,
+   "name": "Locket of the Iron Solari"
+  },
+  {
+   "id": 1036,
+   "name": "Long Sword"
+  },
+  {
+   "id": 3036,
+   "name": "Lord Dominik's Regards"
+  },
+  {
+   "id": 3802,
+   "name": "Lost Chapter"
+  },
+  {
+   "id": 773098,
+   "name": "Lucky Pick"
+  },
+  {
+   "id": 6655,
+   "name": "Luden's Echo"
+  },
+  {
+   "id": 773109,
+   "name": "Madred's Bloodrazor"
+  },
+  {
+   "id": 773106,
+   "name": "Madred's Razors"
+  },
+  {
+   "id": 773114,
+   "name": "Malady"
+  },
+  {
+   "id": 3118,
+   "name": "Malignance"
+  },
+  {
+   "id": 773037,
+   "name": "Mana Manipulator"
+  },
+  {
+   "id": 772004,
+   "name": "Mana Potion"
+  },
+  {
+   "id": 3004,
+   "name": "Manamune"
+  },
+  {
+   "id": 3156,
+   "name": "Maw of Malmortius"
+  },
+  {
+   "id": 773041,
+   "name": "Mejai's Soulstealer"
+  },
+  {
+   "id": 3139,
+   "name": "Mercurial Scimitar"
+  },
+  {
+   "id": 3111,
+   "name": "Mercury's Treads"
+  },
+  {
+   "id": 3222,
+   "name": "Mikael's Blessing"
+  },
+  {
+   "id": 773222,
+   "name": "Mikael's Crucible"
+  },
+  {
+   "id": 6617,
+   "name": "Moonstone Renewer"
+  },
+  {
+   "id": 3165,
+   "name": "Morellonomicon"
+  },
+  {
+   "id": 3033,
+   "name": "Mortal Reminder"
+  },
+  {
+   "id": 3042,
+   "name": "Muramana"
+  },
+  {
+   "id": 3115,
+   "name": "Nashor's Tooth"
+  },
+  {
+   "id": 6675,
+   "name": "Navori Flickerblade"
+  },
+  {
+   "id": 1058,
+   "name": "Needlessly Large Rod"
+  },
+  {
+   "id": 1057,
+   "name": "Negatron Cloak"
+  },
+  {
+   "id": 773047,
+   "name": "Ninja Tabi"
+  },
+  {
+   "id": 6670,
+   "name": "Noonquiver"
+  },
+  {
+   "id": 1033,
+   "name": "Null-Magic Mantle"
+  },
+  {
+   "id": 3916,
+   "name": "Oblivion Orb"
+  },
+  {
+   "id": 773056,
+   "name": "Ohmwrecker"
+  },
+  {
+   "id": 772042,
+   "name": "Oracle's Elixir"
+  },
+  {
+   "id": 2501,
+   "name": "Overlord's Bloodmail"
+  },
+  {
+   "id": 773516,
+   "name": "Perfect Hex Core"
+  },
+  {
+   "id": 3044,
+   "name": "Phage"
+  },
+  {
+   "id": 3046,
+   "name": "Phantom Dancer"
+  },
+  {
+   "id": 773096,
+   "name": "Philosopher's Stone"
+  },
+  {
+   "id": 1037,
+   "name": "Pickaxe"
+  },
+  {
+   "id": 3047,
+   "name": "Plated Steelcaps"
+  },
+  {
+   "id": 6698,
+   "name": "Profane Hydra"
+  },
+  {
+   "id": 2525,
+   "name": "Protoplasm Harness"
+  },
+  {
+   "id": 773513,
+   "name": "Prototype Hex Core"
+  },
+  {
+   "id": 3140,
+   "name": "Quicksilver Sash"
+  },
+  {
+   "id": 3089,
+   "name": "Rabadon's Deathcap"
+  },
+  {
+   "id": 3143,
+   "name": "Randuin's Omen"
+  },
+  {
+   "id": 3094,
+   "name": "Rapid Firecannon"
+  },
+  {
+   "id": 3074,
+   "name": "Ravenous Hydra"
+  },
+  {
+   "id": 6690,
+   "name": "Rectrix"
+  },
+  {
+   "id": 1043,
+   "name": "Recurve Bow"
+  },
+  {
+   "id": 3107,
+   "name": "Redemption"
+  },
+  {
+   "id": 2031,
+   "name": "Refillable Potion"
+  },
+  {
+   "id": 1006,
+   "name": "Rejuvenation Bead"
+  },
+  {
+   "id": 4633,
+   "name": "Riftmaker"
+  },
+  {
+   "id": 123430,
+   "name": "Rite of Ruin"
+  },
+  {
+   "id": 6657,
+   "name": "Rod of Ages"
+  },
+  {
+   "id": 1028,
+   "name": "Ruby Crystal"
+  },
+  {
+   "id": 3085,
+   "name": "Runaan's Hurricane"
+  },
+  {
+   "id": 773107,
+   "name": "Runic Bulwark"
+  },
+  {
+   "id": 3116,
+   "name": "Rylai's Crystal Scepter"
+  },
+  {
+   "id": 1027,
+   "name": "Sapphire Crystal"
+  },
+  {
+   "id": 3330,
+   "name": "Scarecrow Effigy"
+  },
+  {
+   "id": 3144,
+   "name": "Scout's Slingshot"
+  },
+  {
+   "id": 2420,
+   "name": "Seeker's Armguard"
+  },
+  {
+   "id": 3040,
+   "name": "Seraph's Embrace"
+  },
+  {
+   "id": 6695,
+   "name": "Serpent's Fang"
+  },
+  {
+   "id": 3134,
+   "name": "Serrated Dirk"
+  },
+  {
+   "id": 6694,
+   "name": "Serylda's Grudge"
+  },
+  {
+   "id": 4645,
+   "name": "Shadowflame"
+  },
+  {
+   "id": 773092,
+   "name": "Shard of True Ice"
+  },
+  {
+   "id": 2421,
+   "name": "Shattered Armguard"
+  },
+  {
+   "id": 3057,
+   "name": "Sheen"
+  },
+  {
+   "id": 2065,
+   "name": "Shurelya's Battlesong"
+  },
+  {
+   "id": 773069,
+   "name": "Shurelya's Reverie"
+  },
+  {
+   "id": 773174,
+   "name": "Shushei's Mana Jug"
+  },
+  {
+   "id": 3020,
+   "name": "Sorcerer's Shoes"
+  },
+  {
+   "id": 773063,
+   "name": "Soul Shroud"
+  },
+  {
+   "id": 3161,
+   "name": "Spear of Shojin"
+  },
+  {
+   "id": 4004,
+   "name": "Spectral Cutlass"
+  },
+  {
+   "id": 3211,
+   "name": "Spectre's Cowl"
+  },
+  {
+   "id": 771080,
+   "name": "Spirit Stone"
+  },
+  {
+   "id": 3065,
+   "name": "Spirit Visage"
+  },
+  {
+   "id": 773207,
+   "name": "Spirit of the Ancient Golem"
+  },
+  {
+   "id": 773209,
+   "name": "Spirit of the Elder Lizard"
+  },
+  {
+   "id": 773206,
+   "name": "Spirit of the Spectral Wraith"
+  },
+  {
+   "id": 6616,
+   "name": "Staff of Flowing Water"
+  },
+  {
+   "id": 773050,
+   "name": "Stark's Fervor"
+  },
+  {
+   "id": 6032,
+   "name": "Stat Bonus"
+  },
+  {
+   "id": 3087,
+   "name": "Statikk Shiv"
+  },
+  {
+   "id": 2019,
+   "name": "Steel Sigil"
+  },
+  {
+   "id": 3053,
+   "name": "Sterak's Gage"
+  },
+  {
+   "id": 773101,
+   "name": "Stinger"
+  },
+  {
+   "id": 3095,
+   "name": "Stormrazor"
+  },
+  {
+   "id": 4646,
+   "name": "Stormsurge"
+  },
+  {
+   "id": 6631,
+   "name": "Stridebreaker"
+  },
+  {
+   "id": 6610,
+   "name": "Sundered Sky"
+  },
+  {
+   "id": 3068,
+   "name": "Sunfire Aegis"
+  },
+  {
+   "id": 773068,
+   "name": "Sunfire Cape"
+  },
+  {
+   "id": 124011,
+   "name": "Sword of Blossoming Dawn"
+  },
+  {
+   "id": 773131,
+   "name": "Sword of the Divine"
+  },
+  {
+   "id": 773141,
+   "name": "Sword of the Occult"
+  },
+  {
+   "id": 3070,
+   "name": "Tear of the Goddess"
+  },
+  {
+   "id": 3302,
+   "name": "Terminus"
+  },
+  {
+   "id": 773071,
+   "name": "The Black Cleaver"
+  },
+  {
+   "id": 773072,
+   "name": "The Bloodthirster"
+  },
+  {
+   "id": 2020,
+   "name": "The Brutalizer"
+  },
+  {
+   "id": 6676,
+   "name": "The Collector"
+  },
+  {
+   "id": 3075,
+   "name": "Thornmail"
+  },
+  {
+   "id": 3077,
+   "name": "Tiamat"
+  },
+  {
+   "id": 3748,
+   "name": "Titanic Hydra"
+  },
+  {
+   "id": 3078,
+   "name": "Trinity Force"
+  },
+  {
+   "id": 2021,
+   "name": "Tunneler"
+  },
+  {
+   "id": 773023,
+   "name": "Twin Shadows"
+  },
+  {
+   "id": 226668,
+   "name": "Ultra Hydra"
+  },
+  {
+   "id": 3179,
+   "name": "Umbral Glaive"
+  },
+  {
+   "id": 2502,
+   "name": "Unending Despair"
+  },
+  {
+   "id": 1053,
+   "name": "Vampiric Scepter"
+  },
+  {
+   "id": 4632,
+   "name": "Verdant Barrier"
+  },
+  {
+   "id": 223069,
+   "name": "Void Immolation"
+  },
+  {
+   "id": 3135,
+   "name": "Void Staff"
+  },
+  {
+   "id": 6699,
+   "name": "Voltaic Cyclosword"
+  },
+  {
+   "id": 3082,
+   "name": "Warden's Mail"
+  },
+  {
+   "id": 3083,
+   "name": "Warmog's Armor"
+  },
+  {
+   "id": 2526,
+   "name": "Whispering Circlet"
+  },
+  {
+   "id": 773152,
+   "name": "Will of the Ancients"
+  },
+  {
+   "id": 3066,
+   "name": "Winged Moonplate"
+  },
+  {
+   "id": 3119,
+   "name": "Winter's Approach"
+  },
+  {
+   "id": 3091,
+   "name": "Wit's End"
+  },
+  {
+   "id": 228002,
+   "name": "Wooglet's Witchcap"
+  },
+  {
+   "id": 773154,
+   "name": "Wriggle's Lantern"
+  },
+  {
+   "id": 3142,
+   "name": "Youmuu's Ghostblade"
+  },
+  {
+   "id": 3032,
+   "name": "Yun Tal Wildarrows"
+  },
+  {
+   "id": 3086,
+   "name": "Zeal"
+  },
+  {
+   "id": 3050,
+   "name": "Zeke's Convergence"
+  },
+  {
+   "id": 773172,
+   "name": "Zephyr"
+  },
+  {
+   "id": 3157,
+   "name": "Zhonya's Hourglass"
+  },
+  {
+   "id": 773512,
+   "name": "Zz'Rot Portal"
+  }
+ ]
+}
