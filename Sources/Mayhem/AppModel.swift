@@ -53,6 +53,8 @@ final class AppModel: ObservableObject {
     let icons: IconCache
     /// Where augment letters come from. Nil keeps the app offline: headless runs, tests and the rehearsal.
     var augmentTiers: AugmentTiers?
+    /// Looks in a row that did not show the shop.
+    private var shopMisses = 0
     var probe = LoopProbe()
     /// Makes the app behave as if Screen Recording were not granted, to check that path.
     var permissionOverride: ScreenPermission? {
@@ -237,6 +239,7 @@ final class AppModel: ObservableObject {
             if champion != before.champion {
                 $0.grades = self.cachedGrades(for: champion)
                 $0.itemPaths = self.cachedPaths(for: champion)
+                $0.overallGrades = self.augmentTiers?.overallGrades() ?? [:]
             }
             $0.phase = output.phase
             $0.snapshot = output.snapshot
@@ -271,6 +274,7 @@ final class AppModel: ObservableObject {
             update {
                 $0.grades = tiers.grades(championKey: key)
                 $0.itemPaths = tiers.itemPaths(championKey: key)
+                $0.overallGrades = tiers.overallGrades()
             }
         }
     }
@@ -356,9 +360,12 @@ final class AppModel: ObservableObject {
                     try? await Task.sleep(for: .seconds(hold))
                 }
                 guard id == feedID else { return }
+                shopMisses = stats.shopOpen ? 0 : shopMisses + 1
+                let shopOpen: Bool = stats.shopOpen || (state.shopOpen && shopMisses < 2)
                 update {
                     $0.lastCapture = info
                     $0.lastRead = stats
+                    $0.shopOpen = shopOpen
                 }
                 finish(tracker.reading(detailed.reading, generation: generation, now: now), startedAt)
             }

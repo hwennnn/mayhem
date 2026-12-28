@@ -56,8 +56,11 @@ public struct ReadStats: Equatable, Sendable {
     public let lowestSimilarity: Double?
     public let unreadableSlots: Int
     public let headingVisible: Bool
+    /// The item shop's own labels were on screen.
+    public let shopOpen: Bool
 
-    public init(durationMs: Int, lineCount: Int, matchedSlots: Int, lowestSimilarity: Double?, unreadableSlots: Int = 0, headingVisible: Bool = false) {
+    public init(durationMs: Int, lineCount: Int, matchedSlots: Int, lowestSimilarity: Double?, unreadableSlots: Int = 0, headingVisible: Bool = false, shopOpen: Bool = false) {
+        self.shopOpen = shopOpen
         self.durationMs = durationMs
         self.lineCount = lineCount
         self.matchedSlots = matchedSlots
@@ -129,6 +132,18 @@ public enum CardReader {
     /// and four-card offers: heading at 29% down when it shows, titles at 40%, a wrapped second line and the tags just under.
     public static let titleStrip = CGRect(x: 0.12, y: 0.12, width: 0.76, height: 0.35)
 
+    /// The shop's own labels, as real games showed them inside the strip: the "All Items" tab and the purchase button.
+    static let shopLabels: Set<String> = ["allitems", "purchase", "purchasecomponents", "purchaseitem"]
+
+    /// True when one of the item shop's labels stands alone on a line. The shop covers the middle of the screen,
+    /// so this needs no knowledge of where the shop is drawn.
+    static func showsShop(_ lines: [TextLine]) -> Bool {
+        lines.contains { line in
+            let text = NameMatcher.normalise(line.text)
+            return line.confidence >= WexiSlots.minimumConfidence && (shopLabels.contains(text) || text.hasPrefix("sellsfor"))
+        }
+    }
+
     /// True when the strip holds a heading or at least one augment name.
     static func hintsAtPicker(_ lines: [TextLine], matcher: NameMatcher) -> Bool {
         lines.contains { WexiSlots.isHeading($0.text, midY: $0.box.midY) } || !titles(in: lines, matcher: matcher).isEmpty
@@ -163,6 +178,7 @@ public enum CardReader {
         // alone names every card, that is the reading; anything less falls back to the whole band, as before.
         var lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: titleStrip)
         var found = picker(in: lines, matcher: matcher)
+        let shop = found == nil && Self.showsShop(lines)
         // No augment name and no heading in the strip: no picker is open, and the whole band is not read at all.
         // During play that band holds chat, names and scores, and reading it held up the next frame for many seconds.
         if !Self.namesEveryCard(found, lines: lines), Self.hintsAtPicker(lines, matcher: matcher) {
@@ -192,7 +208,8 @@ public enum CardReader {
                 matchedSlots: found?.reading.cards.count ?? 0,
                 lowestSimilarity: found?.lowestSimilarity,
                 unreadableSlots: found?.reading.unreadableSlots ?? 0,
-                headingVisible: found?.reading.headingVisible ?? false
+                headingVisible: found?.reading.headingVisible ?? false,
+                shopOpen: shop
             )
         )
     }

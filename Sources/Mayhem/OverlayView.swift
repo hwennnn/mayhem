@@ -11,11 +11,11 @@ struct OverlayView: View {
     var body: some View {
         GeometryReader { proxy in
             let sized = fixedMetrics ?? OverlayMetrics.fitted(to: proxy.size)
-            let metrics = content.centres.map { sized.columns(at: $0) } ?? sized.columns(content.slots.count)
+            let metrics = content.slots.isEmpty ? sized : (content.centres.map { sized.columns(at: $0) } ?? sized.columns(content.slots.count))
             let textWidth = BadgeLayout.textWidth(badgeWidth: BadgeLayout.width(window: proxy.size, metrics: metrics), metrics: metrics)
             let plans = content.slots.map { BadgePlan.make($0, textWidth: textWidth, metrics: metrics) }
             let badges = BadgeLayout.make(window: proxy.size, height: plans.map(\.height).max() ?? 0, metrics: metrics)
-            let builds = BuildColumnLayout.make(window: proxy.size, metrics: metrics)
+            let builds = content.shop ? BuildColumnLayout.beside(shop: proxy.size, metrics: metrics) : BuildColumnLayout.make(window: proxy.size, metrics: metrics)
             ZStack(alignment: .topLeading) {
                 ForEach(Array(content.slots.enumerated()), id: \.offset) { index, card in
                     let frame = badges.frames[index]
@@ -27,7 +27,7 @@ struct OverlayView: View {
                 if let champion = content.champion {
                     BuildColumn(champion: champion, builds: content.builds, credit: content.slots.contains { $0?.grade != nil }, icons: icons, metrics: metrics)
                         .frame(width: builds.frame.width)
-                        .frame(height: builds.frame.height, alignment: .leading)
+                        .frame(height: builds.frame.height, alignment: content.shop ? .topLeading : .leading)
                         .offset(x: builds.frame.minX, y: builds.frame.minY)
                 }
             }

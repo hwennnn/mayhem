@@ -71,6 +71,18 @@ final class CardReaderTests: XCTestCase {
         XCTAssertTrue(CardReader.band.contains(strip), "the strip is part of the band the rules already cover")
     }
 
+    /// Labels from real games' traces, with their real places in the strip.
+    func testShopIsKnownByItsOwnLabels() {
+        func line(_ text: String, _ x: CGFloat, _ y: CGFloat) -> TextLine { TextLine(text: text, box: CGRect(x: x, y: y, width: 0.05, height: 0.014)) }
+        XCTAssertTrue(CardReader.showsShop([line("All Items", 0.381, 0.22)]))
+        XCTAssertTrue(CardReader.showsShop([line("PURCHASE COMPONENTS", 0.725, 0.452)]))
+        XCTAssertTrue(CardReader.showsShop([line("PURCHASE", 0.76, 0.452)]))
+        XCTAssertTrue(CardReader.showsShop([line("Sells for: 2100 (70%)", 0.759, 0.417)]))
+        XCTAssertFalse(CardReader.showsShop([line("Shop [P]", 0.05, 0.43), line("has purchased Control Ward", 0.1, 0.4), line("EPIC", 0.38, 0.28)]))
+        XCTAssertFalse(CardReader.showsShop(realFour()), "an augment offer is not the shop")
+        XCTAssertFalse(CardReader.showsShop([]))
+    }
+
     func testRealFourCardOfferIsReadIntoFourSlots() throws {
         let reading = try XCTUnwrap(CardReader.reading(in: realFour(), matcher: matcher))
         XCTAssertTrue(reading.headingVisible)

@@ -92,6 +92,9 @@ public final class AugmentTiers: @unchecked Sendable {
         let names: [String: String]
         /// AramMeta's item number to its English name. Nil in a cache written before item paths existed.
         var items: [String: String]?
+        /// A letter for each of our augments across every champion, for cards the champion's own data lacks.
+        /// Nil in a cache written before these existed.
+        var overall: [String: AugmentRating]?
     }
 
     struct GradeCache: Codable, Equatable {
@@ -126,7 +129,7 @@ public final class AugmentTiers: @unchecked Sendable {
         self.directory = directory
         self.loader = loader ?? ChampionTiers.networkLoader
         self.now = now
-        if let saved: NameCache = Self.read(directory.appendingPathComponent("augment-names.json")), saved.patch == patch, saved.items != nil {
+        if let saved: NameCache = Self.read(directory.appendingPathComponent("augment-names.json")), saved.patch == patch, saved.items != nil, saved.overall != nil {
             names = saved
         }
     }
@@ -148,6 +151,11 @@ public final class AugmentTiers: @unchecked Sendable {
         }
         guard let entry = cache[key], entry.patch == patch else { return [:] }
         return entry.grades
+    }
+
+    /// Letters across every champion, by our augment ids. Empty until the list has been fetched for this patch.
+    public func overallGrades() -> [String: AugmentRating] {
+        knownNames(nil)?.overall ?? [:]
     }
 
     /// What players build on a champion; empty until fetched for this patch.
@@ -181,7 +189,7 @@ public final class AugmentTiers: @unchecked Sendable {
               (response as? HTTPURLResponse)?.statusCode == 200,
               let augments = Self.names(in: data, patch: patch)
         else { return nil }
-        let fetched = NameCache(patch: patch, names: augments, items: Self.itemNames(in: data))
+        let fetched = NameCache(patch: patch, names: augments, items: Self.itemNames(in: data), overall: Self.overall(in: data, ours: ours))
         _ = knownNames(fetched)
         Self.write(fetched, to: directory.appendingPathComponent("augment-names.json"))
         return fetched
@@ -200,6 +208,27 @@ public final class AugmentTiers: @unchecked Sendable {
             if !key.isEmpty { names[number] = key }
         }
         return names.count >= minimumPool ? names : nil
+    }
+
+    /// Every augment's standing across all champions, from the list's own measure of how far it sits from average.
+    static func overall(in payload: Data, ours: [String: [String]]) -> [String: AugmentRating] {
+        guard let root = try? JSONSerialization.jsonObject(with: payload) as? [String: Any],
+              let augments = root["augs"] as? [String: Any]
+        else { return [:] }
+        var scored: [(name: String, lift: Double)] = []
+        for entry in augments.values {
+            guard let entry = entry as? [String: Any], let name = entry["name_en"] as? String,
+                  let lift = (entry["lift"] as? NSNumber)?.doubleValue, abs(lift) < 0.3
+            else { continue }
+            scored.append((NameMatcher.normalise(name), lift))
+        }
+        scored.sort { $0.lift != $1.lift ? $0.lift > $1.lift : $0.name < $1.name }
+        var grades: [String: AugmentRating] = [:]
+        for (index, row) in scored.enumerated() {
+            let rating = AugmentRating(grade: AugmentGrade(adjustedLift: row.lift), order: index + 1)
+            for id in ours[row.name] ?? [] { grades[id] = rating }
+        }
+        return grades
     }
 
     static func itemNames(in payload: Data) -> [String: String] {

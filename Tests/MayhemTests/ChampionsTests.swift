@@ -221,9 +221,9 @@ final class LobbyTests: XCTestCase {
         let tiers = SampleTiers(store: store)
         let content = LobbyContent.make(championIDs: Array(ids), store: store, tiers: tiers)
         XCTAssertEqual(content.rows.count, LobbyContent.maxRows)
-        XCTAssertEqual(content.more, 5)
+        XCTAssertEqual(content.more, 15 - LobbyContent.maxRows)
         let strongest = ids.map { tiers.label(for: $0) }.sorted { TierBadge.rank($0) < TierBadge.rank($1) }
-        XCTAssertEqual(content.rows.map(\.tier), Array(strongest.prefix(10)), "the ten strongest, best first")
+        XCTAssertEqual(content.rows.map(\.tier), Array(strongest.prefix(LobbyContent.maxRows)), "the strongest, best first")
         XCTAssertEqual(content.footnote, "patch \(PatchName.display(store.patch)) \u{00B7} sampled games")
     }
 

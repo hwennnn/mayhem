@@ -98,6 +98,30 @@ final class AugmentTiersTests: XCTestCase {
         XCTAssertNil(AugmentTiers.grades(in: payload, names: names, ours: oursByName), "an implausible rate rejects the whole pool")
     }
 
+    /// A card the champion's own data lacks still gets a letter: the augment's standing across every champion.
+    func testOverallLettersComeFromTheListAndAreCached() async throws {
+        var augs: [String: Any] = [:]
+        for index in 0..<40 { augs[String(1000 + index)] = ["name_en": "Augment \(index)", "lift": -0.05 + Double(index) * 0.0025, "wr": 0.5, "g": 9999] }
+        let list = try JSONSerialization.data(withJSONObject: ["patch_prefix": "16.24", "augs": augs])
+        let overall = AugmentTiers.overall(in: list, ours: oursByName)
+        XCTAssertEqual(overall["Aug39"], AugmentRating(grade: .s, order: 1))
+        XCTAssertEqual(overall["Aug0"]?.grade, .d)
+        XCTAssertEqual(overall["Aug20"]?.grade, .b)
+
+        let folder = directory()
+        let pool = poolPayload()
+        let tiers = AugmentTiers(patch: "16.24", augments: ours, directory: folder, loader: { url in
+            (url == ChampionTiers.source ? list : pool, HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        })
+        XCTAssertTrue(tiers.overallGrades().isEmpty)
+        await tiers.refresh(championKey: 59)
+        XCTAssertEqual(tiers.overallGrades().count, 40)
+        let text = try String(contentsOf: folder.appendingPathComponent("augment-names.json"), encoding: .utf8)
+        XCTAssertFalse(text.contains("0.0"), "no rate or lift is kept")
+        let later = AugmentTiers(patch: "16.24", augments: ours, directory: folder, loader: { _ in throw URLError(.notConnectedToInternet) })
+        XCTAssertEqual(later.overallGrades()["Aug39"]?.grade, .s)
+    }
+
     func testBundledAugmentNamesAreUniqueEnoughToMatch() throws {
         let store = try ContentStore.bundled()
         XCTAssertNotNil(store.champion(named: "Jarvan IV")?.key)

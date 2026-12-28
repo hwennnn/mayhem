@@ -185,6 +185,25 @@ final class LobbyWatcher: ObservableObject {
         }
     }
 
+    /// Champion icons as prints, made once each as the icons arrive.
+    private var benchPrints: [String: BenchReader.Print] = [:]
+    private var askedForIcons = false
+
+    /// Adds the benched champions, which the client shows as pictures only, by their likeness to the champion icons.
+    private func withBench(_ text: ChampSelectReading, image: CGImage) -> ChampSelectReading {
+        if !askedForIcons {
+            askedForIcons = true
+            model.icons.preload(model.store.champions.map { IconCache.Key.champion($0.id) })
+        }
+        for (key, icon) in model.icons.images {
+            guard case .champion(let id) = key, benchPrints[id] == nil else { continue }
+            benchPrints[id] = BenchReader.print(ofIcon: icon)
+        }
+        let named = Set(text.champions.map(\.championID))
+        let bench = BenchReader.read(image, icons: benchPrints).filter { !named.contains($0.championID) }
+        return ChampSelectReading(champions: text.champions + bench, benchVisible: true)
+    }
+
     /// Turns a picture of the client into champion names. On-device text recognition unless a test supplies its own.
     typealias Read = (CGImage, ContentStore) async -> ChampSelectReading?
 
@@ -272,9 +291,12 @@ final class LobbyWatcher: ObservableObject {
         }
         let started = epoch
         let image = await source.capture(place)
-        let reading: ChampSelectReading?
+        var reading: ChampSelectReading?
         if let image {
             reading = await read(image, model.store)
+            if let text = reading, text.benchVisible {
+                reading = withBench(text, image: image)
+            }
         } else {
             reading = nil
         }

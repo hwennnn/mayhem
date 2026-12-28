@@ -59,6 +59,13 @@ enum ImageReading {
         out.append("")
         if let reading = lobby.reading {
             out.append("champion select: found, bench \(reading.benchVisible), champions: " + reading.champions.map(\.championID).joined(separator: ", "))
+            // The bench is matched against whatever champion icons are already on disk; nothing is downloaded here.
+            let icons = IconStore(version: store.dataDragonVersion, cacheDirectory: IconCache.cacheDirectory, loader: { _ in throw URLError(.notConnectedToInternet) })
+            var prints: [String: BenchReader.Print] = [:]
+            for champion in store.champions {
+                if let icon = await icons.champion(id: champion.id) { prints[champion.id] = BenchReader.print(ofIcon: icon) }
+            }
+            out.append("bench (\(prints.count) icons on disk): " + BenchReader.read(image, icons: prints).map(\.championID).joined(separator: ", "))
         } else {
             out.append("champion select: not found")
         }

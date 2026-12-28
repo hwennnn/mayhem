@@ -13,7 +13,8 @@ struct LobbyContent: Equatable {
         let role: String?
     }
 
-    static let maxRows = 10
+    /// A full team and most of a full bench. The list is ordered strongest first, so the cap drops the weakest.
+    static let maxRows = 13
 
     let rows: [Row]
     /// Champions left out because the list is capped.

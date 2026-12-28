@@ -96,6 +96,18 @@ final class OverlayLayoutTests: XCTestCase {
         XCTAssertGreaterThan(layout.frames[0].maxY, size.height * 0.17, "the tab sits on the card")
     }
 
+    /// Real games showed the shop starting 37% across. The item column stands just left of it.
+    func testItemColumnStandsBesideTheShop() {
+        for size in sizes + [CGSize(width: 2304, height: 1296)] {
+            let metrics = OverlayMetrics.fitted(to: size)
+            let column = BuildColumnLayout.beside(shop: size, metrics: metrics)
+            XCTAssertLessThan(column.frame.maxX, size.width * 0.37, "\(size)")
+            XCTAssertGreaterThanOrEqual(column.frame.minX, metrics.edgeInset, "\(size)")
+            XCTAssertGreaterThan(column.frame.width, 100, "\(size)")
+            XCTAssertLessThan(column.frame.maxY, size.height * 0.62, "clear of the ability bar: \(size)")
+        }
+    }
+
     func testBadgeWithoutANoteIsOneLineTall() {
         let plain = OverlayContent.Card(augmentID: "a", title: "t", effect: "e", fitLabel: nil, fit: nil)
         XCTAssertEqual(BadgePlan.make(plain, textWidth: 150), BadgePlan(noteLines: 0, height: 56, truncated: false))
@@ -112,6 +124,7 @@ final class OverlayLayoutTests: XCTestCase {
         XCTAssertEqual(OverlayContent.best(of: [rating(.b, 40), rating(.b, 40), nil]), 0, "a tie goes to the left card")
         XCTAssertNil(OverlayContent.best(of: [rating(.s, 1), nil, nil]), "one letter is not a comparison")
         XCTAssertNil(OverlayContent.best(of: [nil, nil, nil, nil]))
+        XCTAssertEqual(OverlayContent.best(of: [rating(.b, 3), rating(.a, 80)]), 1, "an overall letter and a champion's own compare by letter first")
         XCTAssertEqual(OverlayContent.verdict(.s, champion: "Jarvan IV"), "Great on Jarvan IV")
         XCTAssertEqual(OverlayContent.verdict(.d, champion: nil), "Poor")
     }

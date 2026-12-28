@@ -98,9 +98,9 @@ To check a picker the reader missed, save a screenshot of it yourself (Shift-Com
 
 Tier labels come from a sample of games and can be wrong for rarely played champions. If the data is missing, invalid or for another patch, Mayhem shows **Unranked** instead of guessing.
 
-In champion select the list is ordered strongest first. In a game, the build column shows the item sets players build on your champion, the one you have bought most into first, each listing what you still lack; until that data is fetched it shows the written build notes.
+In champion select the list is ordered strongest first, and it includes the bench: the client shows benched champions as pictures only, so Mayhem matches each picture against the champion icons it already shows. When you open the item shop, the same item column appears beside it. In a game, the build column shows the item sets players build on your champion, the one you have bought most into first, each listing what you still lack; until that data is fetched it shows the written build notes.
 
-An augment's letter compares it with the champion's own average across all augments, and counts for less when few games back it: S and A are clearly above, B is about average, C and D are clearly below. A card with too few games on that champion shows **?** and "No data yet". Letters appear a moment after the first game on a champion starts, once that champion's data has been fetched.
+An augment's letter compares it with the champion's own average across all augments, and counts for less when few games back it: S and A are clearly above, B is about average, C and D are clearly below. A card with too few games on that champion gets the augment's letter across all champions instead, and says "overall"; with no data at all it shows a dash and "No data yet". Letters appear a moment after the first game on a champion starts, once that champion's data has been fetched.
 
 ## What is real, and what is not
 

@@ -212,6 +212,14 @@ struct BuildColumnLayout: Equatable {
         ))
     }
 
+    /// Beside the item shop, which real games showed starting 37% across: the column's right edge stops short of it.
+    static func beside(shop window: CGSize, metrics: OverlayMetrics = .standard) -> BuildColumnLayout {
+        let width: CGFloat = min(window.width * metrics.buildWidthFraction, metrics.buildMaxWidth).rounded(.down)
+        let right: CGFloat = (window.width * 0.365).rounded(.down)
+        let top: CGFloat = (window.height * metrics.buildTopFraction).rounded(.down)
+        return BuildColumnLayout(frame: CGRect(x: max(metrics.edgeInset, right - width), y: top, width: width, height: max(0, window.height * 0.6 - top)))
+    }
+
     /// Lines the role under the champion's name and a build's "name  reason" line may take, so neither is cut off.
     static let roleMaxLines = 3
     static let reasonMaxLines = 4
@@ -359,13 +367,16 @@ struct OverlayContent: Equatable {
     let champion: Champion?
     let builds: [Build]
     let simulation: Bool
+    /// Shown for the item shop, not for a pick: no badges, and the build column stands beside the shop.
+    var shop = false
 
     var unreadSlots: Int { slots.filter { $0 == nil }.count }
 
     static func make(state: AppState, store: ContentStore, metrics: OverlayMetrics = .standard) -> OverlayContent? {
-        guard !state.overlayHidden, state.gameFront, state.phase == .picker,
-              let frame = state.windowFrame, let offer = state.offer, let notes = state.notes
-        else { return nil }
+        guard !state.overlayHidden, state.gameFront, let frame = state.windowFrame else { return nil }
+        guard state.phase == .picker, let offer = state.offer, let notes = state.notes else {
+            return shop(state: state, store: store, frame: frame)
+        }
 
         var metrics = metrics
         metrics.slotCentres = WexiSlots.Layout.of(count: offer.slotCount).centres
@@ -373,12 +384,18 @@ struct OverlayContent: Equatable {
         var slots = SlotLayout.assign(offer.cards, metrics: metrics).map { read -> Card? in
             guard let read, let note = notes.cards.first(where: { $0.augmentID == read.augmentID }) else { return nil }
             var shown = card(note)
-            shown.grade = state.grades[read.augmentID]?.grade
-            shown.verdict = shown.grade.map { verdict($0, champion: champion?.name) }
+            // The champion's own letter; failing that, the augment's letter across every champion, said as such.
+            if let own = state.grades[read.augmentID] {
+                shown.grade = own.grade
+                shown.verdict = verdict(own.grade, champion: champion?.name)
+            } else if let overall = state.overallGrades[read.augmentID] {
+                shown.grade = overall.grade
+                shown.verdict = verdict(overall.grade, champion: nil) + " overall"
+            }
             return shown
         }
         guard slots.contains(where: { $0 != nil }) else { return nil }
-        if let best = best(of: slots.map { $0.flatMap { state.grades[$0.augmentID] } }) {
+        if let best = best(of: slots.map { $0.flatMap { state.grades[$0.augmentID] ?? state.overallGrades[$0.augmentID] } }) {
             slots[best]?.best = true
         }
         return OverlayContent(
@@ -400,6 +417,23 @@ struct OverlayContent: Equatable {
         )
     }
 
+    /// The overlay while the item shop is open: what to buy next, beside the shop, and nothing else.
+    static func shop(state: AppState, store: ContentStore, frame: CGRect) -> OverlayContent? {
+        guard state.shopOpen, state.phase == .inGame, let snapshot = state.snapshot,
+              let champion = champion(named: store.championName(of: snapshot), store: store)
+        else { return nil }
+        var paths = ItemPath.next(state.itemPaths, owned: snapshot.items, limit: NoteEngine.maxBuilds)
+        if paths.isEmpty {
+            paths = NoteEngine(store: store).notes(champion: champion.name, augmentIDs: [], ownedItems: snapshot.items).builds
+        }
+        guard !paths.isEmpty else { return nil }
+        return OverlayContent(
+            frame: frame, windowLayer: state.windowLayer, slots: [], champion: champion,
+            builds: paths.prefix(NoteEngine.maxBuilds).map { build($0, store: store) },
+            simulation: state.simulation, shop: true
+        )
+    }
+
     /// What players build on this champion, following the items already owned; the written notes until that is known.
     static func builds(notes: OfferNotes, state: AppState) -> [BuildPath] {
         let next = ItemPath.next(state.itemPaths, owned: state.snapshot?.items ?? [], limit: NoteEngine.maxBuilds)
@@ -408,9 +442,13 @@ struct OverlayContent: Equatable {
 
     /// The slot that stands highest among this champion's augments. Nil unless at least two cards have a letter.
     static func best(of ratings: [AugmentRating?]) -> Int? {
-        let rated: [(slot: Int, order: Int)] = ratings.enumerated().compactMap { slot, rating in rating.map { (slot, $0.order) } }
+        let rated: [(slot: Int, rating: AugmentRating)] = ratings.enumerated().compactMap { slot, rating in rating.map { (slot, $0) } }
         guard rated.count >= 2 else { return nil }
-        return rated.min { $0.order != $1.order ? $0.order < $1.order : $0.slot < $1.slot }?.slot
+        // The letter decides; the position only separates two cards with the same letter.
+        return rated.min { a, b in
+            if a.rating.grade != b.rating.grade { return a.rating.grade > b.rating.grade }
+            return a.rating.order != b.rating.order ? a.rating.order < b.rating.order : a.slot < b.slot
+        }?.slot
     }
 
     static func verdict(_ grade: AugmentGrade, champion: String?) -> String {

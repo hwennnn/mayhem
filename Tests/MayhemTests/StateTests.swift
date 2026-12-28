@@ -79,6 +79,39 @@ final class StateTests: XCTestCase {
         XCTAssertNil(content(state), "no picker")
     }
 
+    /// Asked for after the first real games: what to buy, shown when the shop is opened.
+    func testOpenShopShowsWhatToBuyNextAndNothingElse() throws {
+        var state = AppState()
+        state.phase = .inGame
+        state.snapshot = GameSnapshot(gameMode: "KIWI", gameTime: 300, championName: "Ahri", rawChampionName: "", level: 6, items: ["Infinity Edge"])
+        state.windowFrame = frame
+        state.gameFront = true
+        XCTAssertNil(content(state), "no shop, no pick: nothing is shown")
+
+        state.shopOpen = true
+        let written = try XCTUnwrap(content(state))
+        XCTAssertTrue(written.shop)
+        XCTAssertTrue(written.slots.isEmpty, "no badges in the shop")
+        XCTAssertFalse(written.builds.isEmpty, "the written build notes until the champion's data is in")
+
+        state.itemPaths = [
+            ItemPath(name: "Burst", core: ["Luden's Echo", "Stormsurge"], options: ["Rabadon's Deathcap"]),
+            ItemPath(name: "Crit", core: ["Infinity Edge", "The Collector"], options: ["Lord Dominik's Regards"]),
+        ]
+        let shown = try XCTUnwrap(content(state))
+        XCTAssertEqual(shown.builds.map(\.name), ["Crit", "Burst"], "the path already bought into comes first")
+        XCTAssertEqual(shown.builds[0].items.map(\.name), ["The Collector", "Lord Dominik's Regards"])
+
+        state.gameFront = false
+        XCTAssertNil(content(state))
+        state.gameFront = true
+        state.overlayHidden = true
+        XCTAssertNil(content(state))
+        state.overlayHidden = false
+        state.shopOpen = false
+        XCTAssertNil(content(state))
+    }
+
     func testOverlayDoesNotChangeWhenOnlyGameTimeMoves() {
         let later = GameSnapshot(gameMode: "KIWI", gameTime: 12, championName: "Ahri", rawChampionName: "", level: 3, items: [])
         XCTAssertEqual(content(picker(threeCards)), content(picker(threeCards, snapshot: later)))
