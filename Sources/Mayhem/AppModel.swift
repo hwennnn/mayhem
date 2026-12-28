@@ -236,6 +236,7 @@ final class AppModel: ObservableObject {
         update {
             if champion != before.champion {
                 $0.grades = self.cachedGrades(for: champion)
+                $0.itemPaths = self.cachedPaths(for: champion)
             }
             $0.phase = output.phase
             $0.snapshot = output.snapshot
@@ -256,13 +257,21 @@ final class AppModel: ObservableObject {
         return augmentTiers?.grades(championKey: key) ?? [:]
     }
 
+    private func cachedPaths(for champion: String?) -> [ItemPath] {
+        guard let key = champion.flatMap(store.champion(named:))?.key else { return [] }
+        return augmentTiers?.itemPaths(championKey: key) ?? []
+    }
+
     /// Fetches the champion's augment letters when a game starts; they are on disk for the rest of the patch.
     private func loadGrades(for champion: String?) {
         guard let tiers = augmentTiers, let key = champion.flatMap(store.champion(named:))?.key else { return }
         Task {
             await tiers.refresh(championKey: key)
             guard store.championName(of: state.snapshot) == champion else { return }
-            update { $0.grades = tiers.grades(championKey: key) }
+            update {
+                $0.grades = tiers.grades(championKey: key)
+                $0.itemPaths = tiers.itemPaths(championKey: key)
+            }
         }
     }
 

@@ -186,6 +186,25 @@ final class LobbyTests: XCTestCase {
         store = try ContentStore.bundled()
     }
 
+    private final class FixedTiers: TierSource {
+        let patch: String? = "16.24"
+        let labels: [String: TierLabel]
+        init(_ labels: [String: TierLabel]) { self.labels = labels }
+        func label(for championID: String) -> TierLabel { labels[championID] ?? .unranked }
+        func championURL(for championID: String) -> URL { ChampionTiers.siteURL }
+    }
+
+    func testStrongestChampionIsListedFirstAndEqualTiersKeepReadingOrder() {
+        let tiers = FixedTiers(["Ahri": .t3, "Jinx": .op, "Vi": .t3, "Lux": .t1])
+        let content = LobbyContent.make(championIDs: ["Ahri", "Garen", "Vi", "Lux", "Jinx"], store: store, tiers: tiers)
+        XCTAssertEqual(content.rows.map(\.name), ["Jinx", "Lux", "Ahri", "Vi", "Garen"])
+        let capped = LobbyContent.make(championIDs: ["Ahri", "Garen", "Vi", "Lux", "Jinx"], store: store, tiers: tiers, maxRows: 2)
+        XCTAssertEqual(capped.rows.map(\.name), ["Jinx", "Lux"], "the cap drops the weakest, not the last read")
+        XCTAssertEqual(capped.more, 3)
+        XCTAssertNil(TierBadge.fill(.unranked))
+        XCTAssertEqual(Set(TierLabel.allCases.compactMap(TierBadge.fill)).count, 6, "every tier has its own colour")
+    }
+
     func testRowsKeepReadingOrderAndOnlyTheOwnChampionHasARole() {
         let content = LobbyContent.make(championIDs: ["Ahri", "Jinx", "Ahri", "NoSuchChampion"], current: "Ahri", store: store, tiers: NoTiers())
         XCTAssertEqual(content.rows.map(\.name), ["Ahri", "Jinx"])
@@ -203,7 +222,8 @@ final class LobbyTests: XCTestCase {
         let content = LobbyContent.make(championIDs: Array(ids), store: store, tiers: tiers)
         XCTAssertEqual(content.rows.count, LobbyContent.maxRows)
         XCTAssertEqual(content.more, 5)
-        XCTAssertEqual(content.rows.map(\.tier), ids.prefix(10).map { tiers.label(for: $0) })
+        let strongest = ids.map { tiers.label(for: $0) }.sorted { TierBadge.rank($0) < TierBadge.rank($1) }
+        XCTAssertEqual(content.rows.map(\.tier), Array(strongest.prefix(10)), "the ten strongest, best first")
         XCTAssertEqual(content.footnote, "patch \(PatchName.display(store.patch)) \u{00B7} sampled games")
     }
 

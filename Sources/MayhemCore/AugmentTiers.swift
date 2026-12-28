@@ -44,6 +44,35 @@ public struct AugmentRating: Codable, Equatable, Sendable {
     }
 }
 
+/// A set of items players build together on one champion: the pair it starts from, then what follows, best first.
+public struct ItemPath: Codable, Equatable, Sendable {
+    public static let shownItems = 4
+
+    public let name: String
+    public let core: [String]
+    public let options: [String]
+
+    public init(name: String, core: [String], options: [String]) {
+        self.name = name
+        self.core = core
+        self.options = options
+    }
+
+    /// The paths as build rows, the one the player has bought most into first, each listing what to buy next.
+    public static func next(_ paths: [ItemPath], owned: [String], limit: Int) -> [BuildPath] {
+        let have = Set(owned.map(ContentStore.itemKey))
+        let counted = paths.enumerated().map { index, path -> (index: Int, owned: Int, path: ItemPath) in
+            (index, (path.core + path.options).filter { have.contains(ContentStore.itemKey($0)) }.count, path)
+        }
+        return counted.sorted { $0.owned != $1.owned ? $0.owned > $1.owned : $0.index < $1.index }.prefix(limit).compactMap { entry in
+            let items = Array((entry.path.core + entry.path.options).filter { !have.contains(ContentStore.itemKey($0)) }.prefix(shownItems))
+            guard !items.isEmpty else { return nil }
+            let reason = entry.owned > 0 ? "You own \(entry.owned). Buy next:" : "Common on this champion."
+            return BuildPath(name: entry.path.name, when: reason, items: items, reason: reason)
+        }
+    }
+}
+
 /// Augment grades for the champion being played, from AramMeta under its data use terms
 /// ("champion + augment" statistics, used as an input to a tool, with attribution).
 /// One request per champion per patch, plus the shared tier list for augment names. Only letters and positions are kept.
@@ -61,12 +90,16 @@ public final class AugmentTiers: @unchecked Sendable {
         let patch: String
         /// AramMeta's augment number to its normalised English name.
         let names: [String: String]
+        /// AramMeta's item number to its English name. Nil in a cache written before item paths existed.
+        var items: [String: String]?
     }
 
     struct GradeCache: Codable, Equatable {
         let patch: String
         let fetchedAt: Date
         let grades: [String: AugmentRating]
+        /// Nil in a cache written before item paths existed; such a cache is fetched again.
+        var paths: [ItemPath]?
     }
 
     private let patch: String
@@ -76,7 +109,7 @@ public final class AugmentTiers: @unchecked Sendable {
     private let loader: Loader
     private let now: @Sendable () -> Date
     private let lock = NSLock()
-    private var names: [String: String]?
+    private var names: NameCache?
     private var cache: [Int: GradeCache] = [:]
     private var fetching = Set<Int>()
 
@@ -93,8 +126,8 @@ public final class AugmentTiers: @unchecked Sendable {
         self.directory = directory
         self.loader = loader ?? ChampionTiers.networkLoader
         self.now = now
-        if let saved: NameCache = Self.read(directory.appendingPathComponent("augment-names.json")), saved.patch == patch {
-            names = saved.names
+        if let saved: NameCache = Self.read(directory.appendingPathComponent("augment-names.json")), saved.patch == patch, saved.items != nil {
+            names = saved
         }
     }
 
@@ -117,28 +150,40 @@ public final class AugmentTiers: @unchecked Sendable {
         return entry.grades
     }
 
+    /// What players build on a champion; empty until fetched for this patch.
+    public func itemPaths(championKey key: Int) -> [ItemPath] {
+        _ = grades(championKey: key)
+        lock.lock()
+        defer { lock.unlock() }
+        guard let entry = cache[key], entry.patch == patch else { return [] }
+        return entry.paths ?? []
+    }
+
     /// Fetches this champion's grades unless this patch already has them or a failed try is recent.
     public func refresh(championKey key: Int) async {
         guard begin(key) else { return }
         var grades: [String: AugmentRating] = [:]
+        var paths: [ItemPath] = []
         if let names = await augmentNames(),
            let (data, response) = try? await loader(Self.championSource(key: key)),
            (response as? HTTPURLResponse)?.statusCode == 200 {
-            grades = Self.grades(in: data, names: names, ours: ours) ?? [:]
+            grades = Self.grades(in: data, names: names.names, ours: ours) ?? [:]
+            paths = Self.paths(in: data, items: names.items ?? [:])
         }
-        let fresh = GradeCache(patch: patch, fetchedAt: now(), grades: grades)
+        let fresh = GradeCache(patch: patch, fetchedAt: now(), grades: grades, paths: paths)
         end(key, fresh)
         Self.write(fresh, to: file(key))
     }
 
-    private func augmentNames() async -> [String: String]? {
+    private func augmentNames() async -> NameCache? {
         if let known = knownNames(nil) { return known }
         guard let (data, response) = try? await loader(ChampionTiers.source),
               (response as? HTTPURLResponse)?.statusCode == 200,
-              let fetched = Self.names(in: data, patch: patch)
+              let augments = Self.names(in: data, patch: patch)
         else { return nil }
+        let fetched = NameCache(patch: patch, names: augments, items: Self.itemNames(in: data))
         _ = knownNames(fetched)
-        Self.write(NameCache(patch: patch, names: fetched), to: directory.appendingPathComponent("augment-names.json"))
+        Self.write(fetched, to: directory.appendingPathComponent("augment-names.json"))
         return fetched
     }
 
@@ -155,6 +200,40 @@ public final class AugmentTiers: @unchecked Sendable {
             if !key.isEmpty { names[number] = key }
         }
         return names.count >= minimumPool ? names : nil
+    }
+
+    static func itemNames(in payload: Data) -> [String: String] {
+        guard let root = try? JSONSerialization.jsonObject(with: payload) as? [String: Any],
+              let items = root["itemLut"] as? [String: Any]
+        else { return [:] }
+        var names: [String: String] = [:]
+        for (number, entry) in items {
+            if let name = (entry as? [String: Any])?["e"] as? String, !name.isEmpty { names[number] = name }
+        }
+        return names
+    }
+
+    /// The champion's item sets: names only, what follows the starting pair ordered best first, the poor ones dropped.
+    static func paths(in payload: Data, items: [String: String]) -> [ItemPath] {
+        guard let root = try? JSONSerialization.jsonObject(with: payload) as? [String: Any],
+              let groups = (root["itemClusters"] as? [String: Any])?["groups"] as? [[String: Any]]
+        else { return [] }
+        func name(_ entry: [String: Any]) -> String? {
+            (entry["id"] as? NSNumber).flatMap { items[$0.stringValue] }
+        }
+        return groups.compactMap { group -> ItemPath? in
+            guard let title = group["name_en"] as? String, DisplayGuard.violations(in: title).isEmpty,
+                  let core = (group["core"] as? [[String: Any]])?.compactMap(name), !core.isEmpty
+            else { return nil }
+            let options = (group["options"] as? [[String: Any]] ?? [])
+                .compactMap { entry -> (name: String, score: Double)? in
+                    guard let item = name(entry), let score = (entry["lcb"] as? NSNumber)?.doubleValue, score >= 0 else { return nil }
+                    return (item, score)
+                }
+                .sorted { $0.score > $1.score }
+                .map(\.name)
+            return ItemPath(name: title, core: core, options: options)
+        }
     }
 
     /// One champion's pool turned into letters. Nil when the payload does not look like a pool.
@@ -194,7 +273,7 @@ public final class AugmentTiers: @unchecked Sendable {
     }
 
     /// Stores the names when given some; returns what is known.
-    private func knownNames(_ fetched: [String: String]?) -> [String: String]? {
+    private func knownNames(_ fetched: NameCache?) -> NameCache? {
         lock.lock()
         defer { lock.unlock() }
         if let fetched { names = fetched }
@@ -207,7 +286,7 @@ public final class AugmentTiers: @unchecked Sendable {
         defer { lock.unlock() }
         if fetching.contains(key) { return false }
         if let entry = cache[key], entry.patch == patch {
-            if !entry.grades.isEmpty { return false }
+            if !entry.grades.isEmpty, entry.paths != nil { return false }
             if now().timeIntervalSince(entry.fetchedAt) < Self.retryInterval { return false }
         }
         fetching.insert(key)

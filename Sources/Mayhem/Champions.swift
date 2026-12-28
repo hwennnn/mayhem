@@ -1,3 +1,4 @@
+import SwiftUI
 import Foundation
 import MayhemCore
 
@@ -46,6 +47,24 @@ enum TierBadge {
 
     static func text(_ label: TierLabel) -> String {
         label.rawValue
+    }
+
+    /// Lower is better; Unranked sorts last.
+    static func rank(_ label: TierLabel) -> Int {
+        TierLabel.allCases.firstIndex(of: label) ?? TierLabel.allCases.count
+    }
+
+    /// The badge's fill: warm for the top tiers, cooling down the list. Nil leaves the quiet grey.
+    static func fill(_ label: TierLabel) -> Color? {
+        switch label {
+        case .op: return Color(red: 0.85, green: 0.72, blue: 1.0)
+        case .t1: return GradeColor.fill(.s)
+        case .t2: return GradeColor.fill(.a)
+        case .t3: return GradeColor.fill(.b)
+        case .t4: return GradeColor.fill(.c)
+        case .t5: return GradeColor.fill(.d)
+        case .unranked: return nil
+        }
     }
 
     static func emphasis(_ label: TierLabel) -> Emphasis {

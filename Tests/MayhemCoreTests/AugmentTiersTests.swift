@@ -116,3 +116,45 @@ private final class Clock: @unchecked Sendable {
     var now: Date { lock.lock(); defer { lock.unlock() }; return value }
     func advance(_ seconds: TimeInterval) { lock.lock(); value += seconds; lock.unlock() }
 }
+
+final class ItemPathTests: XCTestCase {
+    private let lut: [String: String] = ["1": "Hubris", "2": "The Collector", "3": "Infinity Edge", "4": "Axiom Arc", "5": "Serpent's Fang", "6": "Heartsteel", "7": "Warmog's Armor", "8": "Spirit Visage"]
+
+    private func payload() -> Data {
+        let groups: [[String: Any]] = [
+            ["name_en": "Lethality / Crit", "core": [["id": 1], ["id": 2]], "options": [
+                ["id": 4, "lcb": 0.006], ["id": 3, "lcb": 0.014], ["id": 5, "lcb": -0.03], ["id": 99, "lcb": 0.5],
+            ]],
+            ["name_en": "Tank", "core": [["id": 6], ["id": 7]], "options": [["id": 8, "lcb": 0.03]]],
+            ["name_en": "Best tier", "core": [["id": 6]], "options": []],
+        ]
+        return try! JSONSerialization.data(withJSONObject: ["itemClusters": ["groups": groups]])
+    }
+
+    func testPathsKeepNamesOnlyBestFirstAndDropPoorOrUnknownItems() {
+        let paths = AugmentTiers.paths(in: payload(), items: lut)
+        XCTAssertEqual(paths, [
+            ItemPath(name: "Lethality / Crit", core: ["Hubris", "The Collector"], options: ["Infinity Edge", "Axiom Arc"]),
+            ItemPath(name: "Tank", core: ["Heartsteel", "Warmog's Armor"], options: ["Spirit Visage"]),
+        ], "a group whose name reads as ranking is dropped")
+        XCTAssertEqual(AugmentTiers.paths(in: Data("{}".utf8), items: lut), [])
+    }
+
+    /// The case from the first real game: an Infinity Edge in hand, and the build column kept showing other paths.
+    func testThePathThePlayerHasBoughtIntoComesFirstAndListsWhatIsMissing() {
+        let paths = AugmentTiers.paths(in: payload(), items: lut)
+        let fresh = ItemPath.next(paths, owned: [], limit: 3)
+        XCTAssertEqual(fresh.map(\.name), ["Lethality / Crit", "Tank"])
+        XCTAssertEqual(fresh[0].items, ["Hubris", "The Collector", "Infinity Edge", "Axiom Arc"])
+        XCTAssertEqual(fresh[0].reason, "Common on this champion.")
+
+        let tank = ItemPath.next(paths, owned: ["Spirit Visage", "Boots"], limit: 3)
+        XCTAssertEqual(tank.map(\.name), ["Tank", "Lethality / Crit"])
+        XCTAssertEqual(tank[0].items, ["Heartsteel", "Warmog's Armor"])
+        XCTAssertEqual(tank[0].reason, "You own 1. Buy next:")
+
+        let crit = ItemPath.next(paths, owned: ["Infinity Edge", "the collector"], limit: 1)
+        XCTAssertEqual(crit.map(\.items), [["Hubris", "Axiom Arc"]])
+        XCTAssertEqual(ItemPath.next(paths, owned: ["Heartsteel", "Warmog's Armor", "Spirit Visage"], limit: 3).map(\.name), ["Lethality / Crit"], "a finished path is not shown")
+    }
+}

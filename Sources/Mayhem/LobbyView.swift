@@ -3,7 +3,7 @@ import CoreGraphics
 import MayhemCore
 import SwiftUI
 
-/// The champion list shown beside champion select: who is on offer, with the tier label AramMeta gives each.
+/// The champion list shown beside champion select: who is on offer, strongest first, with the tier label AramMeta gives each.
 struct LobbyContent: Equatable {
     struct Row: Equatable, Identifiable {
         let id: String
@@ -35,7 +35,13 @@ struct LobbyContent: Equatable {
     static func make(championIDs: [String], current: String? = nil, store: ContentStore, tiers: TierSource, maxRows: Int = maxRows) -> LobbyContent {
         var seen = Set<String>()
         let known = championIDs.filter { seen.insert($0).inserted }.compactMap { id in store.champions.first { $0.id == id } }
-        let rows = known.prefix(maxRows).map { profile in
+        // Strongest first, so the top of the list is the answer. Equal tiers keep the order they were read in.
+        let ordered = known.enumerated().sorted { a, b in
+            let first: Int = TierBadge.rank(tiers.label(for: a.element.id))
+            let second: Int = TierBadge.rank(tiers.label(for: b.element.id))
+            return first != second ? first < second : a.offset < b.offset
+        }.map(\.element)
+        let rows = ordered.prefix(maxRows).map { profile in
             Row(
                 id: profile.id, name: profile.name, tier: tiers.label(for: profile.id),
                 role: profile.id == current ? ChampionRole.text(for: profile) : nil
@@ -137,10 +143,10 @@ struct LobbyListView: View {
                         .minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
                     Text(TierBadge.text(row.tier))
-                        .font(.system(size: metrics.captionSize, weight: TierBadge.emphasis(row.tier) == .strong ? .semibold : .regular))
-                        .foregroundStyle(.white.opacity(TierBadge.emphasis(row.tier) == .quiet ? metrics.mutedOpacity : 1))
-                        .frame(width: TierBadge.width, height: 18)
-                        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 3))
+                        .font(.system(size: TierBadge.fill(row.tier) == nil ? metrics.captionSize : metrics.leadSize, weight: .semibold))
+                        .foregroundStyle(TierBadge.fill(row.tier) == nil ? Color.white.opacity(metrics.mutedOpacity) : Color.black)
+                        .frame(width: TierBadge.width, height: 20)
+                        .background(TierBadge.fill(row.tier) ?? Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 4))
                 }
                 .frame(height: LobbyLayout.rowHeight)
                 .accessibilityElement(children: .combine)

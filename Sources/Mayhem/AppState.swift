@@ -41,6 +41,8 @@ struct AppState: Equatable {
     var lastRead: ReadStats?
     /// Letters for the champion being played, by augment id. Empty until they have been fetched.
     var grades: [String: AugmentRating] = [:]
+    /// What players build on this champion. Empty until fetched; the written build notes show meanwhile.
+    var itemPaths: [ItemPath] = []
 }
 
 enum StatusLine {

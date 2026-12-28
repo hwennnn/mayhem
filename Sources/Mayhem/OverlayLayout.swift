@@ -356,7 +356,7 @@ struct OverlayContent: Equatable {
             windowLayer: state.windowLayer,
             slots: slots,
             champion: champion,
-            builds: notes.builds.prefix(NoteEngine.maxBuilds).map { build($0, store: store) },
+            builds: builds(notes: notes, state: state).map { build($0, store: store) },
             simulation: state.simulation
         )
     }
@@ -367,6 +367,12 @@ struct OverlayContent: Equatable {
             augmentID: note.augmentID, title: note.title, effect: note.effect,
             fitLabel: fit == nil ? nil : note.kind.map(label), fit: fit
         )
+    }
+
+    /// What players build on this champion, following the items already owned; the written notes until that is known.
+    static func builds(notes: OfferNotes, state: AppState) -> [BuildPath] {
+        let next = ItemPath.next(state.itemPaths, owned: state.snapshot?.items ?? [], limit: NoteEngine.maxBuilds)
+        return next.isEmpty ? Array(notes.builds.prefix(NoteEngine.maxBuilds)) : next
     }
 
     /// The slot that stands highest among this champion's augments. Nil unless at least two cards have a letter.
