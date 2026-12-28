@@ -12,11 +12,13 @@ struct LaunchOptions: Equatable {
     var assumeNoPermission = false
     var diagnostics = false
     var json = false
+    var readImagePath: String?
 
     static let usage = """
     usage: Mayhem [--demo] [--assume-no-permission]
            Mayhem --self-test [--json]
            Mayhem --diagnostics [--json]
+           Mayhem --read-image <picture.png>
            Mayhem --rehearse [--report <path.json>] [--seed <number>]
            Mayhem --demo-screenshot <path.png>
            Mayhem --screenshot <view> <path.png> [--size <width>x<height>] [--appearance light|dark] [--no-art]
@@ -63,6 +65,9 @@ struct LaunchOptions: Equatable {
             case "--appearance":
                 guard let name = value(), ["light", "dark"].contains(name) else { return nil }
                 dark = name == "dark"
+            case "--read-image":
+                guard let path = value() else { return nil }
+                options.readImagePath = path
             case "--report":
                 guard let path = value() else { return nil }
                 options.reportPath = path
@@ -85,7 +90,7 @@ struct LaunchOptions: Equatable {
 
     /// Modes that print a result and exit, and so show no menu or window.
     var isHeadless: Bool {
-        selfTest || rehearse || diagnostics || screenshotPath != nil || screenshot != nil
+        selfTest || rehearse || diagnostics || readImagePath != nil || screenshotPath != nil || screenshot != nil
     }
 }
 
@@ -135,6 +140,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if options.rehearse {
             rehearse(store: store, log: log)
+            return
+        }
+
+        if let path = options.readImagePath {
+            Task {
+                let text = await ImageReading.report(path: path, store: store)
+                FileHandle.standardOutput.write(Data(((text ?? "Mayhem: could not open that picture.") + "\n").utf8))
+                exit(text == nil ? 1 : 0)
+            }
             return
         }
 

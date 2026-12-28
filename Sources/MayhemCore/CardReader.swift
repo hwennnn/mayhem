@@ -78,18 +78,65 @@ struct TextLine: Equatable {
     var confidence: Float = 1
 }
 
+/// One recognised text line, for the opt-in field trace. Never part of the diagnostics log.
+public struct TracedLine: Equatable, Sendable {
+    public let text: String
+    public let box: CGRect
+    public let confidence: Float
+    public let heading: Bool
+}
+
+/// What one reading saw, for the opt-in field trace: text lines in the card area and what each column gave.
+public struct ReadTrace: Equatable, Sendable {
+    /// Lines in the card-title area, and any picker heading. Everything else on screen is left out.
+    public let lines: [TracedLine]
+    /// All lines in the wider row area. Filled only when the picker heading or a card title was seen.
+    public let rowLines: [TracedLine]
+    public let totalLines: Int
+    public let headingVisible: Bool
+    /// Per column: an augment id, "unreadable" or "empty". Empty when no picker was found.
+    public let slots: [String]
+    public let secondLooks: [Int]
+}
+
 public enum CardReader {
+    /// Lines kept for the trace when nothing says a picker is open: the title band, a little taller.
+    static let traceBand = CGRect(x: 0.12, y: 0.22, width: 0.76, height: 0.36)
+
+    static func trace(lines: [TextLine], found: Found?, secondLooks: [Int]) -> ReadTrace {
+        func traced(_ line: TextLine) -> TracedLine {
+            TracedLine(text: line.text, box: line.box, confidence: line.confidence, heading: WexiSlots.isHeading(line.text, midY: line.box.midY))
+        }
+        let all = lines.sorted { ($0.box.minY, $0.box.minX) < ($1.box.minY, $1.box.minX) }.map(traced)
+        let heading = all.contains(where: \.heading)
+        let near = all.filter { $0.heading || traceBand.contains(CGPoint(x: $0.box.midX, y: $0.box.midY)) }
+        let rowBand = CGRect(x: 0.12, y: 0.15, width: 0.76, height: 0.6)
+        let open = heading || found != nil
+        let row = open ? all.filter { rowBand.contains(CGPoint(x: $0.box.midX, y: $0.box.midY)) } : []
+        let slots = (found?.reading.slots ?? []).map { slot -> String in
+            switch slot {
+            case let .matched(card): return card.augmentID
+            case .unreadable: return "unreadable"
+            case .empty: return "empty"
+            }
+        }
+        return ReadTrace(lines: near, rowLines: row, totalLines: all.count, headingVisible: heading, slots: slots, secondLooks: secondLooks)
+    }
+
     public static let band = CGRect(x: 0.05, y: 0.05, width: 0.9, height: 0.75)
 
     public static func read(_ image: CGImage, matcher: NameMatcher) async -> PickerReading? {
         await readDetailed(image, matcher: matcher).reading
     }
 
-    public static func readDetailed(_ image: CGImage, matcher: NameMatcher) async -> DetailedReading {
+    /// `trace` is called once with what the reading saw. It is nil unless the field trace was switched on.
+    public static func readDetailed(_ image: CGImage, matcher: NameMatcher, trace: (@Sendable (ReadTrace) -> Void)? = nil) async -> DetailedReading {
         let started = DispatchTime.now().uptimeNanoseconds
         var lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: band)
         var found = picker(in: lines, matcher: matcher)
-        for slot in slotsToReadAgain(lines: lines, found: found) {
+        let again = slotsToReadAgain(lines: lines, found: found)
+        defer { trace?(Self.trace(lines: lines, found: found, secondLooks: again)) }
+        for slot in again {
             let closer = await recognise(image, customWords: matcher.names, band: slotBand(slot))
             let candidate = replacing(lines, slot: slot, with: closer)
             let again = picker(in: candidate, matcher: matcher)

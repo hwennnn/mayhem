@@ -45,7 +45,7 @@ final class DiagnosticsTests: XCTestCase {
         +00001.500 phase noGame -> inGame
         +00001.500 mode kiwi
         +00001.500 capture window=1920x1080pt pixels=3840x2160 scale=2.00 onScreen=true frontmost=false
-        +00001.500 ocr 180ms lines=14 slots=3 lowest=high
+        +00001.500 ocr 180ms lines=14 slots=3 lowest=high heading=false unreadable=0
         +00001.500 overlay show reason=newOffer cards=3
         +00001.500 discarded reading reason=stale
         +00001.500 failure captureFailed(-3801)

@@ -70,6 +70,21 @@ The three card notes always look the same and stay in screen order. A fit line i
 
 **Copy Diagnostics** (menu and window) copies a short report: states, sizes and timings. It holds no pictures, no text read from the screen, no player or champion names and no file paths.
 
+### Field trace, for a first game on a new Mac
+
+The diagnostics can say that a card was not read, but not what the reader saw instead. For that there is an opt-in trace, off unless you start Mayhem with it:
+
+```sh
+open --env MAYHEM_TRACE=1 --env MAYHEM_FULL_LOG=1 build/Mayhem.app
+```
+
+| Switch | What it does |
+| --- | --- |
+| `MAYHEM_TRACE=1` | Writes `~/Library/Logs/Mayhem/trace.jsonl`: the text lines read in the card area of the game window with their positions, what each card column gave, and the game mode, your champion, level and items. Text in that area can include name tags over champions. No pictures. It stays on your Mac and is not part of Copy Diagnostics |
+| `MAYHEM_FULL_LOG=1` | Lifts the diagnostics log's rate limit and its 256 KB cap, so one whole game is kept. Still numbers and fixed labels only |
+
+To check a picker the reader missed, save a screenshot of it yourself (Shift-Command-3) and run `build/Mayhem.app/Contents/MacOS/Mayhem --read-image <picture.png>`. It prints what the reader finds and writes nothing.
+
 ## Where the content comes from
 
 | Content | Source | Refreshed |
@@ -110,6 +125,7 @@ Tier labels come from a sample of games and can be wrong for rarely played champ
 | "Screen Recording permission needed" after granting it | Quit and reopen Mayhem. After a rebuild, remove Mayhem from the list in System Settings and add it again: an ad hoc signed app counts as new each build |
 | Notes never appear in a game | Check the game is borderless or windowed, and that Mayhem's status says "In game". Then **Read cards now** from the menu, and **Copy Diagnostics** |
 | Notes sit in the wrong place | Copy Diagnostics and open an issue with your resolution and window mode |
+| Notes are too small or too large | Sizes follow the height of the game window: standard up to 800 points tall, growing to one and a half times at 1200 and above |
 | A note is wrong | See [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Icons are grey squares | Icons download on first use. Without a connection Mayhem shows placeholders and works otherwise |
 | Tiers say Unranked | The tier data could not be fetched or is for another patch. Mayhem's notes are for patch 26.24; once the tier source moves to a newer patch, tiers stay Unranked until the notes are updated. Nothing else is affected |
@@ -119,11 +135,13 @@ Tier labels come from a sample of games and can be wrong for rarely played champ
 ```sh
 make app          # build build/Mayhem.app
 make run          # build and open
+make dogfood      # open the built app with the field trace and full log on, without rebuilding
 make check        # content and docs checks, seconds
 make ci           # everything CI runs
 make test         # all tests, including the slow reader matrix
 make self-test    # readiness checks as text
 make rehearse     # scripted match without League, about four minutes
+build/Mayhem.app/Contents/MacOS/Mayhem --read-image shot.png   # what the card reader sees in a saved picture
 make screenshots  # redraw the pictures in docs/assets from demo mode
 make clean
 ```

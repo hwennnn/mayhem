@@ -74,6 +74,9 @@ final class AppModel: ObservableObject {
     private var probeDelay: TimeInterval?
     private var observers: [NSObjectProtocol] = []
     private var reportedPermission: ScreenPermission?
+    private var reportedLeague: DiagnosticEvent?
+    private var tracedGame: [String: AnyHashable]?
+    private let trace = FieldTrace.shared
 
     /// `offscreen` keeps the demo stage off the screen; the screenshot flag and self-test use that.
     init(store: ContentStore, log: DiagnosticsLog, icons: IconCache, feed: Feed? = nil, offscreen: Bool = false) {
@@ -196,6 +199,8 @@ final class AppModel: ObservableObject {
             let fetch = await poll()
             guard id == feedID else { return }
             pollInFlight = false
+            recordLeague()
+            traceGame(fetch)
             update { $0.api = fetch.outcome }
             apply(tracker.apiResult(fetch, now: now))
             nextPoll = now + (state.phase == .noGame ? Self.idlePoll : Self.gamePoll)
@@ -209,6 +214,7 @@ final class AppModel: ObservableObject {
     /// Records what the tracker decided, starts the capture it asked for, and publishes the new state.
     private func apply(_ output: SessionTracker.Output) {
         log.record(output.events)
+        recordCards(from: state.offer, to: output.offer)
         probe.discarded += output.events.filter { if case .readingDiscarded = $0 { return true } else { return false } }.count
         probeDelay = output.nextProbeDelay
 
@@ -299,11 +305,21 @@ final class AppModel: ObservableObject {
                     onScreen: true, frontmost: true
                 ))
                 probe.onCaptured?(generation)
-                let detailed = await CardReader.readDetailed(frame.image, matcher: matcher)
+                let trace = self.trace
+                let detailed = await CardReader.readDetailed(frame.image, matcher: matcher, trace: trace.map { trace in
+                    { seen in
+                        var fields = FieldTrace.fields(seen)
+                        fields["window"] = [Int(info.windowSize.width), Int(info.windowSize.height)]
+                        fields["pixels"] = [info.pixelWidth, info.pixelHeight]
+                        fields["generation"] = generation
+                        trace.write("read", fields)
+                    }
+                })
                 let stats = detailed.stats
                 log.record(.ocr(
                     durationMs: stats.durationMs, lines: stats.lineCount, slots: stats.matchedSlots,
-                    lowest: ConfidenceBucket(similarity: stats.lowestSimilarity)
+                    lowest: ConfidenceBucket(similarity: stats.lowestSimilarity),
+                    heading: stats.headingVisible, unreadable: stats.unreadableSlots
                 ))
                 probe.readTimes.append(stats.durationMs)
                 if let hold = probe.holdReading?(generation), hold > 0 {
@@ -317,6 +333,50 @@ final class AppModel: ObservableObject {
                 finish(tracker.reading(detailed.reading, generation: generation, now: now), startedAt)
             }
         }
+    }
+
+    /// Which League processes are running, written to the log when it changes. Not in demo or rehearsal.
+    private func recordLeague() {
+        guard !feed.simulation else { return }
+        let running = GameApp.running()
+        let event = DiagnosticEvent.league(game: running.game != nil, client: running.clientOpen)
+        if event != reportedLeague {
+            reportedLeague = event
+            log.record(event)
+        }
+    }
+
+    /// Which of the three columns hold a card, and which changed, each time the offer changes.
+    private func recordCards(from before: SessionTracker.Offer?, to after: SessionTracker.Offer?) {
+        guard before != after else { return }
+        func ids(_ offer: SessionTracker.Offer?) -> [String?] {
+            (0..<SessionTracker.slots).map { slot in offer?.cards.first { $0.slot == slot }?.augmentID }
+        }
+        let old = ids(before)
+        let new = ids(after)
+        guard old != new else { return }
+        log.record(.cards(shown: new.map { $0 != nil }, changed: zip(old, new).map { $0 != $1 }))
+        trace?.write("offer", ["cards": new.map { $0 ?? "" }])
+    }
+
+    /// The field trace's view of the game: the mode's own name, the champion, level and items, when they change.
+    private func traceGame(_ fetch: LiveFetch) {
+        guard let trace, !feed.simulation else { return }
+        var fields: [String: AnyHashable] = ["phase": "noGame"]
+        switch fetch.state {
+        case .noGame: break
+        case .loading: fields["phase"] = "loading"
+        case let .inGame(snapshot):
+            fields = [
+                "phase": "inGame", "gameMode": snapshot.gameMode, "champion": snapshot.championName,
+                "rawChampion": snapshot.rawChampionName, "level": snapshot.level, "items": snapshot.items,
+            ]
+        }
+        guard fields != tracedGame else { return }
+        tracedGame = fields
+        var object: [String: Any] = fields
+        if case let .inGame(snapshot) = fetch.state { object["gameTime"] = snapshot.gameTime }
+        trace.write("game", object)
     }
 
     private func finish(_ output: SessionTracker.Output, _ captureStartedAt: TimeInterval) {

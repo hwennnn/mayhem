@@ -59,6 +59,11 @@ public enum DiscardReason: String, Sendable {
     case stale, noGame, modeGated
 }
 
+/// What the champion select watcher is doing. Fixed labels only.
+public enum LobbyLabel: String, Sendable {
+    case off, gameRunning, clientNotFront, permissionMissing, noWindow, captureFailed, notChampSelect, champSelect
+}
+
 public enum FailureReason: Equatable, Sendable {
     case noWindow
     case captureFailed(Int)
@@ -94,7 +99,13 @@ public enum DiagnosticEvent: Equatable, Sendable {
     case phase(from: GamePhase, to: GamePhase)
     case gameMode(GameModeKind)
     case capture(windowWidth: Int, windowHeight: Int, pixelWidth: Int, pixelHeight: Int, scale: Double, onScreen: Bool, frontmost: Bool)
-    case ocr(durationMs: Int, lines: Int, slots: Int, lowest: ConfidenceBucket)
+    case ocr(durationMs: Int, lines: Int, slots: Int, lowest: ConfidenceBucket, heading: Bool = false, unreadable: Int = 0)
+    /// Which League processes are running: the game itself, and the client (launcher).
+    case league(game: Bool, client: Bool)
+    /// Champion select, as the watcher sees it: its state, champions read, and whether the bench was seen.
+    case lobby(LobbyLabel, champions: Int, bench: Bool)
+    /// The three card columns after a reading: which hold a card, and which changed since the last one.
+    case cards(shown: [Bool], changed: [Bool])
     case overlay(shown: Bool, reason: OverlayReason, cards: Int)
     case readingDiscarded(DiscardReason)
     case failure(FailureReason)
@@ -108,6 +119,9 @@ public enum DiagnosticEvent: Equatable, Sendable {
         case .gameMode: return "mode"
         case .capture: return "capture"
         case .ocr: return "ocr"
+        case .league: return "league"
+        case .lobby: return "lobby"
+        case .cards: return "cards"
         case .overlay: return "overlay"
         case .readingDiscarded: return "discarded"
         case .failure: return "failure"
@@ -128,8 +142,15 @@ public enum DiagnosticEvent: Equatable, Sendable {
             return "mode \(mode.rawValue)"
         case let .capture(width, height, pixelWidth, pixelHeight, scale, onScreen, frontmost):
             return "capture window=\(width)x\(height)pt pixels=\(pixelWidth)x\(pixelHeight) scale=\(String(format: "%.2f", scale)) onScreen=\(onScreen) frontmost=\(frontmost)"
-        case let .ocr(duration, lines, slots, lowest):
-            return "ocr \(duration)ms lines=\(lines) slots=\(min(max(slots, 0), 3)) lowest=\(lowest.rawValue)"
+        case let .ocr(duration, lines, slots, lowest, heading, unreadable):
+            let base = "ocr \(duration)ms lines=\(lines) slots=\(min(max(slots, 0), 3)) lowest=\(lowest.rawValue)"
+            return base + " heading=\(heading) unreadable=\(min(max(unreadable, 0), 3))"
+        case let .league(game, client):
+            return "league game=\(game) client=\(client)"
+        case let .lobby(label, champions, bench):
+            return "lobby \(label.rawValue) champions=\(min(max(champions, 0), 99)) bench=\(bench)"
+        case let .cards(shown, changed):
+            return "cards shown=\(Self.bits(shown)) changed=\(Self.bits(changed))"
         case let .overlay(shown, reason, cards):
             return "overlay \(shown ? "show" : "hide") reason=\(reason.rawValue) cards=\(cards)"
         case let .readingDiscarded(reason):
@@ -142,6 +163,10 @@ public enum DiagnosticEvent: Equatable, Sendable {
             case .contentLoadFailed: return "failure contentLoadFailed"
             }
         }
+    }
+
+    private static func bits(_ flags: [Bool]) -> String {
+        flags.prefix(3).map { $0 ? "1" : "0" }.joined()
     }
 
     private static func text(_ outcome: APIOutcome) -> String {
@@ -158,8 +183,11 @@ public enum DiagnosticEvent: Equatable, Sendable {
 
 public final class DiagnosticsLog: @unchecked Sendable {
     public static let capacity = 400
-    public static let perKindPerMinute = 12
-    public static let fileLimit = 256 * 1024
+    /// MAYHEM_FULL_LOG=1 lifts the per-kind rate limit and the small file cap, for a dogfooding session.
+    /// What an event may hold is unchanged: states, sizes and timings only.
+    public static let fullLog = ProcessInfo.processInfo.environment["MAYHEM_FULL_LOG"] == "1"
+    public static let perKindPerMinute = fullLog ? Int.max : 12
+    public static let fileLimit = fullLog ? 64 * 1024 * 1024 : 256 * 1024
 
     private struct Entry {
         let time: TimeInterval

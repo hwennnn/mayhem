@@ -163,6 +163,27 @@ final class LobbyWatcher: ObservableObject {
     private var loop: Task<Void, Never>?
     private var subscription: AnyCancellable?
     private var observer: NSObjectProtocol?
+    private var reported: DiagnosticEvent?
+
+    /// Writes the watcher's state to the diagnostics log when it changes: a label and two counts.
+    private func report(_ label: LobbyLabel, champions: Int = 0, bench: Bool = false) {
+        guard !demo else { return }
+        let event = DiagnosticEvent.lobby(label, champions: champions, bench: bench)
+        if event != reported {
+            reported = event
+            model.log.record(event)
+        }
+    }
+
+    private static func label(_ idle: Idle) -> LobbyLabel {
+        switch idle {
+        case .off: return .off
+        case .gameRunning: return .gameRunning
+        case .clientNotFront: return .clientNotFront
+        case .permissionMissing: return .permissionMissing
+        case .noWindow: return .noWindow
+        }
+    }
 
     /// Turns a picture of the client into champion names. On-device text recognition unless a test supplies its own.
     typealias Read = (CGImage, ContentStore) async -> ChampSelectReading?
@@ -240,9 +261,13 @@ final class LobbyWatcher: ObservableObject {
 
     func tick() async {
         idle = idleNow
-        guard idle == nil else { return clear() }
+        if let idle {
+            report(Self.label(idle))
+            return clear()
+        }
         guard let place = source.place() else {
             idle = .noWindow
+            report(.noWindow)
             return clear()
         }
         let started = epoch
@@ -261,9 +286,11 @@ final class LobbyWatcher: ObservableObject {
         readings += 1
         let output = tracker.reading(reading)
         guard output.phase == .champSelect else {
+            report(image == nil ? .captureFailed : .notChampSelect)
             if shown != nil { shown = nil }
             return
         }
+        report(.champSelect, champions: output.championIDs.count, bench: output.benchVisible)
         let content = LobbyContent.make(championIDs: output.championIDs, store: model.store, tiers: tiers)
         let next = LobbyShown(content: content, clientFrame: place.frame, clientLayer: place.layer)
         if next != shown {

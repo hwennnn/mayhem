@@ -5,10 +5,12 @@ import SwiftUI
 struct OverlayView: View {
     let content: OverlayContent
     @ObservedObject var icons: IconCache
-    var metrics = OverlayMetrics.standard
+    /// Fixed sizes, for tests. Nil sizes everything for the window it is drawn in.
+    var fixedMetrics: OverlayMetrics?
 
     var body: some View {
         GeometryReader { proxy in
+            let metrics = fixedMetrics ?? OverlayMetrics.fitted(to: proxy.size)
             let resting = BandLayout.make(window: proxy.size, metrics: metrics)
             let textWidth = BandLayout.textWidth(columnWidth: resting.columnWidth, metrics: metrics)
             let plans = content.slots.map { NotePlan.make($0, textWidth: textWidth, metrics: metrics) }

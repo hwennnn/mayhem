@@ -75,6 +75,46 @@ final class OverlayLayoutTests: XCTestCase {
         }
     }
 
+    func testSizesGrowWithTheWindowUpToOneAndAHalfTimes() {
+        let expected: [(CGSize, CGFloat)] = [
+            (CGSize(width: 1024, height: 768), 1), (CGSize(width: 1280, height: 720), 1), (CGSize(width: 1720, height: 720), 1),
+            (CGSize(width: 1440, height: 900), 1.1), (CGSize(width: 1920, height: 1080), 1.35),
+            (CGSize(width: 2304, height: 1296), 1.5), (CGSize(width: 2560, height: 1440), 1.5), (CGSize(width: 3840, height: 2160), 1.5),
+        ]
+        for (size, scale) in expected {
+            XCTAssertEqual(OverlayMetrics.scale(for: size), scale, accuracy: 0.001, "\(size)")
+        }
+        XCTAssertEqual(OverlayMetrics.fitted(to: CGSize(width: 1280, height: 720)), .standard)
+        let large = OverlayMetrics.fitted(to: CGSize(width: 2304, height: 1296))
+        XCTAssertEqual(large.leadSize, 18)
+        XCTAssertEqual(large.captionSize, 15)
+        XCTAssertEqual(large.iconSize, 36)
+    }
+
+    /// Scaled sizes in a large window must hold every note in full, as the standard sizes do in a small one.
+    func testNoNoteIsCutOffAtScaledSizes() throws {
+        let store = try ContentStore.bundled()
+        let engine = NoteEngine(store: store)
+        let ids = store.augments.map(\.id)
+        var cards: [OverlayContent.Card] = []
+        for champion in store.champions where champion.hasProfile {
+            cards += engine.notes(champion: champion.name, augmentIDs: ids).cards.map(OverlayContent.card)
+        }
+        XCTAssertGreaterThan(cards.count, 1000)
+        for size in [CGSize(width: 1920, height: 1080), CGSize(width: 2304, height: 1296), CGSize(width: 2560, height: 1440)] {
+            let metrics = OverlayMetrics.fitted(to: size)
+            let resting = BandLayout.make(window: size, metrics: metrics)
+            let width = BandLayout.textWidth(columnWidth: resting.columnWidth, metrics: metrics)
+            let limit = BandLayout.maxHeight(window: size, metrics: metrics)
+            for card in cards {
+                let plan = NotePlan.make(card, textWidth: width, metrics: metrics)
+                XCTAssertFalse(plan.truncated, "\(Int(size.width)): \(card.title)")
+                XCTAssertLessThanOrEqual(plan.height, limit, "\(Int(size.width)): \(card.title)")
+            }
+            XCTAssertGreaterThanOrEqual(BuildColumnLayout.make(window: size, metrics: metrics).frame.minY, limit)
+        }
+    }
+
     func testShortNotesKeepTheBandAtItsRestingHeightAndRegularSize() {
         let card = OverlayContent.Card(augmentID: "a", title: "Eureka", effect: "Short effect.", fitLabel: "Synergy", fit: "Short note.")
         let plan = NotePlan.make(card, textWidth: 291)

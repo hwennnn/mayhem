@@ -49,6 +49,47 @@ struct OverlayMetrics: Equatable {
     var mutedOpacity: Double = 0.58
 
     static let standard = OverlayMetrics()
+
+    /// Windows up to this tall use the standard sizes; taller ones scale them up, to at most `largestScale`.
+    static let referenceHeight: CGFloat = 800
+    static let largestScale: CGFloat = 1.5
+
+    /// How much larger everything is drawn in a window of this size. The game draws its own interface
+    /// larger in a larger window, and fixed 10 to 12 point text is too small to glance at there.
+    static func scale(for window: CGSize) -> CGFloat {
+        let raw: CGFloat = window.height / referenceHeight
+        let stepped: CGFloat = (raw * 20).rounded(.down) / 20
+        return min(max(stepped, 1), largestScale)
+    }
+
+    /// The standard sizes scaled for a window. Every length grows by the same factor, so the layout in a
+    /// large window is the layout of a smaller one, enlarged: nothing wraps or clips differently.
+    static func fitted(to window: CGSize) -> OverlayMetrics {
+        standard.scaled(by: scale(for: window))
+    }
+
+    func scaled(by factor: CGFloat) -> OverlayMetrics {
+        guard factor != 1 else { return self }
+        var next = self
+        next.bandMaxHeight = (bandMaxHeight * factor).rounded()
+        next.columnTextMaxWidth = (columnTextMaxWidth * factor).rounded()
+        next.columnPadding = (columnPadding * factor).rounded()
+        next.bandPadding = (bandPadding * factor).rounded()
+        next.lineGap = (lineGap * factor).rounded()
+        next.fitSmallSize = fitSmallSize * factor
+        next.buildMaxWidth = (buildMaxWidth * factor).rounded()
+        next.buildPadding = (buildPadding * factor).rounded()
+        next.portraitSize = (portraitSize * factor).rounded()
+        next.iconSize = (iconSize * factor).rounded()
+        next.iconGap = (iconGap * factor).rounded()
+        next.iconCorner = (iconCorner * factor).rounded()
+        next.edgeInset = (edgeInset * factor).rounded()
+        next.cornerRadius = (cornerRadius * factor).rounded()
+        next.leadSize = leadSize * factor
+        next.bodySize = bodySize * factor
+        next.captionSize = captionSize * factor
+        return next
+    }
 }
 
 /// The slim band of notes across the top of the game window: three equal columns, each centred on a card slot.
