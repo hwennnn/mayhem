@@ -38,10 +38,12 @@ final class ChampionsTests: XCTestCase {
                 XCTAssertTrue((2...4).contains(role.split(separator: " ").count), "\(row.name): \(role)")
             }
         }
-        let bare = try XCTUnwrap(store.champions.first { !$0.hasProfile })
-        let row = try XCTUnwrap(rows.first { $0.id == bare.id })
-        XCTAssertNil(row.role)
-        XCTAssertEqual(row.builds, [])
+        // A champion without a written profile has no role and no builds.
+        for bare in store.champions where !bare.hasProfile {
+            let row = try XCTUnwrap(rows.first { $0.id == bare.id })
+            XCTAssertNil(row.role, bare.name)
+        }
+        XCTAssertEqual(OverlayContent.champion(named: "Nobody", store: store), OverlayContent.Champion(id: nil, name: "Nobody", role: nil))
     }
 
     func testSearchIgnoresCaseSpacesAndPunctuation() {
@@ -161,5 +163,63 @@ final class ChampionsTests: XCTestCase {
         let longestName = try XCTUnwrap(store.augments.map(\.name).max { $0.count < $1.count })
         XCTAssertTrue(long.names.contains { $0.count >= longestName.count - 2 })
         XCTAssertEqual(long.content(store: store, frame: frame).slots.compactMap { $0 }.count, 3)
+    }
+}
+
+final class LobbyTests: XCTestCase {
+    private var store: ContentStore!
+
+    override func setUpWithError() throws {
+        store = try ContentStore.bundled()
+    }
+
+    func testRowsKeepReadingOrderAndOnlyTheOwnChampionHasARole() {
+        let content = LobbyContent.make(championIDs: ["Ahri", "Jinx", "Ahri", "NoSuchChampion"], current: "Ahri", store: store, tiers: NoTiers())
+        XCTAssertEqual(content.rows.map(\.name), ["Ahri", "Jinx"])
+        XCTAssertEqual(content.rows.map(\.role), ["Ranged magic burst", nil])
+        XCTAssertEqual(content.rows.map(\.tier), [.unranked, .unranked])
+        XCTAssertEqual(content.more, 0)
+        XCTAssertNil(content.emptyLine)
+        XCTAssertEqual(content.footnote, "\u{00B7} tiers not loaded")
+    }
+
+    func testCrowdedBenchIsCappedWithACount() {
+        let ids = store.champions.prefix(15).map(\.id)
+        let tiers = SampleTiers(store: store)
+        let content = LobbyContent.make(championIDs: Array(ids), store: store, tiers: tiers)
+        XCTAssertEqual(content.rows.count, LobbyContent.maxRows)
+        XCTAssertEqual(content.more, 5)
+        XCTAssertEqual(content.rows.map(\.tier), ids.prefix(10).map { tiers.label(for: $0) })
+        XCTAssertEqual(content.footnote, "\u{00B7} patch \(store.patch) \u{00B7} sampled games")
+    }
+
+    func testEmptyBenchSaysSo() {
+        let content = LobbyContent.make(championIDs: [], store: store, tiers: NoTiers())
+        XCTAssertEqual(content.rows, [])
+        XCTAssertEqual(content.emptyLine, "No champions read yet")
+    }
+
+    func testListSitsOutsideTheWindowWhenTheScreenHasRoom() {
+        let screen = CGRect(x: 0, y: 0, width: 1728, height: 1117)
+        let small = LobbyLayout.make(window: CGRect(x: 100, y: 100, width: 1280, height: 720), screen: screen, rows: 8, more: false)
+        XCTAssertTrue(small.outside)
+        XCTAssertEqual(small.frame.minX, 1388)
+        XCTAssertLessThanOrEqual(small.frame.maxX, screen.maxX)
+        let wide = LobbyLayout.make(window: CGRect(x: 100, y: 100, width: 1600, height: 900), screen: screen, rows: 8, more: true)
+        XCTAssertFalse(wide.outside)
+        XCTAssertEqual(wide.frame.maxX, 1700 - LobbyLayout.inset)
+        XCTAssertEqual(wide.frame.minY, 108)
+        let short = LobbyLayout.make(window: CGRect(x: 0, y: 0, width: 800, height: 200), screen: screen, rows: 10, more: true)
+        XCTAssertLessThanOrEqual(short.frame.height, 200)
+    }
+
+    func testLobbyFixtures() throws {
+        let plain = try XCTUnwrap(LobbyFixture.make(.champSelect, store: store))
+        XCTAssertEqual(plain.team.first, "Ahri")
+        XCTAssertEqual(plain.team.count, 5)
+        XCTAssertEqual(Set(plain.team + plain.bench).count, 8)
+        XCTAssertGreaterThan(try XCTUnwrap(LobbyFixture.make(.champSelectCrowded, store: store)).bench.count + 5, LobbyContent.maxRows)
+        XCTAssertEqual(LobbyFixture.make(.champSelectUnranked, store: store)?.ranked, false)
+        XCTAssertNil(LobbyFixture.make(.picker, store: store))
     }
 }

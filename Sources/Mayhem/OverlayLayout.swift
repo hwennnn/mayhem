@@ -51,12 +51,24 @@ struct BandLayout: Equatable {
 
     static func make(window: CGSize, metrics: OverlayMetrics = .standard) -> BandLayout {
         let centres = metrics.slotCentres
-        let spacing = zip(centres.dropFirst(), centres).map { $0 - $1 }.min() ?? 0.24
-        let columnWidth = (spacing * window.width).rounded(.down)
-        let minXs = centres.map { max(0, ($0 * window.width - columnWidth / 2).rounded()) }
-        let minX = minXs.first ?? 0
-        let maxX = min(window.width, (minXs.last ?? 0) + columnWidth)
-        let height = min((window.height * metrics.bandHeightFraction).rounded(.down), metrics.bandMaxHeight)
+        var spacing: CGFloat = 0.24
+        if centres.count > 1 {
+            spacing = centres[1] - centres[0]
+            for index in 1..<centres.count {
+                spacing = min(spacing, centres[index] - centres[index - 1])
+            }
+        }
+        let columnWidth: CGFloat = (spacing * window.width).rounded(.down)
+        var minXs: [CGFloat] = []
+        for centre in centres {
+            let left: CGFloat = (centre * window.width - columnWidth / 2).rounded()
+            minXs.append(max(0, left))
+        }
+        let minX: CGFloat = minXs.first ?? 0
+        let lastX: CGFloat = minXs.last ?? 0
+        let maxX: CGFloat = min(window.width, lastX + columnWidth)
+        let share: CGFloat = (window.height * metrics.bandHeightFraction).rounded(.down)
+        let height: CGFloat = min(share, metrics.bandMaxHeight)
         return BandLayout(
             frame: CGRect(x: minX, y: 0, width: maxX - minX, height: height),
             columnWidth: columnWidth, columnMinXs: minXs
@@ -70,9 +82,11 @@ struct BuildColumnLayout: Equatable {
 
     static func make(window: CGSize, metrics: OverlayMetrics = .standard) -> BuildColumnLayout {
         let band = BandLayout.make(window: window, metrics: metrics)
-        let limit = window.width * metrics.cardsStart - metrics.edgeInset
-        let width = max(0, min(window.width * metrics.buildWidthFraction, limit - metrics.edgeInset, metrics.buildMaxWidth)).rounded(.down)
-        let top = band.frame.maxY + metrics.edgeInset
+        let limit: CGFloat = window.width * metrics.cardsStart - 2 * metrics.edgeInset
+        let share: CGFloat = window.width * metrics.buildWidthFraction
+        let fitting: CGFloat = min(share, limit, metrics.buildMaxWidth)
+        let width: CGFloat = max(0, fitting).rounded(.down)
+        let top: CGFloat = band.frame.maxY + metrics.edgeInset
         return BuildColumnLayout(frame: CGRect(
             x: metrics.edgeInset, y: top, width: width, height: max(0, window.height - top - metrics.edgeInset)
         ))
@@ -80,8 +94,10 @@ struct BuildColumnLayout: Equatable {
 
     /// How many item icons fit on one row.
     static func iconsPerRow(width: CGFloat, metrics: OverlayMetrics = .standard) -> Int {
-        let inner = width - 2 * metrics.buildPadding
-        return max(0, Int((inner + metrics.iconGap) / (metrics.iconSize + metrics.iconGap)))
+        let inner: CGFloat = width - 2 * metrics.buildPadding
+        let step: CGFloat = metrics.iconSize + metrics.iconGap
+        let count: Int = Int((inner + metrics.iconGap) / step)
+        return max(0, count)
     }
 }
 
@@ -91,7 +107,13 @@ enum SlotLayout {
     /// The slot a read card belongs to. Core says which; cards without a usable slot fall back to the nearest centre.
     static func slot(for card: ReadCard, metrics: OverlayMetrics = .standard) -> Int {
         if metrics.slotCentres.indices.contains(card.slot) { return card.slot }
-        return metrics.slotCentres.indices.min { abs(metrics.slotCentres[$0] - card.box.midX) < abs(metrics.slotCentres[$1] - card.box.midX) } ?? 0
+        var nearest = 0
+        var distance = CGFloat.infinity
+        for (index, centre) in metrics.slotCentres.enumerated() where abs(centre - card.box.midX) < distance {
+            nearest = index
+            distance = abs(centre - card.box.midX)
+        }
+        return nearest
     }
 
     /// Cards by slot. When two cards claim one slot the first keeps it.
@@ -221,7 +243,8 @@ enum ChampionRole {
             (.tank, "tank"), (.healer, "healer"), (.shielder, "shielder"), (.burst, "burst"), (.poke, "poke"),
             (.onHit, "on-hit"), (.crit, "crit"), (.autoAttacker, "attacker"), (.sustainedDamage, "fighter"), (.crowdControl, "control"),
         ]
-        let words: [String?] = [range.rawValue.capitalized, damage.rawValue, style.first { profile.traits.contains($0.0) }?.1]
+        let styleWord: String? = style.first { profile.traits.contains($0.0) }?.1
+        let words: [String?] = [range.rawValue.capitalized, damage.rawValue, styleWord]
         return words.compactMap { $0 }.joined(separator: " ")
     }
 }
@@ -229,8 +252,11 @@ enum ChampionRole {
 /// Short letters for an icon that has not loaded: "LE" for Luden's Echo.
 enum IconPlaceholder {
     static func letters(for name: String) -> String {
-        let words = name.split { !$0.isLetter && !$0.isNumber && $0 != "'" }.filter { $0.first?.isLetter == true || $0.first?.isNumber == true }
-        let initials = words.prefix(2).compactMap { $0.first }.map { String($0).uppercased() }
-        return initials.count == 1 ? String(words[0].prefix(2)).uppercased() : initials.joined()
+        let pieces: [Substring] = name.split { !$0.isLetter && !$0.isNumber && $0 != "'" }
+        let words: [Substring] = pieces.filter { $0.first?.isLetter == true || $0.first?.isNumber == true }
+        guard let first = words.first else { return "" }
+        if words.count == 1 { return String(first.prefix(2)).uppercased() }
+        let initials: [String] = words.prefix(2).compactMap { $0.first }.map { String($0).uppercased() }
+        return initials.joined()
     }
 }

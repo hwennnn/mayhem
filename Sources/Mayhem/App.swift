@@ -161,6 +161,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         await checker.runTests(includeOverlay: true)
         let items = checker.items
         FileHandle.standardOutput.write(Data(Readiness.text(items).utf8))
+        for problem in model.store.validate() {
+            FileHandle.standardOutput.write(Data("  content: \(problem)\n".utf8))
+        }
         exit(Readiness.hasFailure(items) ? 1 : 0)
     }
 

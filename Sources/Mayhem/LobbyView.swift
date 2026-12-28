@@ -1,0 +1,133 @@
+import CoreGraphics
+import MayhemCore
+import SwiftUI
+
+/// The champion list shown beside champion select: who is on offer, with the tier label AramMeta gives each.
+struct LobbyContent: Equatable {
+    struct Row: Equatable, Identifiable {
+        let id: String
+        let name: String
+        let tier: TierLabel
+        /// Only the player's own champion carries its role.
+        let role: String?
+    }
+
+    static let maxRows = 10
+
+    let rows: [Row]
+    /// Champions left out because the list is capped.
+    let more: Int
+    /// The quiet, click-through part of the footer after "Data: AramMeta".
+    let footnote: String
+    /// Shown instead of rows when nothing was read.
+    let emptyLine: String?
+
+    static func make(championIDs: [String], current: String? = nil, store: ContentStore, tiers: TierSource, maxRows: Int = maxRows) -> LobbyContent {
+        var seen = Set<String>()
+        let known = championIDs.filter { seen.insert($0).inserted }.compactMap { id in store.champions.first { $0.id == id } }
+        let rows = known.prefix(maxRows).map { profile in
+            Row(
+                id: profile.id, name: profile.name, tier: tiers.label(for: profile.id),
+                role: profile.id == current ? ChampionRole.text(for: profile) : nil
+            )
+        }
+        return LobbyContent(
+            rows: Array(rows), more: max(0, known.count - maxRows),
+            footnote: footnote(tiersPatch: tiers.patch),
+            emptyLine: known.isEmpty ? "No champions read yet" : nil
+        )
+    }
+
+    /// Labels are only shown for our own patch; otherwise every champion is Unranked and the footer says why.
+    static func footnote(tiersPatch: String?) -> String {
+        tiersPatch.map { "\u{00B7} patch \($0) \u{00B7} sampled games" } ?? "\u{00B7} tiers not loaded"
+    }
+}
+
+/// Where the list sits: outside the client window's right edge when the screen has room, else inside its top-right corner.
+struct LobbyLayout: Equatable {
+    static let width: CGFloat = 240
+    static let rowHeight: CGFloat = 32
+    static let inset: CGFloat = 8
+
+    let frame: CGRect
+    let outside: Bool
+
+    static func height(rows: Int, more: Bool) -> CGFloat {
+        let list: CGFloat = CGFloat(max(rows, 1)) * rowHeight
+        let moreLine: CGFloat = more ? 20 : 0
+        let footer: CGFloat = 28
+        return list + moreLine + footer + 2 * inset
+    }
+
+    /// `window` and `screen` share one coordinate space with a top-left origin.
+    static func make(window: CGRect, screen: CGRect, rows: Int, more: Bool) -> LobbyLayout {
+        let height = min(height(rows: rows, more: more), window.height - 2 * inset)
+        let outside = window.maxX + inset + width <= screen.maxX
+        let x = outside ? window.maxX + inset : window.maxX - inset - width
+        return LobbyLayout(frame: CGRect(x: x, y: window.minY + inset, width: width, height: height), outside: outside)
+    }
+}
+
+struct LobbyListView: View {
+    let content: LobbyContent
+    @ObservedObject var icons: IconCache
+    /// Where "Data: AramMeta" leads. It is the only part of the list that takes clicks.
+    var link = ChampionTiers.siteURL
+    var metrics = OverlayMetrics.standard
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let empty = content.emptyLine {
+                Text(empty)
+                    .font(.system(size: metrics.bodySize))
+                    .foregroundStyle(.white.opacity(metrics.mutedOpacity))
+                    .frame(height: LobbyLayout.rowHeight)
+            }
+            ForEach(content.rows) { row in
+                HStack(spacing: 8) {
+                    IconSquare(image: icons.image(.champion(row.id)), name: row.name, size: 24, corner: 12)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(row.name)
+                            .font(.system(size: metrics.leadSize, weight: row.role == nil ? .regular : .semibold))
+                            .foregroundStyle(.white)
+                        if let role = row.role {
+                            Text(role)
+                                .font(.system(size: metrics.captionSize))
+                                .foregroundStyle(.white.opacity(metrics.mutedOpacity))
+                        }
+                    }
+                    .lineLimit(1)
+                    Spacer(minLength: 4)
+                    Text(TierBadge.text(row.tier))
+                        .font(.system(size: metrics.captionSize, weight: TierBadge.emphasis(row.tier) == .strong ? .semibold : .regular))
+                        .foregroundStyle(.white.opacity(TierBadge.emphasis(row.tier) == .quiet ? metrics.mutedOpacity : 1))
+                        .frame(width: TierBadge.width, height: 18)
+                        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 3))
+                }
+                .frame(height: LobbyLayout.rowHeight)
+                .accessibilityElement(children: .combine)
+            }
+            if content.more > 0 {
+                Text("+\(content.more) more")
+                    .font(.system(size: metrics.captionSize))
+                    .foregroundStyle(.white.opacity(metrics.mutedOpacity))
+                    .frame(height: 20)
+            }
+            HStack(spacing: 4) {
+                Link(ChampionTiers.attribution, destination: link)
+                    .font(.system(size: metrics.captionSize))
+                    .foregroundStyle(.white.opacity(metrics.secondaryOpacity))
+                    .underline()
+                Text(content.footnote)
+                    .font(.system(size: metrics.captionSize))
+                    .foregroundStyle(.white.opacity(metrics.mutedOpacity))
+                    .lineLimit(1)
+            }
+            .frame(height: 28, alignment: .bottomLeading)
+        }
+        .padding(LobbyLayout.inset)
+        .frame(width: LobbyLayout.width, alignment: .leading)
+        .background(Color.black.opacity(metrics.backingOpacity), in: RoundedRectangle(cornerRadius: metrics.cornerRadius))
+    }
+}

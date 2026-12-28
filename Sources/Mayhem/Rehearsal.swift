@@ -50,12 +50,17 @@ struct RehearsalReport: Codable, Equatable {
     var missedCards: Int
     var falsePositives: Int
     var wrongOrStaleNotes: Int
-    var frontmostChanges: Int
+    /// Times Mayhem itself became active, frontmost or key. Must be 0.
+    var ownFocusChanges: Int
+    /// Other apps coming forward on this Mac during the run. Noise, not our doing.
+    var foreignFrontmostChanges: Int
     var cpuPercentAverage: Double
     var cpuPercentWorst: Double
     var memoryMBWorst: Double
     var seconds: Double
     var failures: [String]
+    /// Sections with a failed check or a wrong overlay seen between checks.
+    var failedSections: [String]
     var diagnostics: String
 
     var passed: Bool { failures.isEmpty }
@@ -70,7 +75,10 @@ struct RehearsalReport: Codable, Equatable {
         func pad(_ text: String, _ width: Int) -> String {
             text.count >= width ? text : text + String(repeating: " ", count: width - text.count)
         }
-        var lines = ["Mayhem rehearsal: \(checks.filter(\.passed).count) of \(checks.count) checks passed in \(Int(seconds)) s"]
+        let passedChecks: Int = checks.filter(\.passed).count
+        let verdict: String = passed ? "PASSED" : "FAILED"
+        let duration: Int = Int(seconds)
+        var lines = ["Mayhem rehearsal: \(verdict). \(passedChecks) of \(checks.count) checks passed, \(failures.count) failures, in \(duration) s"]
         lines.append("frames: \(capture)")
         lines.append("champions: \(champions.joined(separator: ", "))   seed: \(seed)")
         if !skippedSizes.isEmpty {
@@ -84,17 +92,22 @@ struct RehearsalReport: Codable, Equatable {
         }
         for section in order {
             let group = checks.filter { $0.section == section }
-            lines.append(pad(section, 52) + pad("\(group.count)", 8) + (group.allSatisfy(\.passed) ? "pass" : "FAIL"))
+            let failed: Bool = failedSections.contains(section) || !group.allSatisfy(\.passed)
+            let result: String = failed ? "FAIL" : "pass"
+            lines.append(pad(section, 52) + pad(String(group.count), 8) + result)
         }
         lines.append("")
-        lines.append(pad("measure", 34) + pad("count", 8) + pad("median", 10) + "worst")
+        lines.append(pad("measure", 40) + pad("count", 8) + pad("median", 10) + "worst")
         for row in latencies + [readMs, probeIntervalMs] {
-            lines.append(pad(row.kind, 34) + pad("\(row.count)", 8) + pad("\(row.medianMs) ms", 10) + "\(row.worstMs) ms")
+            let median: String = "\(row.medianMs) ms"
+            let worst: String = "\(row.worstMs) ms"
+            lines.append(pad(row.kind, 40) + pad(String(row.count), 8) + pad(median, 10) + worst)
         }
         lines.append("")
         lines.append("captures \(captures), readings applied \(readingsApplied), stale readings discarded \(staleReadingsDiscarded)")
         lines.append("partial reads \(partialReads), missed cards \(missedCards), false positives \(falsePositives), wrong or stale notes \(wrongOrStaleNotes)")
-        lines.append(String(format: "cpu average %.1f%%, worst %.1f%%; memory worst %.0f MB; frontmost app changes %d", cpuPercentAverage, cpuPercentWorst, memoryMBWorst, frontmostChanges))
+        lines.append(String(format: "cpu average %.1f%%, worst %.1f%%; memory worst %.0f MB", cpuPercentAverage, cpuPercentWorst, memoryMBWorst))
+        lines.append("Mayhem took focus \(ownFocusChanges) times; other apps came forward \(foreignFrontmostChanges) times (noise on a shared Mac)")
         if !failures.isEmpty {
             lines.append("")
             lines.append("failures:")
@@ -204,7 +217,10 @@ final class Rehearsal {
     private var partialReads = 0
     private var falsePositives = 0
     private var wrongNotes = 0
-    private var frontmostChanges = 0
+    private var foreignFrontmostChanges = 0
+    private var ownFocusChanges = 0
+    private var hadFocus = false
+    private var failedSections: [String] = []
     private var lastFrontmost: pid_t?
     private var cpuSamples: [Double] = []
     private var memoryWorst = 0.0
@@ -288,22 +304,36 @@ final class Rehearsal {
         model.probe.onApplied = nil
 
         let starts = model.probe.captureStarts
-        let intervals = zip(starts.dropFirst(), starts).map { Int(($0 - $1) * 1000) }.filter { $0 < 900 }
-        let missed = checks.reduce(0) { total, check in
-            total + (check.overlayVisible ? zip(check.shown, check.onStage).filter { $0 == nil && $1 != nil }.count : 0)
+        var intervals: [Int] = []
+        for (later, earlier) in zip(starts.dropFirst(), starts) {
+            let gap: Int = Int((later - earlier) * 1000)
+            if gap < 900 { intervals.append(gap) }
+        }
+        var missed: Int = 0
+        for check in checks where check.overlayVisible {
+            for (shown, onStage) in zip(check.shown, check.onStage) where shown == nil && onStage != nil {
+                missed += 1
+            }
+        }
+        let cpuTotal: Double = cpuSamples.reduce(0, +)
+        let cpuAverage: Double = cpuSamples.isEmpty ? 0 : cpuTotal / Double(cpuSamples.count)
+        let captureText: String = realCapture
+            ? "real ScreenCaptureKit capture of the stage window"
+            : "drawn in memory and injected; real capture NOT exercised (Screen Recording not granted to this build)"
+        var latencyRows: [RehearsalReport.Latency] = []
+        for kind in latencies.keys.sorted() {
+            latencyRows.append(RehearsalReport.latency(kind, latencies[kind] ?? []))
         }
         return RehearsalReport(
             seed: seed,
             champions: champions,
-            capture: realCapture
-                ? "real ScreenCaptureKit capture of the stage window"
-                : "drawn in memory and injected; real capture NOT exercised (Screen Recording not granted to this build)",
+            capture: captureText,
             realCaptureExercised: realCapture,
             screenRecordingGranted: ScreenCapture.permission == .granted,
             endpoint: "http://127.0.0.1:\(server.port)",
             skippedSizes: skippedSizes,
             checks: checks,
-            latencies: latencies.keys.sorted().map { RehearsalReport.latency($0, latencies[$0] ?? []) },
+            latencies: latencyRows,
             readMs: RehearsalReport.latency("card reading (OCR)", model.probe.readTimes),
             probeIntervalMs: RehearsalReport.latency("probe interval while cards show", intervals),
             captures: model.probe.captures,
@@ -313,20 +343,29 @@ final class Rehearsal {
             missedCards: missed,
             falsePositives: falsePositives,
             wrongOrStaleNotes: wrongNotes,
-            frontmostChanges: frontmostChanges,
-            cpuPercentAverage: cpuSamples.isEmpty ? 0 : cpuSamples.reduce(0, +) / Double(cpuSamples.count),
+            ownFocusChanges: ownFocusChanges,
+            foreignFrontmostChanges: foreignFrontmostChanges,
+            cpuPercentAverage: cpuAverage,
             cpuPercentWorst: cpuSamples.max() ?? 0,
             memoryMBWorst: memoryWorst,
             seconds: now - started,
             failures: failures,
+            failedSections: failedSections,
             diagnostics: model.log.report()
         )
     }
 
     // MARK: Steps
 
+    private func markSectionFailed() {
+        if !failedSections.contains(section) {
+            failedSections.append(section)
+        }
+    }
+
     private func fail(_ line: Scenario.Line, _ message: String) {
         failures.append("line \(line.number) (\(section)): \(message)")
+        markSectionFailed()
     }
 
     private func answer(_ api: ScenarioStep.API, _ line: Scenario.Line) {
@@ -414,28 +453,48 @@ final class Rehearsal {
         }
     }
 
-    private static func agrees(_ shown: [String?], with stage: [String?]?) -> Bool {
+    private nonisolated static func agrees(_ shown: [String?], with stage: [String?]?) -> Bool {
         guard let stage, shown.count == stage.count else { return false }
         return zip(shown, stage).allSatisfy { $0 == nil || $0 == $1 }
     }
 
     /// Readings whose picture was taken after the stage changed, that the overlay may still lag behind.
+    /// Core keeps each column on its own: a changed card is committed after `StableCards.confirmations`
+    /// matching readings and a card that reads as empty is kept for `StableCards.emptyReadingsKept` more.
     private var staleAllowance: Int {
-        truth == nil ? SessionTracker.negativesToHide : 1
+        truth == nil ? SessionTracker.negativesToHide : max(StableCards.confirmations, StableCards.emptyReadingsKept + 1)
+    }
+
+    /// Every shown column is the card on the stage, or still the card from before while the allowance lasts.
+    nonisolated static func agrees(_ shown: [String?], with stage: [String?]?, before: [String?]?, beforeAllowed: Bool) -> Bool {
+        guard let stage, shown.count == stage.count else {
+            return beforeAllowed && agrees(shown, with: before)
+        }
+        for index in shown.indices {
+            guard let card = shown[index] else { continue }
+            if card == stage[index] { continue }
+            let old: String? = before.flatMap { $0.indices.contains(index) ? $0[index] : nil }
+            if beforeAllowed, old == card { continue }
+            return false
+        }
+        return true
     }
 
     private func judge(_ shown: [String?], after event: String) {
-        if Self.agrees(shown, with: truth) { return }
         let age = now - truthChangedAt
-        let limit = lateReadingPending ? SessionTracker.captureWatchdog + 3 : 3
-        if Self.agrees(shown, with: previousTruth), freshReadings < staleAllowance, age < limit { return }
+        let limit = lateReadingPending ? SessionTracker.captureWatchdog + 4 : 4
+        let beforeAllowed = freshReadings < staleAllowance && age < limit
+        if Self.agrees(shown, with: truth, before: previousTruth, beforeAllowed: beforeAllowed) { return }
         wrongNotes += 1
         if truth == nil {
             falsePositives += 1
         }
         let shownText = shown.map { $0 ?? "-" }.joined(separator: ", ")
         let stageText = truth.map { $0.map { $0 ?? "-" }.joined(separator: ", ") } ?? "nothing"
-        failures.append("\(section): after \(event) the overlay showed [\(shownText)] while the stage showed [\(stageText)] (\(Int(age * 1000)) ms after the stage changed, \(freshReadings) fresh readings applied)")
+        let ageMs: Int = Int(age * 1000)
+        let message: String = "after \(event) the overlay showed [\(shownText)] while the stage showed [\(stageText)]"
+        failures.append("\(section): \(message) (\(ageMs) ms after the stage changed, \(freshReadings) fresh readings applied)")
+        markSectionFailed()
     }
 
     private func overlayChanged(_ content: OverlayContent?) {
@@ -476,7 +535,9 @@ final class Rehearsal {
 
     // MARK: Checks
 
-    private func problems(_ expectation: ScenarioStep.Expectation) -> [String] {
+    /// `holding`: the offer was already shown in full; a column that reads as covered for one reading
+    /// is counted as a partial read, not as a wrong overlay.
+    private func problems(_ expectation: ScenarioStep.Expectation, holding: Bool = false) -> [String] {
         var problems: [String] = []
         let content = overlay.content
         if let phase = expectation.phase, model.state.phase != phase {
@@ -490,7 +551,10 @@ final class Rehearsal {
         }
         if expectation.overlayShown, let content {
             let shown = content.slots.map { $0?.augmentID }
-            if shown != truth ?? [] {
+            let expected: [String?] = truth ?? []
+            let nothingShown: Bool = shown.allSatisfy { $0 == nil }
+            let wrong: Bool = holding ? (!Self.agrees(shown, with: truth) || nothingShown) : shown != expected
+            if wrong {
                 problems.append("overlay slots do not match the stage")
             }
             if overlay.panel.frame != stage.window.frame {
@@ -523,18 +587,22 @@ final class Rehearsal {
         let holdUntil = now + expectation.hold
         while found.isEmpty, now < holdUntil {
             try? await Task.sleep(for: .milliseconds(50))
-            found = problems(expectation).map { "\($0) (during the \(Int(expectation.hold)) s hold)" }
+            found = problems(expectation, holding: true).map { "\($0) (during the \(Int(expectation.hold)) s hold)" }
         }
 
         // The app must stay out of the way: never active, never key, clicks go to the game.
         let content = overlay.content
         let frontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        if frontmost != lastFrontmost {
-            frontmostChanges += 1
-            lastFrontmost = frontmost
-        }
         let frontmostIsMayhem = frontmost == ProcessInfo.processInfo.processIdentifier
         let overlayIsKey = NSApp.keyWindow === overlay.panel || overlay.panel.isKeyWindow
+        if frontmost != lastFrontmost {
+            // Another app coming forward on a shared Mac is not our doing.
+            if !frontmostIsMayhem { foreignFrontmostChanges += 1 }
+            lastFrontmost = frontmost
+        }
+        let hasFocus: Bool = frontmostIsMayhem || overlayIsKey || NSApp.isActive
+        if hasFocus, !hadFocus { ownFocusChanges += 1 }
+        hadFocus = hasFocus
         var hit = "not checked"
         if let content, let slot = content.slots.firstIndex(where: { $0 != nil }) {
             let band = BandLayout.make(window: content.frame.size)

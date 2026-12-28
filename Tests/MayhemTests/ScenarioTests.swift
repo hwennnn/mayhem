@@ -137,3 +137,23 @@ final class ScenarioTests: XCTestCase {
         XCTAssertEqual(RehearsalReport.latency("x", []), .init(kind: "x", count: 0, medianMs: 0, worstMs: 0))
     }
 }
+
+final class RehearsalJudgeTests: XCTestCase {
+    private let before: [String?] = ["a", "b", "c"]
+    private let stage: [String?] = ["x", nil, "c"]
+
+    func testEachColumnMayLagOnlyWhileTheAllowanceLasts() {
+        XCTAssertTrue(Rehearsal.agrees(["x", nil, "c"], with: stage, before: before, beforeAllowed: false))
+        XCTAssertTrue(Rehearsal.agrees(["x", nil, nil], with: stage, before: before, beforeAllowed: false), "an unread column is not wrong")
+        XCTAssertFalse(Rehearsal.agrees(["a", nil, "c"], with: stage, before: before, beforeAllowed: false))
+        XCTAssertTrue(Rehearsal.agrees(["a", "b", nil], with: stage, before: before, beforeAllowed: true))
+        XCTAssertFalse(Rehearsal.agrees(["x", "b", "c"], with: stage, before: before, beforeAllowed: false), "a covered card keeps no old note")
+        XCTAssertFalse(Rehearsal.agrees(["z", nil, "c"], with: stage, before: before, beforeAllowed: true), "never a card from neither offer")
+    }
+
+    func testNothingOnStageAllowsOnlyTheOldOffer() {
+        XCTAssertTrue(Rehearsal.agrees(["a", "b", "c"], with: nil, before: before, beforeAllowed: true))
+        XCTAssertFalse(Rehearsal.agrees(["a", "b", "c"], with: nil, before: before, beforeAllowed: false))
+        XCTAssertFalse(Rehearsal.agrees(["a", "b", "z"], with: nil, before: before, beforeAllowed: true))
+    }
+}

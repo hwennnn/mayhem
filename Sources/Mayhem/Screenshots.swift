@@ -9,13 +9,16 @@ enum ScreenshotView: String, CaseIterable {
     case pickerLong = "picker-long"
     case pickerPartial = "picker-partial"
     case buildsMissingIcons = "builds-missing-icons"
+    case champSelect = "champ-select"
+    case champSelectCrowded = "champ-select-crowded"
+    case champSelectUnranked = "champ-select-unranked"
     case mainPlay = "main-play"
     case mainChampions = "main-champions"
     case mainSetup = "main-setup"
 
     var isOverlay: Bool {
         switch self {
-        case .mainPlay, .mainChampions, .mainSetup: return false
+        case .mainPlay, .mainChampions, .mainSetup, .champSelect, .champSelectCrowded, .champSelectUnranked: return false
         default: return true
         }
     }
@@ -48,7 +51,7 @@ struct OverlayFixture: Equatable {
             return fixture
         case .pickerLong:
             return longest(store: store)
-        case .mainPlay, .mainChampions, .mainSetup:
+        case .mainPlay, .mainChampions, .mainSetup, .champSelect, .champSelectCrowded, .champSelectUnranked:
             return nil
         }
     }
@@ -91,6 +94,27 @@ struct OverlayFixture: Equatable {
     }
 }
 
+/// What a champion select screenshot shows: a drawn mock lobby and the list beside it.
+struct LobbyFixture: Equatable {
+    var team: [String]
+    var bench: [String]
+    var ranked = true
+
+    static func make(_ view: ScreenshotView, store: ContentStore) -> LobbyFixture? {
+        let ids = store.champions.map(\.id)
+        let own = store.champion(named: Stage.demoSnapshot.championName)?.id
+        let others = ids.filter { $0 != own }
+        func pick(_ count: Int, from start: Int) -> [String] { (0..<count).map { others[(start + $0 * 11) % others.count] } }
+        let team = [own].compactMap { $0 } + pick(4, from: 3)
+        switch view {
+        case .champSelect: return LobbyFixture(team: team, bench: pick(3, from: 60))
+        case .champSelectCrowded: return LobbyFixture(team: team, bench: pick(10, from: 60))
+        case .champSelectUnranked: return LobbyFixture(team: team, bench: pick(3, from: 60), ranked: false)
+        default: return nil
+        }
+    }
+}
+
 /// Draws our own views into a PNG and exits. Nothing is captured from the screen, so no
 /// permission is needed, and the picture only ever holds the drawn mock and our own interface.
 @MainActor
@@ -106,6 +130,8 @@ enum Screenshots {
         let image: NSBitmapImageRep?
         if let fixture = OverlayFixture.make(request.view, store: store) {
             image = await overlay(fixture, size: request.size ?? Stage.defaultSize, store: store, log: log)
+        } else if let fixture = LobbyFixture.make(request.view, store: store) {
+            image = await lobby(fixture, size: request.size ?? Stage.defaultSize, store: store)
         } else {
             image = await main(request, store: store, log: log)
         }
@@ -125,6 +151,29 @@ enum Screenshots {
         try? await Task.sleep(for: .milliseconds(300))
         guard let base = stage.window.contentView, let notes = overlay.panel.contentView else { return nil }
         return composite([base, notes])
+    }
+
+    private static func lobby(_ fixture: LobbyFixture, size: CGSize, store: ContentStore) async -> NSBitmapImageRep? {
+        let icons = IconCache.standard(for: store)
+        let tiers: TierSource = fixture.ranked ? SampleTiers(store: store) : NoTiers()
+        let content = LobbyContent.make(championIDs: fixture.team + fixture.bench, current: fixture.team.first, store: store, tiers: tiers)
+        await icons.settle(content.rows.map { .champion($0.id) })
+        func names(_ ids: [String]) -> [String] { ids.compactMap { id in store.champions.first { $0.id == id }?.name } }
+        let mock = MockLobby.render(.lobby(team: names(fixture.team), bench: names(fixture.bench)), size: size, scale: 2)
+        let window = CGRect(origin: .zero, size: size)
+        let place = LobbyLayout.make(window: window, screen: window, rows: content.rows.count, more: content.more > 0)
+        let view = ZStack(alignment: .topLeading) {
+            Image(decorative: mock, scale: 2)
+            LobbyListView(content: content, icons: icons)
+                .offset(x: place.frame.minX, y: place.frame.minY)
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+        let host = NSHostingView(rootView: view)
+        host.frame = window
+        let holder = NSWindow(contentRect: window, styleMask: [.borderless], backing: .buffered, defer: false)
+        holder.contentView = host
+        try? await Task.sleep(for: .milliseconds(300))
+        return composite([host])
     }
 
     private static func main(_ request: Request, store: ContentStore, log: DiagnosticsLog) async -> NSBitmapImageRep? {
