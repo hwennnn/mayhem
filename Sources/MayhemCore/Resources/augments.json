@@ -22,8 +22,7 @@
     "effect": "Casting a spell cuts another random spell's cooldown by 30% of the cast spell's cooldown.",
     "rules": [
       {"when": ["lowCooldowns"], "kind": "synergy", "weight": 3, "note": "Frequent casts keep shaving time off the longer cooldowns."},
-      {"when": ["ultReliant"], "kind": "synergy", "weight": 2, "note": "A long-cooldown ultimate gives back a large amount of time to a basic ability."},
-      {"when": ["autoAttacker"], "kind": "tradeoff", "note": "Few casts means few cooldown refunds."}
+      {"when": ["ultReliant"], "kind": "synergy", "weight": 2, "note": "A long-cooldown ultimate gives back a large amount of time to a basic ability."}
     ]
   },
   "ARAM_BacktoBasics": {

@@ -96,7 +96,8 @@ public struct NoteEngine: Sendable {
         if let pair = store.pairNote(championID: champion.id, augmentID: augment.id) {
             found.append(FitCandidate(note: pair.note, kind: pair.kind, source: .pair, generic: false, matchedTraits: 0, weight: 0, order: 0))
         }
-        for (order, rule) in augment.rules.enumerated() where rule.matches(champion.traits) {
+        // A champion without a written profile has no traits, which would satisfy every "unless"-only rule.
+        for (order, rule) in augment.rules.enumerated() where champion.hasProfile && rule.matches(champion.traits) {
             found.append(FitCandidate(
                 note: rule.note, kind: rule.kind, source: .rule, generic: rule.isGeneric,
                 matchedTraits: rule.when.count, weight: rule.weight, order: order

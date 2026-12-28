@@ -46,61 +46,70 @@ final class NoteEngineTests: XCTestCase {
     }
 
     func testPairNoteWinsAndEachCardShowsOneLine() throws {
-        let card = try XCTUnwrap(engine.notes(champion: "Yasuo", augmentIDs: ["ARAM_ItsCritical"]).cards.first)
-        XCTAssertEqual(card.title, "It's Critical")
-        XCTAssertEqual(card.effect, "Grants critical strike chance.")
+        let card = try XCTUnwrap(engine.notes(champion: "Twitch", augmentIDs: ["ARAM_DualWield"]).cards.first)
+        XCTAssertEqual(card.title, "Dual Wield")
+        XCTAssertEqual(card.effect, store.augment(id: "ARAM_DualWield")?.effect)
+        XCTAssertNotNil(card.effect)
         XCTAssertEqual(card.fit.count, 1)
-        XCTAssertTrue(card.fit[0].hasPrefix("Yasuo's passive"))
         XCTAssertEqual(card.source, .pair)
         XCTAssertEqual(card.kind, .synergy)
 
-        let candidates = engine.fitCandidates(champion: "Yasuo", augmentID: "ARAM_ItsCritical")
-        XCTAssertEqual(candidates.map(\.source), [.pair, .rule])
+        let candidates = engine.fitCandidates(champion: "Twitch", augmentID: "ARAM_DualWield")
+        XCTAssertEqual(candidates.first?.source, .pair)
+        XCTAssertGreaterThan(candidates.count, 1)
+        XCTAssertTrue(candidates.dropFirst().allSatisfy { $0.source == .rule })
         XCTAssertEqual(candidates.first?.note, card.fit[0])
+        XCTAssertEqual(Set(candidates.map(\.note)).count, candidates.count)
     }
 
     func testUnlessBlocksARule() throws {
-        let jinx = try XCTUnwrap(engine.notes(champion: "Jinx", augmentIDs: ["ARAM_JeweledGauntlet"]).cards.first)
-        let ahri = try XCTUnwrap(engine.notes(champion: "Ahri", augmentIDs: ["ARAM_JeweledGauntlet"]).cards.first)
-        XCTAssertEqual(jinx.fit, ["Crit chance from your items also applies to your abilities."])
-        XCTAssertEqual([jinx.kind, ahri.kind], [.synergy, .tradeoff])
-        XCTAssertEqual(ahri.fit.count, 1)
-        XCTAssertNotEqual(ahri.fit, jinx.fit)
+        let rules = try XCTUnwrap(store.augment(id: "ARAM_ShadowRunner")).rules
+        let blocked = try XCTUnwrap(rules.first { $0.kind == .conflict && !$0.unless.isEmpty })
+        let jinx = try XCTUnwrap(store.champion(named: "Jinx"))
+        let twitch = try XCTUnwrap(store.champion(named: "Twitch"))
+        XCTAssertTrue(blocked.when.isSubset(of: jinx.traits) && blocked.when.isSubset(of: twitch.traits))
+        XCTAssertTrue(blocked.unless.isDisjoint(with: jinx.traits))
+        XCTAssertFalse(blocked.unless.isDisjoint(with: twitch.traits))
+
+        let open = try XCTUnwrap(engine.notes(champion: "Jinx", augmentIDs: ["ARAM_ShadowRunner"]).cards.first)
+        let shut = try XCTUnwrap(engine.notes(champion: "Twitch", augmentIDs: ["ARAM_ShadowRunner"]).cards.first)
+        XCTAssertEqual(open.fit, [blocked.note])
+        XCTAssertEqual([open.kind, shut.kind], [.conflict, .synergy])
+        XCTAssertFalse(engine.fitCandidates(champion: "Twitch", augmentID: "ARAM_ShadowRunner").contains { $0.note == blocked.note })
     }
 
+    /// One augment, read for different champions: the line and its kind follow the kit, never the card's position.
     func testSameAugmentGivesChampionSpecificLines() {
-        func line(_ champion: String, _ augment: String) -> String? {
+        func card(_ champion: String, _ augment: String) -> CardNote? {
             let card = engine.notes(champion: champion, augmentIDs: [augment]).cards.first
             XCTAssertLessThanOrEqual(card?.fit.count ?? 0, 1)
-            return card?.fit.first
+            return card
         }
-        let mage = "Ahri", marksman = "Jinx", tank = "Leona", carry = "Yasuo"
+        // spell mage, crit marksman, on-hit mage, champion with a handwritten pair, tank
+        let dualWield = ["Ahri", "Jinx", "Kennen", "Twitch", "Leona"].map { card($0, "ARAM_DualWield") }
+        XCTAssertEqual(dualWield.map { $0?.kind }, [.conflict, .synergy, .synergy, .synergy, nil])
+        XCTAssertEqual(dualWield.map { $0?.source }, [.rule, .rule, .rule, .pair, NoteSource.none])
+        XCTAssertEqual(Set(dualWield.compactMap { $0?.fit.first }).count, 4)
+        XCTAssertEqual(Set(dualWield.map { $0?.effect }).count, 1)
 
-        XCTAssertEqual(line(mage, "ARAM_HeavyHitter"), "Most of your damage comes from abilities, not basic attacks.")
-        XCTAssertEqual(line(marksman, "ARAM_HeavyHitter"), "Triggers on every basic attack you make.")
-        XCTAssertEqual(line(tank, "ARAM_HeavyHitter"), "The health you build raises the bonus damage.")
-        XCTAssertEqual(line(carry, "ARAM_HeavyHitter"), "Triggers on every basic attack you make.")
-        XCTAssertEqual(line("Wukong", "ARAM_HeavyHitter"), "You fight inside basic attack range.")
+        let heavyHitter = ["Ahri", "Jinx", "Leona", "Sion"].map { card($0, "ARAM_HeavyHitter") }
+        XCTAssertEqual(heavyHitter.map { $0?.kind }, [.conflict, nil, .synergy, .synergy])
+        XCTAssertEqual(heavyHitter.map { $0?.source }, [.rule, NoteSource.none, .rule, .pair])
+        XCTAssertEqual(Set(heavyHitter.compactMap { $0?.fit.first }).count, 3)
 
-        XCTAssertEqual(line(mage, "ARAM_ItsCritical"), "Crit chance does nothing for abilities on its own.")
-        XCTAssertEqual(line(marksman, "ARAM_ItsCritical"), "Adds to the crit chance your items already give.")
-        XCTAssertNil(line(tank, "ARAM_ItsCritical"))
-        XCTAssertEqual(line(carry, "ARAM_ItsCritical")?.hasPrefix("Yasuo's passive"), true)
-
-        XCTAssertEqual(line(mage, "ARAM_Deft"), "Most of your damage comes from abilities, not basic attacks.")
-        XCTAssertEqual(line(marksman, "ARAM_Deft"), "Most of your damage comes from basic attacks.")
-        XCTAssertNil(line(tank, "ARAM_Deft"))
-        XCTAssertEqual(line(carry, "ARAM_Deft"), "More attacks mean more on-hit triggers.")
-        XCTAssertEqual(line("Garen", "ARAM_Deft"), "Garen's Judgment gains extra spins from attack speed.")
-
-        let kinds = [mage, marksman, tank, carry].map { engine.notes(champion: $0, augmentIDs: ["ARAM_BluntForce"]).cards[0].kind }
-        XCTAssertEqual(kinds, [.conflict, .synergy, nil, .synergy])
+        let shadowRunner = ["Ahri", "Jinx", "Twitch", "Sion"].map { card($0, "ARAM_ShadowRunner") }
+        XCTAssertEqual(shadowRunner.map { $0?.kind }, [.synergy, .conflict, .synergy, nil])
+        XCTAssertEqual(Set(shadowRunner.compactMap { $0?.fit.first }).count, 3)
     }
 
     func testGenericLineNeverBeatsASpecificOne() {
-        let candidates = engine.fitCandidates(champion: "Leona", augmentID: "ARAM_HeavyHitter")
-        XCTAssertEqual(candidates.map(\.generic), [false, true])
-        XCTAssertEqual(candidates.map(\.order), [1, 0])
+        // A rule with no `when` is the least specific kind: it only shows where nothing specific applies.
+        let healer = engine.fitCandidates(champion: "Sona", augmentID: "ARAM_AllForYou")
+        XCTAssertFalse(healer.isEmpty)
+        XCTAssertTrue(healer.allSatisfy { !$0.generic && $0.kind == .synergy })
+        let other = engine.fitCandidates(champion: "Garen", augmentID: "ARAM_AllForYou")
+        XCTAssertEqual(other.map(\.generic), [true])
+        XCTAssertEqual(other.map(\.matchedTraits), [0])
 
         for champion in store.champions where champion.hasProfile {
             for augment in store.augments {
@@ -134,31 +143,76 @@ final class NoteEngineTests: XCTestCase {
         XCTAssertTrue(FitRule(when: [.magic], unless: [.tank], note: "").isGeneric)
         XCTAssertFalse(FitRule(when: [.melee, .physical], note: "").isGeneric)
         XCTAssertFalse(FitRule(when: [.tank], note: "").isGeneric)
+        XCTAssertTrue(FitRule(when: [], unless: [.healer], note: "").isGeneric)
     }
 
-    func testBuildsRankByOwnedItemsThenFileOrder() {
+    func testRuleWithoutWhenMatchesOnlyThroughUnlessAndLosesToSpecificRules() throws {
+        XCTAssertTrue(FitRule(when: [], unless: [.healer], note: "").matches([.tank]))
+        XCTAssertFalse(FitRule(when: [], unless: [.healer], note: "").matches([.tank, .healer]))
+        XCTAssertFalse(FitRule(when: [], note: "").matches([.tank]))
+
+        let engine = NoteEngine(store: try Self.miniStore())
+        let ranked = engine.fitCandidates(champion: "Champ", augmentID: "A")
+        XCTAssertEqual(ranked.map(\.note), ["Specific line.", "No heal in the kit."])
+        XCTAssertEqual(ranked.map(\.generic), [false, true])
+        XCTAssertEqual(ranked.map(\.weight), [1, 3])
+        XCTAssertEqual(engine.notes(champion: "Champ", augmentIDs: ["A"]).cards[0].fit, ["Specific line."])
+        XCTAssertEqual(engine.fitCandidates(champion: "Champ", augmentID: "B"), [])
+    }
+
+    private static func miniStore() throws -> ContentStore {
+        try ContentStore(
+            base: Data("""
+            {"patch":"1.1","fetched":"2000-01-01",
+             "augments":[{"id":"A","name":"Alpha","rarity":"gold"},{"id":"B","name":"Beta","rarity":"silver"},{"id":"N","name":"Naked","rarity":"silver"}],
+             "champions":[{"id":"Champ","name":"Champ"},{"id":"Solo","name":"Solo"}],"items":["Item"]}
+            """.utf8),
+            augments: Data("""
+            {"A":{"effect":"Grants armor.","rules":[
+                {"when":[],"unless":["healer"],"kind":"conflict","weight":3,"note":"No heal in the kit."},
+                {"when":["tank"],"kind":"synergy","note":"Specific line."}]},
+             "B":{"effect":"Grants health.","rules":[{"when":[],"unless":["tank"],"note":"Not for tanks."}]}}
+            """.utf8),
+            champions: Data("""
+            {"Champ":{"damage":"physical","range":"melee","scalesWith":[],"traits":["tank"],"role":"Front line","summary":"Stands in front.",
+                      "builds":[{"name":"One","when":"x","items":["Item"]},{"name":"Two","when":"y","items":["Item"]}]}}
+            """.utf8),
+            pairs: Data("[]".utf8),
+            tips: Data(#"{"pickLevels":[3],"reroll":["x"]}"#.utf8)
+        )
+    }
+
+    func testBuildsRankByOwnedItemsThenFileOrder() throws {
+        let profile = try XCTUnwrap(store.champion(named: "Ahri"))
+        XCTAssertEqual(profile.builds.count, 3)
         let none = engine.notes(champion: "Ahri", augmentIDs: [], ownedItems: [])
-        XCTAssertEqual(none.builds.map(\.name), ["Burst", "Long fights", "Safe"])
-        XCTAssertEqual(none.builds.map(\.reason), ["The enemy team is mostly squishy.", "The enemy team has several tanks or bruisers.", "Enemy divers keep reaching you."])
+        XCTAssertEqual(none.builds.map(\.name), profile.builds.map(\.name))
+        XCTAssertEqual(none.builds.map(\.reason), profile.builds.map(\.when))
         XCTAssertEqual(engine.notes(champion: "Ahri", augmentIDs: []), none)
 
-        let owned = engine.notes(champion: "Ahri", augmentIDs: [], ownedItems: ["Liandry's Torment", "Void Staff", "Boots", "Zhonya's Hourglass"])
-        XCTAssertEqual(owned.builds.map(\.name), ["Long fights", "Burst", "Safe"])
-        XCTAssertEqual(owned.builds.map(\.reason), ["You own 2 of 4", "You own 1 of 4", "You own 1 of 4"])
-        XCTAssertTrue(owned.builds.allSatisfy { $0.items.count <= 4 })
+        // Own two items of the last build and one of nothing else: it moves to the front, the rest keep file order.
+        let last = profile.builds[2]
+        let others = Set(profile.builds.prefix(2).flatMap(\.items))
+        let mine = Array(last.items.filter { !others.contains($0) }.prefix(2))
+        XCTAssertEqual(mine.count, 2)
+        let owned = engine.notes(champion: "Ahri", augmentIDs: [], ownedItems: mine + ["Boots"])
+        XCTAssertEqual(owned.builds.map(\.name), [last.name, profile.builds[0].name, profile.builds[1].name])
+        XCTAssertEqual(owned.builds.map(\.reason), ["You own 2 of \(last.items.count)", profile.builds[0].when, profile.builds[1].when])
+        XCTAssertTrue(owned.builds.allSatisfy { $0.items.count <= BuildPath.shownItems })
         for build in owned.builds {
             XCTAssertEqual(DisplayGuard.violations(in: build.reason ?? ""), [])
         }
 
+        // Item names from the Live Client can differ slightly from the build text.
         let garen = engine.notes(champion: "Garen", augmentIDs: [], ownedItems: ["The Black Cleaver"])
-        XCTAssertEqual(garen.builds.first?.name, "Bruiser")
-        XCTAssertEqual(garen.builds.first?.reason, "You own 1 of 4")
+        XCTAssertTrue(garen.builds.first?.items.contains("Black Cleaver") == true)
+        XCTAssertEqual(garen.builds.first?.reason?.hasPrefix("You own 1 of "), true)
         XCTAssertLessThanOrEqual(garen.builds.count, NoteEngine.maxBuilds)
     }
 
     func testAugmentWithoutContentShowsOnlyItsName() throws {
-        let card = try XCTUnwrap(engine.notes(champion: "Ahri", augmentIDs: ["ARAM_BigBrain"]).cards.first)
-        XCTAssertEqual(card, CardNote(augmentID: "ARAM_BigBrain", title: "Big Brain", effect: nil, fit: []))
+        let card = try XCTUnwrap(NoteEngine(store: try Self.miniStore()).notes(champion: "Champ", augmentIDs: ["N"]).cards.first)
+        XCTAssertEqual(card, CardNote(augmentID: "N", title: "Naked", effect: nil, fit: []))
     }
 
     func testUnknownOrMissingChampionGetsEffectsOnly() {
@@ -172,17 +226,22 @@ final class NoteEngineTests: XCTestCase {
     }
 
     func testChampionWithoutProfileGetsNoFitOrBuilds() throws {
-        let unwritten = try XCTUnwrap(store.champions.first { !$0.hasProfile })
-        let notes = engine.notes(champion: unwritten.name, augmentIDs: store.augments.map(\.id))
+        let mini = try Self.miniStore()
+        let unwritten = try XCTUnwrap(mini.champions.first { !$0.hasProfile })
+        let notes = NoteEngine(store: mini).notes(champion: unwritten.name, augmentIDs: mini.augments.map(\.id))
+        XCTAssertEqual(notes.cards.count, 3)
         XCTAssertTrue(notes.cards.allSatisfy(\.fit.isEmpty))
         XCTAssertTrue(notes.builds.isEmpty)
         XCTAssertNil(notes.championLine)
+        XCTAssertTrue(store.champions.allSatisfy(\.hasProfile), "every bundled champion has a written profile")
     }
 
-    func testBuildsKeepFileOrderAndLiveClientNamesResolve() {
+    func testBuildsKeepFileOrderAndLiveClientNamesResolve() throws {
+        let profile = try XCTUnwrap(store.champion(named: "Wukong"))
         let notes = engine.notes(champion: "game_character_displayname_MonkeyKing", augmentIDs: [])
-        XCTAssertEqual(notes.builds.map(\.name), ["Bruiser", "Lethality"])
-        XCTAssertEqual(notes.championLine?.hasPrefix("Wukong: physical damage, melee, scales with AD."), true)
+        XCTAssertEqual(notes.builds.map(\.name), profile.builds.map(\.name))
+        XCTAssertEqual(notes.championLine?.hasPrefix("Wukong: physical damage, melee, scales with "), true)
+        XCTAssertEqual(notes.championLine?.hasSuffix(profile.summary ?? "?"), true)
     }
 
     func testUnknownAugmentIDsAreLeftOut() {

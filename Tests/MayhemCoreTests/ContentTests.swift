@@ -87,9 +87,39 @@ final class ContentTests: XCTestCase {
         XCTAssertTrue(ahri.traits.isSuperset(of: [.magic, .ranged, .abilityPower]))
         XCTAssertGreaterThanOrEqual(ahri.builds.count, 2)
 
-        let unwritten = try XCTUnwrap(store.champions.first { !$0.hasProfile })
+        XCTAssertFalse(ahri.role?.isEmpty ?? true)
+        XCTAssertTrue(store.champions.allSatisfy { $0.hasProfile && $0.role != nil && $0.builds.count >= 2 })
+    }
+
+    func testRoleIsOptionalAndLengthChecked() throws {
+        func store(role: String) throws -> ContentStore {
+            try ContentStore(
+                base: Data(#"{"patch":"1.1","fetched":"2000-01-01","augments":[],"champions":[{"id":"Champ","name":"Champ"},{"id":"Solo","name":"Solo"},{"id":"Bare","name":"Bare"}],"items":["Item"]}"#.utf8),
+                augments: Data("{}".utf8),
+                champions: Data("""
+                {"Champ":{"damage":"physical","range":"melee","scalesWith":[],"traits":[],\(role)"summary":"Fights.","builds":[
+                    {"name":"One","when":"x","items":["Item"]},{"name":"Two","when":"y","items":["Item"]}]},
+                 "Solo":{"damage":"magic","range":"ranged","scalesWith":[],"traits":[],"builds":[
+                    {"name":"One","when":"x","items":["Item"]},{"name":"Two","when":"y","items":["Item"]}]}}
+                """.utf8),
+                pairs: Data("[]".utf8),
+                tips: Data(#"{"pickLevels":[3],"reroll":["x"]}"#.utf8)
+            )
+        }
+        let fine = try store(role: #""role":"Front line","#)
+        XCTAssertEqual(fine.champion(named: "Champ")?.role, "Front line")
+        XCTAssertNil(fine.champion(named: "Solo")?.role)
+        XCTAssertEqual(fine.validate(), [])
+
+        let long = String(repeating: "x", count: ContentStore.roleLimit + 1)
+        XCTAssertTrue(try store(role: #""role":"\#(long)","#).validate().contains { $0.contains("role: 41 characters, limit is 40") })
+        XCTAssertTrue(try store(role: #""role":"S-tier carry","#).validate().contains { $0.contains("role: tier wording") })
+
+        let unwritten = try XCTUnwrap(fine.champions.first { !$0.hasProfile })
+        XCTAssertEqual(unwritten.id, "Bare")
         XCTAssertNil(unwritten.range)
         XCTAssertNil(unwritten.summary)
+        XCTAssertNil(unwritten.role)
         XCTAssertTrue(unwritten.traits.isEmpty)
         XCTAssertTrue(unwritten.builds.isEmpty)
     }
@@ -125,7 +155,7 @@ final class ContentTests: XCTestCase {
         )
         let problems = store.validate()
         let expected = [
-            "unknown trait \"flying\"", "\"when\" is empty", "unknown trait \"swimmer\"", "unknown damage \"psychic\"",
+            "unknown trait \"flying\"", "\"when\" and \"unless\" are both empty", "unknown trait \"swimmer\"", "unknown damage \"psychic\"",
             "unknown augment id \"Ghost\"", "unknown champion id \"Phantom\"",
             "pairs.json Nope + Nada: unknown champion id", "pairs.json Nope + Nada: unknown augment id",
             "listed more than once", "A effect: ranking wording", "A rule 3: tier wording",

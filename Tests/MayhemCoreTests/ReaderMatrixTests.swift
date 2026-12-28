@@ -140,15 +140,24 @@ final class ReaderMatrixTests: XCTestCase {
         }
         allTimes.sort()
         table.append(Self.row("total", pickers, ours.misses, ours.wrong, negativeCount, ours.falsePositives, allTimes[allTimes.count / 2], allTimes.last ?? 0))
-        let comparison = [
+        let comparison: [String] = [
             "rules                      pickers  misses  wrong  negatives  false+",
             Self.row("ours", pickers, ours.misses, ours.wrong, negativeCount, ours.falsePositives, width: 26),
             Self.row("upstream, same lines", pickers, sameLines.misses, sameLines.wrong, negativeCount, sameLines.falsePositives, width: 26),
             Self.row("upstream, quick band", pickers, quickBand.misses, quickBand.wrong, negativeCount, quickBand.falsePositives, width: 26),
         ]
-        print("\nOCR matrix (slot geometry, nominal and shifted layouts)\n" + table.joined(separator: "\n")
-            + "\n\nComparison with the upstream rules\n" + comparison.joined(separator: "\n")
-            + "\n\n" + problems.joined(separator: "\n") + "\n")
+        let report: [String] = [
+            "",
+            "OCR matrix (slot geometry, nominal and shifted layouts)",
+            table.joined(separator: "\n"),
+            "",
+            "Comparison with the upstream rules",
+            comparison.joined(separator: "\n"),
+            "",
+            problems.joined(separator: "\n"),
+            "",
+        ]
+        print(report.joined(separator: "\n"))
 
         XCTAssertEqual(ours.wrong, 0)
         XCTAssertEqual(ours.falsePositives, 0)
