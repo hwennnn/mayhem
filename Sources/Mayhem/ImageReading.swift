@@ -55,6 +55,18 @@ enum ImageReading {
                 out.append(String(format: "  [%@] conf %.2f%@  %@", place, line.confidence, line.heading ? " heading" : "", line.text))
             }
         }
+        let lobby = await ChampSelectReader.readWithLines(image, store: store)
+        out.append("")
+        if let reading = lobby.reading {
+            out.append("champion select: found, bench \(reading.benchVisible), champions: " + reading.champions.map(\.championID).joined(separator: ", "))
+        } else {
+            out.append("champion select: not found")
+        }
+        out.append("all lines in the picture:")
+        for line in lobby.lines {
+            let place = String(format: "%.3f %.3f %.3f %.3f", line.box.minX, line.box.minY, line.box.width, line.box.height)
+            out.append(String(format: "  [%@] conf %.2f  %@", place, line.confidence, line.text))
+        }
         return out.joined(separator: "\n")
     }
 }

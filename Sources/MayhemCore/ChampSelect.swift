@@ -37,10 +37,38 @@ public enum ChampSelectReader {
         return reading(in: lines, store: store)
     }
 
+    /// The reading with every text line it was made from. Only for the tool that reads a saved picture.
+    public static func readWithLines(_ image: CGImage, store: ContentStore) async -> (reading: ChampSelectReading?, lines: [TracedLine]) {
+        let words = store.champions.map(\.name) + store.champSelectHeadings.map(\.text)
+        let lines = await CardReader.recognise(image, customWords: words, band: CGRect(x: 0, y: 0, width: 1, height: 1))
+        let traced = lines.sorted { ($0.box.minY, $0.box.minX) < ($1.box.minY, $1.box.minX) }.map {
+            TracedLine(text: $0.text, box: $0.box, confidence: $0.confidence, heading: false)
+        }
+        return (reading(in: lines, store: store), traced)
+    }
+
+    /// Text a heading may be found in: each line, and each pair of lines stacked one right under the other.
+    /// The client sets "AVAILABLE CHAMPIONS" on two lines, and the reader returns them separately.
+    static func headingTexts(in lines: [TextLine]) -> [String] {
+        let usable = lines.filter { $0.confidence >= WexiSlots.minimumConfidence }
+        var texts = usable.map { NameMatcher.normalise($0.text) }
+        for upper in usable {
+            for lower in usable where lower.box.minY > upper.box.minY {
+                let height = min(upper.box.height, lower.box.height)
+                let gap = lower.box.minY - upper.box.maxY
+                let overlap = min(upper.box.maxX, lower.box.maxX) - max(upper.box.minX, lower.box.minX)
+                guard gap > -height * 0.3, gap < height * 0.9, overlap > min(upper.box.width, lower.box.width) * 0.5 else { continue }
+                texts.append(NameMatcher.normalise(upper.text + lower.text))
+            }
+        }
+        return texts
+    }
+
     static func reading(in lines: [TextLine], store: ContentStore) -> ChampSelectReading? {
+        let texts = headingTexts(in: lines)
         let seen = store.champSelectHeadings.filter { heading in
             let key = NameMatcher.normalise(heading.text)
-            return lines.contains { $0.confidence >= WexiSlots.minimumConfidence && NameMatcher.normalise($0.text).contains(key) }
+            return texts.contains { $0.contains(key) }
         }
         guard !seen.isEmpty else { return nil }
 
