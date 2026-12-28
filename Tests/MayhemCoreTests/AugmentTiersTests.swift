@@ -1,0 +1,118 @@
+import XCTest
+@testable import MayhemCore
+
+final class AugmentTiersTests: XCTestCase {
+    private let ours: [(id: String, name: String)] = (0..<40).map { ("Aug\($0)", "Augment \($0)") }
+
+    private func listPayload(patch: String = "16.24") -> Data {
+        var augs: [String: Any] = [:]
+        for index in 0..<40 { augs[String(1000 + index)] = ["name_en": "Augment \(index)", "name": "x"] }
+        return try! JSONSerialization.data(withJSONObject: ["patch_prefix": patch, "augs": augs])
+    }
+
+    /// Forty augments spread evenly around the champion's average, each with many games.
+    private func poolPayload(games: Int = 20_000) -> Data {
+        let pool: [[String: Any]] = (0..<40).map { ["id": 1000 + $0, "g": games, "wr": 0.40 + Double($0) * 0.005, "pick": 0.02] }
+        return try! JSONSerialization.data(withJSONObject: ["poolAugments": pool])
+    }
+
+    private func directory() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("mayhem-augment-tiers-\(UUID().uuidString)")
+    }
+
+    private func response(_ url: URL, status: Int = 200) -> URLResponse {
+        HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
+    }
+
+    private var oursByName: [String: [String]] {
+        Dictionary(grouping: ours, by: { NameMatcher.normalise($0.name) }).mapValues { $0.map(\.id) }
+    }
+
+    func testLettersFollowTheDistanceFromTheChampionsOwnAverage() throws {
+        let names = try XCTUnwrap(AugmentTiers.names(in: listPayload(), patch: "16.24"))
+        let grades = try XCTUnwrap(AugmentTiers.grades(in: poolPayload(), names: names, ours: oursByName))
+        XCTAssertEqual(grades.count, 40)
+        XCTAssertEqual(grades["Aug39"]?.grade, .s)
+        XCTAssertEqual(grades["Aug39"]?.order, 1)
+        XCTAssertEqual(grades["Aug0"]?.grade, .d)
+        XCTAssertEqual(grades["Aug0"]?.order, 40)
+        XCTAssertEqual(grades["Aug20"]?.grade, .b, "at the average")
+        XCTAssertEqual(Set(grades.values.map(\.grade)), Set(AugmentGrade.allCases))
+        XCTAssertEqual(Set(grades.values.map(\.order)).count, 40, "every position is used once")
+    }
+
+    func testFewGamesPullALetterTowardTheMiddle() throws {
+        let names = try XCTUnwrap(AugmentTiers.names(in: listPayload(), patch: "16.24"))
+        let thin = try XCTUnwrap(AugmentTiers.grades(in: poolPayload(games: 100), names: names, ours: oursByName))
+        XCTAssertEqual(Set(thin.values.map(\.grade)), [.b], "a hundred games prove nothing")
+    }
+
+    func testNothingButLettersAndPositionsIsKept() async throws {
+        let folder = directory()
+        let list = listPayload()
+        let pool = poolPayload()
+        let tiers = AugmentTiers(patch: "16.24", augments: ours, directory: folder, loader: { url in
+            (url == ChampionTiers.source ? list : pool, HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        })
+        XCTAssertTrue(tiers.grades(championKey: 59).isEmpty)
+        await tiers.refresh(championKey: 59)
+        XCTAssertEqual(tiers.grades(championKey: 59)["Aug39"], AugmentRating(grade: .s, order: 1))
+        for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) {
+            let text = try String(contentsOf: file, encoding: .utf8)
+            XCTAssertFalse(text.contains("0."), "\(file.lastPathComponent) holds a rate")
+            XCTAssertFalse(text.contains("wr"), file.lastPathComponent)
+            XCTAssertFalse(text.contains("20000"), "\(file.lastPathComponent) holds a game count")
+        }
+        // A second instance reads the cache and never asks the network.
+        let offline = AugmentTiers(patch: "16.24", augments: ours, directory: folder, loader: { _ in throw URLError(.notConnectedToInternet) })
+        await offline.refresh(championKey: 59)
+        XCTAssertEqual(offline.grades(championKey: 59).count, 40)
+    }
+
+    func testOneRequestPerChampionAndAFailedTryWaits() async throws {
+        let counter = Counter()
+        let list = listPayload()
+        let clock = Clock()
+        let tiers = AugmentTiers(patch: "16.24", augments: ours, directory: directory(), loader: { url in
+            await counter.add(url)
+            if url == ChampionTiers.source { return (list, HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!) }
+            throw URLError(.timedOut)
+        }, now: { clock.now })
+        await tiers.refresh(championKey: 59)
+        await tiers.refresh(championKey: 59)
+        let first = await counter.urls
+        XCTAssertEqual(first, [ChampionTiers.source, AugmentTiers.championSource(key: 59)])
+        XCTAssertTrue(tiers.grades(championKey: 59).isEmpty)
+        clock.advance(AugmentTiers.retryInterval + 1)
+        await tiers.refresh(championKey: 59)
+        let second = await counter.urls
+        XCTAssertEqual(second.count, 3, "the names are kept; only the champion is asked again")
+    }
+
+    func testAnotherPatchOrABrokenPayloadGivesNoLetters() throws {
+        XCTAssertNil(AugmentTiers.names(in: listPayload(patch: "16.23"), patch: "16.24"))
+        let names = try XCTUnwrap(AugmentTiers.names(in: listPayload(), patch: "16.24"))
+        XCTAssertNil(AugmentTiers.grades(in: Data("{}".utf8), names: names, ours: oursByName))
+        let odd: [[String: Any]] = (0..<40).map { ["id": 1000 + $0, "g": 5000, "wr": 0.95] }
+        let payload = try JSONSerialization.data(withJSONObject: ["poolAugments": odd])
+        XCTAssertNil(AugmentTiers.grades(in: payload, names: names, ours: oursByName), "an implausible rate rejects the whole pool")
+    }
+
+    func testBundledAugmentNamesAreUniqueEnoughToMatch() throws {
+        let store = try ContentStore.bundled()
+        XCTAssertNotNil(store.champion(named: "Jarvan IV")?.key)
+        XCTAssertEqual(AugmentTiers.championSource(key: 59).absoluteString, "https://arammeta.com/api/champions/59.json")
+    }
+}
+
+private actor Counter {
+    var urls: [URL] = []
+    func add(_ url: URL) { urls.append(url) }
+}
+
+private final class Clock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = Date(timeIntervalSince1970: 1_800_000_000)
+    var now: Date { lock.lock(); defer { lock.unlock() }; return value }
+    func advance(_ seconds: TimeInterval) { lock.lock(); value += seconds; lock.unlock() }
+}

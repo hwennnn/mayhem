@@ -735,11 +735,9 @@ final class Rehearsal {
         hadFocus = hasFocus
         var hit = "not checked"
         if let content, let slot = content.slots.firstIndex(where: { $0 != nil }) {
-            let band = BandLayout.make(window: content.frame.size)
-            let point = CGPoint(
-                x: content.frame.minX + band.columnMinXs[slot] + band.columnWidth / 2,
-                y: content.frame.maxY - band.frame.height / 2
-            )
+            let metrics = OverlayMetrics.fitted(to: content.frame.size).columns(content.slots.count)
+            let badge = BadgeLayout.make(window: content.frame.size, height: metrics.gradeSize, metrics: metrics).frames[slot]
+            let point = CGPoint(x: content.frame.minX + badge.midX, y: content.frame.maxY - badge.midY)
             let number = NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0)
             hit = number == stage.window.windowNumber ? "stage" : (number == overlay.panel.windowNumber ? "overlay" : "another window")
             if hit == "overlay" { found.append("a click on a note would land on the overlay") }

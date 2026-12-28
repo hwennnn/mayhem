@@ -39,6 +39,8 @@ struct AppState: Equatable {
     var gameFront = false
     var lastCapture: CaptureInfo?
     var lastRead: ReadStats?
+    /// Letters for the champion being played, by augment id. Empty until they have been fetched.
+    var grades: [String: AugmentRating] = [:]
 }
 
 enum StatusLine {

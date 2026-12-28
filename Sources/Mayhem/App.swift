@@ -160,6 +160,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Headless runs stay offline: no icon or tier downloads, and nothing from them lands in a picture.
         let icons = options.isHeadless ? IconCache(store: nil) : IconCache.standard(for: store)
         let model = AppModel(store: store, log: log, icons: icons, offscreen: options.isHeadless)
+        if !options.isHeadless {
+            model.augmentTiers = AugmentTiers(store: store, directory: IconCache.cacheDirectory)
+        }
         let overlay = OverlayController(model: model, offscreen: options.isHeadless)
         let checker = ReadinessChecker(model: model, overlay: overlay)
         self.model = model

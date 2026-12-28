@@ -51,6 +51,8 @@ final class AppModel: ObservableObject {
     let store: ContentStore
     let log: DiagnosticsLog
     let icons: IconCache
+    /// Where augment letters come from. Nil keeps the app offline: headless runs, tests and the rehearsal.
+    var augmentTiers: AugmentTiers?
     var probe = LoopProbe()
     /// Makes the app behave as if Screen Recording were not granted, to check that path.
     var permissionOverride: ScreenPermission? {
@@ -229,8 +231,12 @@ final class AppModel: ObservableObject {
         }
         if champion != before.champion {
             preloadIcons(for: champion)
+            loadGrades(for: champion)
         }
         update {
+            if champion != before.champion {
+                $0.grades = self.cachedGrades(for: champion)
+            }
             $0.phase = output.phase
             $0.snapshot = output.snapshot
             $0.offer = output.offer
@@ -242,6 +248,21 @@ final class AppModel: ObservableObject {
         }
         if let generation = output.capture {
             startCapture(generation)
+        }
+    }
+
+    private func cachedGrades(for champion: String?) -> [String: AugmentRating] {
+        guard let key = champion.flatMap(store.champion(named:))?.key else { return [:] }
+        return augmentTiers?.grades(championKey: key) ?? [:]
+    }
+
+    /// Fetches the champion's augment letters when a game starts; they are on disk for the rest of the patch.
+    private func loadGrades(for champion: String?) {
+        guard let tiers = augmentTiers, let key = champion.flatMap(store.champion(named:))?.key else { return }
+        Task {
+            await tiers.refresh(championKey: key)
+            guard store.championName(of: state.snapshot) == champion else { return }
+            update { $0.grades = tiers.grades(championKey: key) }
         }
     }
 

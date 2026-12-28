@@ -1,7 +1,7 @@
 import MayhemCore
 import SwiftUI
 
-/// The in-game overlay: one slim band of notes along the top edge and a narrow build column on the left.
+/// The in-game overlay: a badge above each card with its letter, and a narrow build column on the left.
 struct OverlayView: View {
     let content: OverlayContent
     @ObservedObject var icons: IconCache
@@ -11,15 +11,28 @@ struct OverlayView: View {
     var body: some View {
         GeometryReader { proxy in
             let metrics = (fixedMetrics ?? OverlayMetrics.fitted(to: proxy.size)).columns(content.slots.count)
-            let resting = BandLayout.make(window: proxy.size, metrics: metrics)
-            let textWidth = BandLayout.textWidth(columnWidth: resting.columnWidth, metrics: metrics)
-            let plans = content.slots.map { NotePlan.make($0, textWidth: textWidth, metrics: metrics) }
-            let band = BandLayout.make(window: proxy.size, needed: plans.map(\.height).max() ?? 0, metrics: metrics)
+            let textWidth = BadgeLayout.textWidth(badgeWidth: BadgeLayout.width(window: proxy.size, metrics: metrics), metrics: metrics)
+            let plans = content.slots.map { BadgePlan.make($0, textWidth: textWidth, metrics: metrics) }
+            let badges = BadgeLayout.make(window: proxy.size, height: plans.map(\.height).max() ?? 0, metrics: metrics)
             let builds = BuildColumnLayout.make(window: proxy.size, metrics: metrics)
             ZStack(alignment: .topLeading) {
-                NoteBand(slots: content.slots, plans: plans, layout: band, metrics: metrics)
-                    .frame(width: band.frame.width, height: band.frame.height)
-                    .offset(x: band.frame.minX, y: band.frame.minY)
+                ForEach(Array(content.slots.enumerated()), id: \.offset) { index, card in
+                    let frame = badges.frames[index]
+                    Badge(card: card, plan: plans[index], metrics: metrics)
+                        .frame(width: frame.width, height: frame.height)
+                        .offset(x: frame.minX, y: frame.minY)
+                }
+
+                if let last = badges.frames.last, content.slots.contains(where: { $0?.grade != nil }) {
+                    // AramMeta's terms: its name wherever its data shows. The link is in the main window.
+                    Text(AugmentTiers.attribution)
+                        .font(.system(size: metrics.captionSize))
+                        .foregroundStyle(.white.opacity(metrics.secondaryOpacity))
+                        .padding(.horizontal, metrics.badgePadding / 2)
+                        .background(Plate(metrics: metrics))
+                        .frame(width: last.width, alignment: .trailing)
+                        .offset(x: last.minX, y: max(0, last.minY - NotePlan.lineHeight(metrics.captionSize) - metrics.lineGap))
+                }
 
                 if let champion = content.champion {
                     BuildColumn(champion: champion, builds: content.builds, icons: icons, metrics: metrics)
@@ -33,97 +46,86 @@ struct OverlayView: View {
     }
 }
 
-/// The one dark backing used everywhere on the overlay. No border.
+/// The one dark backing used everywhere on the overlay.
 private struct Plate: View {
     let metrics: OverlayMetrics
-    var corners: CGFloat?
-    var topFlush = false
 
     var body: some View {
-        let radius = corners ?? metrics.cornerRadius
-        UnevenRoundedRectangle(
-            topLeadingRadius: topFlush ? 0 : radius, bottomLeadingRadius: radius,
-            bottomTrailingRadius: radius, topTrailingRadius: topFlush ? 0 : radius
-        )
-        .fill(Color.black.opacity(metrics.backingOpacity))
+        RoundedRectangle(cornerRadius: metrics.cornerRadius)
+            .fill(Color.black.opacity(metrics.backingOpacity))
     }
 }
 
-private struct NoteBand: View {
-    let slots: [OverlayContent.Card?]
-    let plans: [NotePlan]
-    let layout: BandLayout
-    let metrics: OverlayMetrics
+enum GradeColor {
+    static let best = Color(red: 0.96, green: 0.77, blue: 0.09)
 
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(slots.enumerated()), id: \.offset) { index, card in
-                NoteColumn(card: card, plan: plans[index], metrics: metrics)
-                    .frame(width: layout.columnWidth, height: layout.frame.height)
-                    .overlay(alignment: .leading) {
-                        if index > 0 {
-                            Rectangle()
-                                .fill(Color.white.opacity(metrics.hairlineOpacity))
-                                .frame(width: 1)
-                                .padding(.vertical, metrics.bandPadding + 2)
-                        }
-                    }
-            }
+    static func fill(_ grade: AugmentGrade?) -> Color {
+        switch grade {
+        case .s: return Color(red: 0.96, green: 0.77, blue: 0.09)
+        case .a: return Color(red: 0.36, green: 0.78, blue: 0.45)
+        case .b: return Color(red: 0.35, green: 0.66, blue: 0.90)
+        case .c: return Color(red: 0.60, green: 0.63, blue: 0.67)
+        case .d: return Color(red: 0.90, green: 0.28, blue: 0.30)
+        case nil: return Color.white.opacity(0.14)
         }
-        .background(Plate(metrics: metrics, topFlush: true))
-        .clipped()
     }
 }
 
-/// Every slot gets this same column: the name (small, it only confirms the match), the effect as
-/// the leading line, then one labelled line on how it relates to the champion.
-private struct NoteColumn: View {
+/// One card's badge: the letter, the grade in words, and one line on how the card relates to the champion.
+private struct Badge: View {
     let card: OverlayContent.Card?
-    let plan: NotePlan
+    let plan: BadgePlan
     let metrics: OverlayMetrics
 
     var body: some View {
-        VStack(alignment: .leading, spacing: metrics.lineGap) {
-            Text(card?.title ?? "Not read")
-                .font(.system(size: metrics.captionSize))
-                .foregroundStyle(.white.opacity(metrics.mutedOpacity))
-                .lineLimit(1)
-                .layoutPriority(3)
-            if let card {
-                if let effect = card.effect {
-                    Text(effect)
-                        .font(.system(size: plan.effectSize, weight: .semibold))
-                        .foregroundStyle(.white.opacity(metrics.primaryOpacity))
-                        .lineLimit(max(plan.effectLines, 1))
+        HStack(alignment: .top, spacing: metrics.gradeGap) {
+            Text(card?.grade?.rawValue ?? "?")
+                .font(.system(size: metrics.gradeLetterSize, weight: .semibold))
+                .foregroundStyle(card?.grade == nil ? Color.white.opacity(metrics.mutedOpacity) : Color.black)
+                .frame(width: metrics.gradeSize, height: metrics.gradeSize)
+                .background(RoundedRectangle(cornerRadius: metrics.cornerRadius).fill(GradeColor.fill(card?.grade)))
+            VStack(alignment: .leading, spacing: metrics.lineGap) {
+                headline
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                if let card, let fit = card.fit, plan.noteLines > 0 {
+                    note(label: card.fitLabel, note: fit)
+                        .lineLimit(plan.noteLines)
                         .fixedSize(horizontal: false, vertical: true)
-                        .layoutPriority(2)
-                    if let fit = card.fit {
-                        // The fit note is the point of the overlay: it gets the lines it was measured to need.
-                        fitLine(label: card.fitLabel, note: fit)
-                            .lineLimit(max(plan.fitLines, 1))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .layoutPriority(4)
-                    }
-                } else {
-                    Text("No note yet")
-                        .font(.system(size: metrics.bodySize))
-                        .foregroundStyle(.white.opacity(metrics.mutedOpacity))
-                        .lineLimit(1)
                 }
             }
+            .multilineTextAlignment(.leading)
+            .truncationMode(.tail)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .multilineTextAlignment(.leading)
-        .truncationMode(.tail)
-        .frame(maxWidth: metrics.columnTextMaxWidth, maxHeight: .infinity, alignment: .topLeading)
-        .padding(.horizontal, metrics.columnPadding)
-        .padding(.vertical, metrics.bandPadding)
-        .frame(maxWidth: .infinity)
+        .padding(metrics.badgePadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Plate(metrics: metrics))
+        .overlay {
+            if card?.best == true {
+                RoundedRectangle(cornerRadius: metrics.cornerRadius)
+                    .strokeBorder(GradeColor.best, lineWidth: metrics.bestBorder)
+            }
+        }
         .accessibilityElement(children: .combine)
     }
 
-    private func fitLine(label: String?, note: String) -> Text {
+    private var headline: Text {
+        guard let card else {
+            return Text("Not read").font(.system(size: metrics.leadSize)).foregroundColor(.white.opacity(metrics.mutedOpacity))
+        }
+        let words = Text(card.verdict ?? "No data yet")
+            .font(.system(size: metrics.leadSize, weight: .semibold))
+            .foregroundColor(.white.opacity(card.verdict == nil ? metrics.mutedOpacity : metrics.primaryOpacity))
+        guard card.best else { return words }
+        return Text("BEST HERE  ")
+            .font(.system(size: metrics.captionSize, weight: .semibold))
+            .foregroundColor(GradeColor.best) + words
+    }
+
+    private func note(label: String?, note: String) -> Text {
         let body = Text(note)
-            .font(.system(size: plan.fitSize))
+            .font(.system(size: metrics.captionSize))
             .foregroundColor(.white.opacity(metrics.secondaryOpacity))
         guard let label else { return body }
         return Text(label + "  ")
