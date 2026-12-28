@@ -12,20 +12,31 @@ It never tells you which card to take.
 
 ## Quickstart
 
-Needs macOS 14 or later and the Xcode command line tools (`xcode-select --install`).
+Needs a Mac on macOS 14 or later and Apple's command line tools (`xcode-select --install`; full Xcode works too). Nothing else is installed or downloaded to build: no Homebrew, no packages, no account.
 
 ```sh
 git clone https://github.com/hwennnn/mayhem.git
 cd mayhem
-make app     # builds build/Mayhem.app
-make run     # opens it
+make app         # builds build/Mayhem.app, about a minute the first time
+make self-test   # every row should say ok, waiting or not run
+make run         # opens it
 ```
 
-1. Mayhem has no Dock icon. Look for the **M** in the menu bar.
-2. Choose **Demo mode** from the menu. A mock picker opens with notes on top. This needs no permission.
+1. Mayhem has no Dock icon. Look for the **M** in the menu bar. Running `make run` again brings its window back.
+2. Choose **Demo mode** from the menu. A mock picker opens with notes on top. This needs no permission and no network.
 3. In the Mayhem window, open **Setup** and grant Screen Recording. Then quit and reopen Mayhem: macOS applies the permission only when an app starts.
 4. In League, set the game to **Borderless** or **Windowed**. An overlay cannot draw over exclusive full screen.
 5. Start an ARAM Mayhem game. Notes appear when the augment picker opens and go away when it closes.
+
+Good to know on a new Mac:
+
+| Thing | What to expect |
+| --- | --- |
+| Rebuilding | The app is signed on your Mac without a developer identity, so macOS treats each build as a new app. Build once, then grant Screen Recording. After a later rebuild, remove Mayhem from the Screen Recording list and add it again |
+| No network | Notes, builds and the demo work. Icons show as letter placeholders and tiers say Unranked until the Mac is online once |
+| Game language | English only. The card titles are read from the screen and matched to English names |
+| Screen shape | Checked on drawn pickers from 1024x768 to 2560x1440, including 21:9. On 32:9 the outer cards may not be read |
+| Running the tests | `make test` and `make ci` need full Xcode. `make app`, `make self-test` and `make rehearse` do not |
 
 ![The Mayhem window: one status line, one button, and general reroll facts](docs/assets/main-window.png)
 
@@ -101,7 +112,7 @@ Tier labels come from a sample of games and can be wrong for rarely played champ
 | Notes sit in the wrong place | Copy Diagnostics and open an issue with your resolution and window mode |
 | A note is wrong | See [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Icons are grey squares | Icons download on first use. Without a connection Mayhem shows placeholders and works otherwise |
-| Tiers say Unranked | The tier data could not be fetched or is for another patch. Nothing else is affected |
+| Tiers say Unranked | The tier data could not be fetched or is for another patch. Mayhem's notes are for patch 26.24; once the tier source moves to a newer patch, tiers stay Unranked until the notes are updated. Nothing else is affected |
 
 ## Commands
 
