@@ -68,8 +68,8 @@ public final class ContentStore: Sendable {
                     problems.append("\(place): weight must be 1, 2 or 3")
                 }
                 problems += Self.copyProblems(rule.note, limit: Self.fitLimit).map { "\(place): \($0)" }
-                if when.isEmpty {
-                    problems.append("\(place): \"when\" is empty")
+                if when.isEmpty && unless.isEmpty {
+                    problems.append("\(place): \"when\" and \"unless\" are both empty")
                 }
                 problems += DisplayGuard.violations(in: rule.note).map { "\(place): \($0)" }
                 return FitRule(when: when, unless: unless, note: rule.note, kind: kind, weight: min(3, max(1, rule.weight ?? 1)))
@@ -88,7 +88,7 @@ public final class ContentStore: Sendable {
             guard let content = championContent[entry.id] else {
                 return ChampionProfile(
                     id: entry.id, key: entry.key, name: entry.name, damage: nil, range: nil,
-                    scalesWith: [], traits: [], summary: nil, builds: [], hasProfile: false
+                    scalesWith: [], traits: [], summary: nil, role: nil, builds: [], hasProfile: false
                 )
             }
             let place = "champions.json \(entry.id)"
@@ -111,6 +111,7 @@ public final class ContentStore: Sendable {
                 scalesWith: content.scalesWith,
                 traits: written.union([damage?.trait, range?.trait].compactMap { $0 }),
                 summary: content.summary,
+                role: content.role,
                 builds: content.builds ?? [],
                 hasProfile: true
             )
@@ -189,6 +190,7 @@ public final class ContentStore: Sendable {
     public static let fitLimit = 110
     public static let buildWhenLimit = 60
     public static let summaryLimit = 80
+    public static let roleLimit = 40
     private static let filler = ["etc", "etc.", "and more", "and so on", "as well", "in general", "overall", "..."]
 
     static func copyProblems(_ text: String, limit: Int) -> [String] {
@@ -226,6 +228,7 @@ public final class ContentStore: Sendable {
         for champion in champions where champion.hasProfile {
             let place = "champions.json \(champion.id)"
             check(champion.summary, "\(place) summary", limit: Self.summaryLimit)
+            check(champion.role, "\(place) role", limit: Self.roleLimit)
             check(NoteEngine.championLine(for: champion), "\(place) champion line")
             if champion.builds.count == 1 {
                 problems.append("\(place): only one build; write at least two or none")
@@ -334,6 +337,7 @@ private struct ChampionContent: Decodable {
     let scalesWith: [String]
     let traits: [String]
     let summary: String?
+    let role: String?
     let builds: [BuildPath]?
 }
 

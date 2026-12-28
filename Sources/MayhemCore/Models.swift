@@ -57,12 +57,13 @@ public struct FitRule: Equatable, Sendable {
         self.weight = weight
     }
 
+    /// A rule with no `when`, or whose only condition is one broad trait, loses to any more specific rule.
     public var isGeneric: Bool {
-        when.count == 1 && when.isSubset(of: Self.genericTraits)
+        when.isEmpty || (when.count == 1 && when.isSubset(of: Self.genericTraits))
     }
 
     public func matches(_ traits: Set<Trait>) -> Bool {
-        !when.isEmpty && when.isSubset(of: traits) && unless.isDisjoint(with: traits)
+        !(when.isEmpty && unless.isEmpty) && when.isSubset(of: traits) && unless.isDisjoint(with: traits)
     }
 }
 
@@ -107,6 +108,7 @@ public struct ChampionProfile: Equatable, Sendable {
     public let scalesWith: [String]
     public let traits: Set<Trait>
     public let summary: String?
+    public let role: String?
     public let builds: [BuildPath]
     public let hasProfile: Bool
 }

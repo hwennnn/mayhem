@@ -1,4 +1,15 @@
 {
-  "pickLevels": [3, 7, 11, 15],
-  "reroll": ["General reroll tips are not written yet."]
+  "pickLevels": [
+    3,
+    7,
+    11,
+    15
+  ],
+  "reroll": [
+    "Augments are chosen at the start of the match and again at levels 7, 11 and 15.",
+    "An offer shows three cards, or four when the headliner is Maestro Jhin.",
+    "Each card has its own reroll button; rerolling one card leaves the others in place.",
+    "With the Command Line headliner, the first reroll in each selection raises that card's rarity by one step.",
+    "The Stats on Stats on Stats augment adds one extra reroll per slot at your next selection."
+  ]
 }
