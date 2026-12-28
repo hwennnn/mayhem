@@ -147,10 +147,50 @@ final class StateTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(content(state)).simulation)
     }
 
-    func testChampionFallsBackToTheRawName() {
+    func testChampionIsFoundByWhicheverNameHasNotes() {
         let raw = GameSnapshot(gameMode: "KIWI", gameTime: 1, championName: "", rawChampionName: "game_character_displayname_Ahri", level: 1, items: [])
-        XCTAssertEqual(AppState.champion(of: raw), "game_character_displayname_Ahri")
-        XCTAssertEqual(AppState.champion(of: ahri), "Ahri")
-        XCTAssertNil(AppState.champion(of: nil))
+        XCTAssertEqual(store.championName(of: raw), "game_character_displayname_Ahri")
+        XCTAssertEqual(store.championName(of: ahri), "Ahri")
+        XCTAssertNil(store.championName(of: nil))
+    }
+
+    /// A client in another language sends its own word for the champion; the raw name still says who it is.
+    func testLocalisedChampionNameStillGetsNotesAndBuilds() throws {
+        let korean = GameSnapshot(
+            gameMode: "KIWI", gameTime: 1, championName: "\u{C544}\u{B9AC}",
+            rawChampionName: "game_character_displayname_Ahri", level: 3, items: []
+        )
+        var state = picker(threeCards, snapshot: korean)
+        state.notes = NoteEngine(store: store).notes(champion: store.championName(of: korean), augmentIDs: ids)
+        let shown = try XCTUnwrap(content(state))
+        XCTAssertEqual(shown.champion?.id, "Ahri")
+        XCTAssertFalse(shown.builds.isEmpty)
+    }
+
+    func testUnknownChampionKeepsTheNameTheGameShows() {
+        let new = GameSnapshot(gameMode: "KIWI", gameTime: 1, championName: "Newcomer", rawChampionName: "game_character_displayname_Newcomer", level: 1, items: [])
+        XCTAssertEqual(store.championName(of: new), "Newcomer")
+        XCTAssertEqual(OverlayContent.champion(named: store.championName(of: new), store: store)?.name, "Newcomer")
+    }
+
+    func testNotesAreWorkedOutAgainWhenAnOwnedItemChanges() throws {
+        let offer = SessionTracker.Offer(cards: threeCards, unreadSlots: 0)
+        let builds = try XCTUnwrap(store.champion(named: "Ahri")?.builds)
+        let build = try XCTUnwrap(builds.last)
+        let others = Set(builds.dropLast().flatMap(\.items))
+        let own = try XCTUnwrap(build.items.prefix(BuildPath.shownItems).first { !others.contains($0) })
+        let bought = GameSnapshot(gameMode: "KIWI", gameTime: 20, championName: "Ahri", rawChampionName: "", level: 3, items: [own])
+        let before = NoteInputs(offer: offer, champion: "Ahri", snapshot: ahri)
+        XCTAssertEqual(before, NoteInputs(offer: offer, champion: "Ahri", snapshot: ahri))
+        XCTAssertNotEqual(before, NoteInputs(offer: offer, champion: "Ahri", snapshot: bought))
+        XCTAssertNotEqual(before, NoteInputs(offer: nil, champion: "Ahri", snapshot: ahri))
+        XCTAssertNotEqual(before, NoteInputs(offer: offer, champion: "Garen", snapshot: ahri))
+
+        let engine = NoteEngine(store: store)
+        let old = engine.notes(champion: "Ahri", augmentIDs: ids, ownedItems: [])
+        let new = engine.notes(champion: "Ahri", augmentIDs: ids, ownedItems: bought.items)
+        XCTAssertEqual(new.builds.first?.name, build.name, "the build the player is on is listed first")
+        XCTAssertNotEqual(old.builds.first?.reason, new.builds.first?.reason)
+        XCTAssertEqual(old.cards, new.cards, "the three card notes do not depend on items")
     }
 }

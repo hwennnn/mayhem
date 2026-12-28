@@ -2,6 +2,9 @@ import Foundation
 
 public struct SessionTracker: Sendable {
     public static let apiGrace: TimeInterval = 10
+    /// A game clock that went back by more than this is another game. Less is the same game catching up
+    /// after a reconnect or a pause, and must not wipe an offer that is still on screen.
+    public static let rewindMeansNewGame: Double = 5
     public static let offerDelay: TimeInterval = 0.5
     public static let negativesToHide = 2
     public static let captureWatchdog: TimeInterval = 5
@@ -63,7 +66,7 @@ public struct SessionTracker: Sendable {
             return output(now: now)
         }
 
-        if let previous = snapshot, current.gameTime < previous.gameTime {
+        if let previous = snapshot, current.gameTime < previous.gameTime - Self.rewindMeansNewGame {
             endGame(idle: .loading)
         }
         let started = snapshot == nil

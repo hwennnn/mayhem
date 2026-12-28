@@ -319,6 +319,17 @@ final class SessionTrackerTests: XCTestCase {
         XCTAssertEqual(read(nil, generation: generation, at: 2.3).nextProbeDelay, 1)
     }
 
+    /// After a reconnect the game clock can step back a little. That is the same game.
+    func testSmallClockStepBackKeepsTheOffer() {
+        _ = game(level: 7, time: 600, at: 0)
+        XCTAssertEqual(read(["a", "b", "c"], generation: 1, at: 0.2).offer?.augmentIDs, ["a", "b", "c"])
+        let resynced = game(level: 7, time: 598.5, at: 2)
+        XCTAssertEqual(resynced.phase, .picker)
+        XCTAssertEqual(resynced.offer?.augmentIDs, ["a", "b", "c"])
+        XCTAssertEqual(resynced.events, [])
+        XCTAssertNil(game(level: 1, time: 598.5 - SessionTracker.rewindMeansNewGame - 1, at: 4).offer, "a larger step is another game")
+    }
+
     func testTimeoutsAndMalformedPayloadsBeforeAnyGame() {
         XCTAssertEqual(poll(.timeout, at: 0).phase, .noGame)
         XCTAssertEqual(poll(.malformed, at: 2).phase, .loading)

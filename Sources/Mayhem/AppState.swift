@@ -39,11 +39,6 @@ struct AppState: Equatable {
     var gameFront = false
     var lastCapture: CaptureInfo?
     var lastRead: ReadStats?
-
-    static func champion(of snapshot: GameSnapshot?) -> String? {
-        guard let snapshot else { return nil }
-        return [snapshot.championName, snapshot.rawChampionName].first { !$0.isEmpty }
-    }
 }
 
 enum StatusLine {
@@ -68,5 +63,19 @@ enum StatusLine {
         let champion = snapshot.championName.isEmpty ? "unknown champion" : snapshot.championName
         let mode = snapshot.gameMode.isEmpty ? "unknown" : snapshot.gameMode
         return "In game: \(champion) level \(snapshot.level), mode \(mode)"
+    }
+}
+
+/// Everything the notes are worked out from. They are worked out again when any of it changes.
+struct NoteInputs: Equatable {
+    let augmentIDs: [String]?
+    let champion: String?
+    /// Owned items decide which build is listed first, so buying one while the picker is open counts.
+    let items: [String]
+
+    init(offer: SessionTracker.Offer?, champion: String?, snapshot: GameSnapshot?) {
+        augmentIDs = offer?.augmentIDs
+        self.champion = champion
+        items = snapshot?.items ?? []
     }
 }

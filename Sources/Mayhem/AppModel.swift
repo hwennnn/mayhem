@@ -213,13 +213,15 @@ final class AppModel: ObservableObject {
         probeDelay = output.nextProbeDelay
 
         var notes = state.notes
-        let champion = AppState.champion(of: output.snapshot)
-        if output.offer?.augmentIDs != state.offer?.augmentIDs || champion != AppState.champion(of: state.snapshot) {
+        let champion = store.championName(of: output.snapshot)
+        let before = NoteInputs(offer: state.offer, champion: store.championName(of: state.snapshot), snapshot: state.snapshot)
+        let inputs = NoteInputs(offer: output.offer, champion: champion, snapshot: output.snapshot)
+        if inputs != before {
             notes = output.offer.map {
-                engine.notes(champion: champion, augmentIDs: $0.augmentIDs, ownedItems: output.snapshot?.items ?? [])
+                engine.notes(champion: champion, augmentIDs: $0.augmentIDs, ownedItems: inputs.items)
             }
         }
-        if champion != AppState.champion(of: state.snapshot) {
+        if champion != before.champion {
             preloadIcons(for: champion)
         }
         update {
