@@ -1,104 +1,140 @@
 # Mayhem
 
-A small macOS overlay for League of Legends ARAM Mayhem. When the augment picker is open it shows, for each of the three cards, what the augment does and how it relates to the champion you are playing, plus a few build paths and general notes on rerolls.
+A small macOS companion for League of Legends ARAM Mayhem. When the augment picker opens, Mayhem shows what each of the three augments does and how it interacts with the champion you are playing. It also shows a few build paths and, in champion select, a tier label for each champion.
 
+It never tells you which card to take.
 
-The picture is demo mode. The picker in it is a drawn mock, not the game.
+![The demo picker with a slim band of three notes along the top and a build column on the left](docs/assets/picker.png)
+
+*Demo mode. The picker is a drawn mock, not the game.*
+
+> **Status: not yet tried in a real game.** Everything below was checked against a drawn picker and a fake game server. See [What is real, and what is not](#what-is-real-and-what-is-not).
+
+## Quickstart
+
+Needs macOS 14 or later and the Xcode command line tools (`xcode-select --install`).
+
+```sh
+git clone https://github.com/hwennnn/mayhem.git
+cd mayhem
+make app     # builds build/Mayhem.app
+make run     # opens it
+```
+
+1. Mayhem has no Dock icon. Look for the **M** in the menu bar.
+2. Choose **Demo mode** from the menu. A mock picker opens with notes on top. This needs no permission.
+3. In the Mayhem window, open **Setup** and grant Screen Recording. Then quit and reopen Mayhem: macOS applies the permission only when an app starts.
+4. In League, set the game to **Borderless** or **Windowed**. An overlay cannot draw over exclusive full screen.
+5. Start an ARAM Mayhem game. Notes appear when the augment picker opens and go away when it closes.
+
+![The Mayhem window: one status line, one button, and general reroll facts](docs/assets/main-window.png)
+
+## What you see
+
+| Where | What |
+| --- | --- |
+| Top band, one column per card | The augment's effect in one line, and at most one line on how it fits your champion |
+| Left column | Your champion and three build paths with item icons. A path you already own items for moves up |
+| Champion select | Portrait, name and tier label for champions Mayhem can read on screen |
+| Mayhem window | Whether it is ready, a champion browser, and setup checks |
+
+The three card notes always look the same and stay in screen order. A fit line is marked as a synergy, a trade-off or a conflict; it describes an interaction and nothing more.
 
 ## What it does and does not do
 
-- It reads the screen and the game's local Live Client Data API. Nothing else.
-- It does not read game memory, inject code, send input, or change game files.
-- It never says which card to choose. No win rates, pick rates, tiers or scores. The three notes always look the same and stay in screen order.
-- Captured frames stay in memory. They are not saved and not sent anywhere. The app makes no network requests other than to the game on `127.0.0.1`.
-- It only reads the game window, and only while the game is the frontmost app.
+- It reads one window (the game) and the game's own Live Client Data API on `127.0.0.1:2999`. Nothing else.
+- It does not read game memory, inject code, send input, change game files, or use the League Client (LCU) API.
+- It shows no win rates or pick rates for augments or items, and no ranking between cards. Riot's developer policy forbids those, and the app refuses to display text that looks like them.
+- It shows nothing the game hides from you, such as enemy cooldowns.
+- The overlay lets every click through to the game and never takes focus.
 
-## Build and run
+## Privacy and permissions
 
-Needs macOS 14 or later and the Xcode command line tools.
-
-    make app              # builds build/Mayhem.app
-    make run              # builds and opens it
-    make self-test        # the readiness checks as text
-    make rehearse         # a scripted match against the built app, without League
-    make test
-    make demo-screenshot  # redraws docs/demo.png from demo mode
-    make clean
-
-Mayhem has no Dock icon. Look for the **M** in the menu bar.
-
-| Menu item | What it does |
+| Thing | What happens |
 | --- | --- |
-| Status line | No game, Loading, In game, or the cards it read |
-| Open Mayhem | Opens the readiness window |
-| Hide overlay / Show overlay | Turns the notes off and on |
-| Read cards now | Reads the screen straight away instead of waiting for the next check |
-| Demo mode | Opens a mock picker window and runs the normal reading path on it |
-| Copy Diagnostics | Puts the diagnostics report on the clipboard |
-| Screen Recording permission needed | Only shown while the permission is missing |
+| Screen Recording | Used to take a picture of the game window and read the card titles on device. Pictures stay in memory and are dropped after reading. They are never saved or sent |
+| Network | Three hosts only: the game on `127.0.0.1`, `ddragon.leagueoflegends.com` for champion and item icons, and `arammeta.com` once per patch for tier data. No player data is sent to any of them |
+| Analytics, accounts | None |
+| Files written | A diagnostics log in `~/Library/Logs/Mayhem` and a cache in `~/Library/Caches/app.mayhem.overlay`. Both are safe to delete |
 
-## Readiness check
+**Copy Diagnostics** (menu and window) copies a short report: states, sizes and timings. It holds no pictures, no text read from the screen, no player or champion names and no file paths.
 
-The Mayhem window opens on first launch and from **Open Mayhem**. It lists what has to be true for the overlay to work:
+## Where the content comes from
 
-| Row | What it tells you |
+| Content | Source | Refreshed |
+| --- | --- | --- |
+| Augment names and game text, champions, items | Riot's Data Dragon and Community Dragon, patch 16.24 | `python3 Scripts/build_data.py` on a new patch |
+| Effect lines, fit notes, build paths, reroll facts | Written by hand for this project: 243 augments, 173 champions | Edited in `Sources/MayhemCore/Resources`; see [docs/CONTENT.md](docs/CONTENT.md) |
+| Champion and item icons | Data Dragon, downloaded when first shown and cached on disk. Not in this repository | Automatically, by patch |
+| Champion tier labels | [AramMeta](https://arammeta.com/en/?ref=mayhem), under its [data-use terms](https://github.com/Lanternko/arammeta#data-use-terms) | One request per patch, cached |
+| Card-slot reading rules | Adapted from [Wexi-LoL](https://github.com/Loeraw/Wexi-LoL) (MIT); see [docs/WEXI.md](docs/WEXI.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Pinned revision |
+
+Tier labels come from a sample of games and can be wrong for rarely played champions. If the data is missing, invalid or for another patch, Mayhem shows **Unranked** instead of guessing. Tiers are shown for champions only, never for augments.
+
+## What is real, and what is not
+
+| Checked how | What |
 | --- | --- |
-| Notes | The notes loaded: patch, number of augments and champions |
-| Screen Recording | Granted or not, with a button that opens the right settings pane |
-| League | Waiting for League, client open, game loading, or in game with mode and level. Waiting is normal, not an error |
-| Capture test | One test picture of the game window: its size and scale. Needs the permission and a game on screen |
-| Card reader self-test | Draws a mock picker in memory, reads it back, and shows how long that took |
-| Overlay test | Runs demo mode for a few seconds and checks that three notes showed |
+| **Real, on this Mac** | The app builds from a clean checkout. Screen capture of a single window through ScreenCaptureKit. On-device text reading. The overlay window: position, click-through, no focus taken. CPU and memory while idle |
+| **Mocked** | The augment picker (a drawn window with the game's layout proportions). The Live Client server (a local fake that returns documented payloads). Champion select |
+| **Unknown until a real game** | The picker's real font, heading and spacing. What the Live Client returns in this mode, including the mode's name. Whether the overlay stays above the game. The real champion select layout |
 
-`make self-test` (or `Mayhem --self-test`) prints the same rows as text and exits 0 only when no row failed.
-
-## Screen Recording permission
-
-Mayhem finds the augment names by taking a picture of the League game window and reading the text in it. macOS only allows that with the Screen Recording permission.
-
-1. Press **Open Screen Recording Settings** in the Mayhem window (or the menu item). System Settings opens at Privacy & Security, Screen & System Audio Recording.
-2. Turn Mayhem on in the list.
-3. Quit and reopen Mayhem. macOS only applies the permission to an app when it starts.
-
-The app is signed ad hoc, so macOS treats each rebuild as a new app. After `make app` you may have to remove Mayhem from the list and add it again.
-
-Demo mode needs no permission: the mock picture is handed to the reader in memory.
-
-## Rehearsal
-
-`make rehearse` runs the built app through a scripted match without League. It takes about four minutes and shows a mock game window with the notes on top while it runs.
-
-- A fake Live Client server inside the app answers on `127.0.0.1` at a random port. The app's normal client talks to it. Nothing leaves the machine and no real game is contacted.
-- A drawn "stage" window stands in for the game: picker, picker with one unreadable card, shop, combat, scoreboard and chat.
-- The normal loop, card reader, notes and overlay run unchanged.
-- The script covers: no game, API errors and timeouts, game start, offers at levels 3, 7 and 11, rerolls (one with a late, out-of-order reading), picking a card, the game not being in front, a missing permission, the API dropping for a short and a long time, a second game with another champion, and several window sizes.
-- Every step checks that the notes match the cards on the stage, sit on the stage window, never take focus, and let clicks through. It ends with a table of results and timings and writes `build/rehearsal.json`. The exit code is non-zero if any check failed.
-
-If Screen Recording is granted, the stage window is captured the same way the game would be. If not, the stage picture is drawn in memory instead and the report says that real capture was not exercised. The rehearsal never asks for the permission.
-
-`Mayhem --rehearse --seed <number>` repeats a run with the same champions and augments.
-
-## Diagnostics
-
-**Copy Diagnostics** (menu and window) puts a short report on the clipboard. The same lines are kept in `~/Library/Logs/Mayhem/mayhem.log`.
-
-It holds states, sizes and timings: permission state, whether the game answered and how fast, phase changes, capture size and scale, reading time and how many cards were found, when notes were shown or hidden and why, and version numbers. It holds no pictures, no text read from the screen, no player or champion names and no file paths.
+`make rehearse` plays a whole scripted match against the mocks: game start, offers, a single-card reroll, an unreadable card, picking, combat, the game losing connection, a second game, and several window sizes. It checks at every step that the notes match the cards and writes `build/rehearsal.json`.
 
 ## First match checklist
 
 1. `make app`, then `make self-test`. Every row should be ok, waiting or not run.
-2. `make run`. In the Mayhem window, grant Screen Recording if the row asks for it, then quit and reopen Mayhem.
-3. Press **Run Overlay Test**. Three notes should appear over the mock picker for a few seconds.
-4. Start League. Set the game to borderless or windowed mode. The League row moves from "Waiting for League" to "Client open".
-5. Start an ARAM Mayhem game. After loading, the row says "In game" with the mode and your level, and the Capture test row shows the game window's size.
-6. At the first augment offer the notes appear along the top of the game window and a panel on the left. They follow rerolls and go away about a second after the picker closes.
-7. If something is off, choose **Copy Diagnostics** right away and keep what it copied.
+2. `make run`. Grant Screen Recording in **Setup** if asked, then quit and reopen Mayhem.
+3. Choose **Demo mode**. Three notes should sit above the mock picker.
+4. Start League in borderless or windowed mode. The status changes from "Waiting for League" to "Client open".
+5. Start an ARAM Mayhem game. The status shows "In game" with your champion.
+6. At the first augment offer, notes appear along the top of the game window. They follow rerolls and go away about a second after the picker closes.
+7. If anything is off, choose **Copy Diagnostics** straight away and keep what it copied.
 
-Notes only show while the game is the frontmost app. With no game running Mayhem checks for one every five seconds and does nothing else.
+## Troubleshooting
 
-## Tuning
+| Problem | Try |
+| --- | --- |
+| No **M** in the menu bar | The menu bar may be full. Quit another menu bar app, or run `make run` again |
+| "Screen Recording permission needed" after granting it | Quit and reopen Mayhem. After a rebuild, remove Mayhem from the list in System Settings and add it again: an ad hoc signed app counts as new each build |
+| Notes never appear in a game | Check the game is borderless or windowed, and that Mayhem's status says "In game". Then **Read cards now** from the menu, and **Copy Diagnostics** |
+| Notes sit in the wrong place | Copy Diagnostics and open an issue with your resolution and window mode |
+| A note is wrong | See [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Icons are grey squares | Icons download on first use. Without a connection Mayhem shows placeholders and works otherwise |
+| Tiers say Unranked | The tier data could not be fetched or is for another patch. Nothing else is affected |
 
-- Notes and build paths: the JSON files in `Sources/MayhemCore/Resources`.
-- Overlay sizes, spacing and the three card positions: `OverlayMetrics` in `Sources/Mayhem/OverlayLayout.swift`.
+## Commands
 
-Mayhem is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.
+```sh
+make app          # build build/Mayhem.app
+make run          # build and open
+make check        # content and docs checks, seconds
+make ci           # everything CI runs
+make test         # all tests, including the slow reader matrix
+make self-test    # readiness checks as text
+make rehearse     # scripted match without League, about four minutes
+make screenshots  # redraw the pictures in docs/assets from demo mode
+make clean
+```
+
+For changing the code or the notes, start with [AGENTS.md](AGENTS.md). Security notes are in [SECURITY.md](SECURITY.md).
+
+## Lessons from other projects
+
+Three open projects were read before the card reader was built. No code was taken except where the table says so.
+
+| Project | What Mayhem took from it |
+| --- | --- |
+| [Wexi-LoL](https://github.com/Loeraw/Wexi-LoL) | Fixed card slots and per-slot tracking, adapted under MIT. Reading three known regions is steadier than searching the whole frame |
+| [lol-overlay](https://github.com/minseop8787/lol-overlay) | Its two-stage reading: confirm the picker is open before reading any card, so ordinary game text is never taken for an offer. Mayhem gates on the picker heading. Not taken: augment tiers, and the League Client API it uses |
+| [aram-mayhem-helper](https://github.com/CyberKird/aram-mayhem-helper) | The idea of champion tiers in champion select, and of builds that respond to items you own. Not taken: tiers and "best" marks for augments, win and pick rates, and the League Client API it uses. Mayhem reads champion select from the screen instead |
+
+## Legal
+
+Mayhem is unofficial. It has no licence yet: all rights are reserved until one is chosen.
+
+Mayhem isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+
+Mayhem was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
+
+Tier data: [AramMeta](https://arammeta.com/en/?ref=mayhem). Mayhem is not affiliated with or endorsed by AramMeta.
