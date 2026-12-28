@@ -2,6 +2,12 @@ import CoreGraphics
 import CoreText
 import Foundation
 
+/// What the mock is drawn over. `stress` is a deliberately noisy field of shapes that the reader
+/// tests must survive; `calm` is the quiet backdrop the user-facing demo shows.
+public enum MockBackdrop: Equatable, Sendable {
+    case stress, calm
+}
+
 public enum MockPicker {
     public enum Scene: Equatable, Sendable {
         case picker(names: [String])
@@ -20,8 +26,10 @@ public enum MockPicker {
     public static let garbledTitle = "Xqvz Blorptk"
 
     /// `offset` shifts the picker layout by a fraction of the window, to test off-nominal positions.
-    public static func render(_ scene: Scene, size: CGSize, scale: CGFloat = 1, offset: CGSize = .zero) -> CGImage {
-        MockCanvas.draw(size: size, scale: scale) { canvas in
+    public static func render(
+        _ scene: Scene, size: CGSize, scale: CGFloat = 1, offset: CGSize = .zero, backdrop: MockBackdrop = .stress
+    ) -> CGImage {
+        MockCanvas.draw(size: size, scale: scale, backdrop: backdrop) { canvas in
             canvas.draw(scene, offset: offset)
         }
     }
@@ -33,16 +41,22 @@ struct MockCanvas {
     let h: CGFloat
     private var state: UInt64 = 0x9E37_79B9_7F4A_7C15
 
-    static func draw(size: CGSize, scale: CGFloat, _ body: (inout MockCanvas) -> Void) -> CGImage {
+    static func draw(size: CGSize, scale: CGFloat, backdrop: MockBackdrop = .stress, _ body: (inout MockCanvas) -> Void) -> CGImage {
         let context = CGContext(
             data: nil, width: Int(size.width * scale), height: Int(size.height * scale), bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         )!
         context.scaleBy(x: scale, y: scale)
         var canvas = MockCanvas(context: context, w: size.width, h: size.height)
-        canvas.background()
+        switch backdrop {
+        case .stress: canvas.background()
+        case .calm: canvas.calmBackground()
+        }
         body(&canvas)
-        canvas.text("SIMULATION", x: 0.012, top: 0.958, width: 0.2, size: 0.016, gray: 0.7)
+        switch backdrop {
+        case .stress: canvas.text("SIMULATION", x: 0.012, top: 0.958, width: 0.2, size: 0.016, gray: 0.7)
+        case .calm: canvas.simulationTag()
+        }
         return context.makeImage()!
     }
 
@@ -92,6 +106,25 @@ struct MockCanvas {
                 context.fillEllipse(in: shape)
             }
         }
+    }
+
+    /// A flat dark field with a soft glow behind the middle: nothing that competes with the notes.
+    func calmBackground() {
+        context.setFillColor(red: 0.055, green: 0.065, blue: 0.085, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        let colours = [CGColor(red: 0.13, green: 0.16, blue: 0.21, alpha: 1), CGColor(red: 0.055, green: 0.065, blue: 0.085, alpha: 1)] as CFArray
+        guard let glow = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colours, locations: [0, 1]) else { return }
+        let centre = CGPoint(x: w / 2, y: h * 0.55)
+        context.drawRadialGradient(glow, startCenter: centre, startRadius: 0, endCenter: centre, endRadius: max(w, h) * 0.6, options: [])
+    }
+
+    /// A labelled plate in the bottom-left corner, outside every region the readers look at.
+    func simulationTag() {
+        let plate = rect(x: 0.012, top: 0.94, width: 0.21, height: 0.04)
+        context.setFillColor(gray: 1, alpha: 0.08)
+        context.addPath(CGPath(roundedRect: plate, cornerWidth: plate.height / 2, cornerHeight: plate.height / 2, transform: nil))
+        context.fillPath()
+        text("SIMULATION \u{00B7} not the game", x: 0.012, top: 0.949, width: 0.21, height: 0.03, size: 0.016, gray: 0.82, centred: true)
     }
 
     func panel(x: CGFloat, top: CGFloat, width: CGFloat, height: CGFloat) {

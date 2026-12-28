@@ -108,6 +108,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.options = options
     }
 
+    /// Opening the app again while it runs shows its window: there is no Dock icon to click instead.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        window?.show()
+        return false
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         if options.diagnostics {
             // Reads the log file the running app writes; opens no window and asks for nothing.
@@ -216,7 +222,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             fail("Mayhem: the rehearsal could not start: \(error)")
         }
 
-        let stage = Stage(scene: .combat)
+        // The rehearsal keeps the noisy backdrop: it is the harder picture to read.
+        let stage = Stage(scene: .combat, backdrop: .busy)
         guard stage.fitting(Stage.defaultSize) != nil else {
             fail("Mayhem: the rehearsal needs a screen of at least 1280x720 points.")
         }
@@ -230,7 +237,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let model = AppModel(store: store, log: log, icons: IconCache(store: nil), feed: feed)
         let overlay = OverlayController(model: model)
         // The mock League client: hidden until the script opens a lobby. Tiers stay offline: every row is Unranked.
-        let lobbyStage = LobbyStage(scene: .clientPage(names: []), realCapture: realCapture)
+        let lobbyStage = LobbyStage(scene: .clientPage(names: []), realCapture: realCapture, backdrop: .stress)
         lobbyStage.window.orderOut(nil)
         let lobby = LobbyWatcher(model: model, tiers: NoTiers(), source: lobbyStage, defaults: UserDefaults(suiteName: "app.mayhem.overlay.rehearsal") ?? .standard)
         lobby.enabled = true

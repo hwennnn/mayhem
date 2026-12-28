@@ -47,10 +47,15 @@ final class LobbyStage: LobbySource {
     /// The script's stand-in for "the client is the frontmost app".
     var front = true
     private(set) var scene: MockLobby.Scene
+    private let backdrop: MockBackdrop
     private let view = NSImageView()
 
-    init(scene: MockLobby.Scene, realCapture: Bool = false, offscreen: Bool = false, size: CGSize = CGSize(width: 1024, height: 576)) {
+    init(
+        scene: MockLobby.Scene, realCapture: Bool = false, offscreen: Bool = false,
+        size: CGSize = CGSize(width: 1024, height: 576), backdrop: MockBackdrop = .calm
+    ) {
         self.scene = scene
+        self.backdrop = backdrop
         self.realCapture = realCapture
         self.offscreen = offscreen
         window = LobbyStagePanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -81,7 +86,7 @@ final class LobbyStage: LobbySource {
     private func redraw() {
         let size = window.frame.size
         view.frame = CGRect(origin: .zero, size: size)
-        view.image = NSImage(cgImage: MockLobby.render(scene, size: size, scale: window.backingScaleFactor), size: size)
+        view.image = NSImage(cgImage: MockLobby.render(scene, size: size, scale: window.backingScaleFactor, backdrop: backdrop), size: size)
         window.displayIfNeeded()
     }
 
@@ -105,7 +110,7 @@ final class LobbyStage: LobbySource {
             if case let .frame(frame) = await ScreenCapture.capture(place) { return frame.image }
             return nil
         }
-        return MockLobby.render(scene, size: window.frame.size, scale: ScreenGeometry.captureScale(window: window.frame.size))
+        return MockLobby.render(scene, size: window.frame.size, scale: ScreenGeometry.captureScale(window: window.frame.size), backdrop: backdrop)
     }
 }
 
@@ -150,6 +155,7 @@ final class LobbyWatcher: ObservableObject {
     private let tiers: TierSource
     private let liveSource: LobbySource
     private let defaults: UserDefaults
+    private let read: Read
     private var source: LobbySource
     private var stage: LobbyStage?
     private var tracker = LobbyTracker()
@@ -158,8 +164,15 @@ final class LobbyWatcher: ObservableObject {
     private var subscription: AnyCancellable?
     private var observer: NSObjectProtocol?
 
-    init(model: AppModel, tiers: TierSource, source: LobbySource? = nil, defaults: UserDefaults = .standard) {
+    /// Turns a picture of the client into champion names. On-device text recognition unless a test supplies its own.
+    typealias Read = (CGImage, ContentStore) async -> ChampSelectReading?
+
+    init(
+        model: AppModel, tiers: TierSource, source: LobbySource? = nil, defaults: UserDefaults = .standard,
+        read: @escaping Read = ChampSelectReader.read
+    ) {
         self.model = model
+        self.read = read
         self.tiers = tiers
         self.defaults = defaults
         liveSource = source ?? LiveLobbySource()
@@ -236,7 +249,7 @@ final class LobbyWatcher: ObservableObject {
         let image = await source.capture(place)
         let reading: ChampSelectReading?
         if let image {
-            reading = await ChampSelectReader.read(image, store: model.store)
+            reading = await read(image, model.store)
         } else {
             reading = nil
         }
@@ -302,7 +315,7 @@ final class LobbyPanelController {
             return
         }
         let screen: CGRect = NSScreen.screens.first { $0.frame.intersects(shown.clientFrame) }?.visibleFrame ?? shown.clientFrame
-        let frame = LobbyLayout.appKitFrame(window: shown.clientFrame, screen: screen, rows: shown.content.rows.count, more: shown.content.more > 0)
+        let frame = LobbyLayout.appKitFrame(window: shown.clientFrame, screen: screen, rows: shown.content.rows.count, more: shown.content.more > 0, roles: shown.content.roleHeight)
         panel.setFrame(frame, display: false)
         linkPanel.setFrame(LobbyLayout.linkFrame(panel: frame), display: false)
         let level = OverlayPanel.level(aboveWindowLayer: shown.clientLayer)
@@ -328,7 +341,10 @@ final class LinkPanel: NSPanel {
     init() {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         isOpaque = false
-        backgroundColor = .clear
+        // A window with nothing drawn lets clicks fall through to whatever is underneath. The faint
+        // backing and the explicit flag make this one take them.
+        backgroundColor = NSColor.white.withAlphaComponent(0.02)
+        ignoresMouseEvents = false
         hasShadow = false
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         hidesOnDeactivate = false

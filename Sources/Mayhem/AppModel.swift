@@ -125,7 +125,7 @@ final class AppModel: ObservableObject {
     var demoStage: Stage? { stage }
 
     /// What the demo picker is drawn over, to check the notes on light and dark scenes.
-    var demoBackdrop = Stage.Backdrop.busy {
+    var demoBackdrop = Stage.Backdrop.calm {
         didSet { stage?.backdrop = demoBackdrop }
     }
 

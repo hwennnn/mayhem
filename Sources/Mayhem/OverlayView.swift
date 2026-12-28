@@ -147,13 +147,16 @@ private struct BuildColumn: View {
                     Text(champion.name)
                         .font(.system(size: metrics.leadSize, weight: .semibold))
                         .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     if let role = champion.role {
                         Text(role)
                             .font(.system(size: metrics.captionSize))
                             .foregroundStyle(.white.opacity(metrics.mutedOpacity))
+                            .lineLimit(BuildColumnLayout.roleMaxLines)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .lineLimit(1)
             }
 
             ForEach(builds, id: \.name) { build in
@@ -164,7 +167,7 @@ private struct BuildColumn: View {
                         + Text("  " + build.reason)
                         .font(.system(size: metrics.captionSize))
                         .foregroundColor(.white.opacity(metrics.mutedOpacity)))
-                        .lineLimit(2)
+                        .lineLimit(BuildColumnLayout.reasonMaxLines)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: metrics.iconGap) {
                         ForEach(Array(build.items.enumerated()), id: \.offset) { _, item in

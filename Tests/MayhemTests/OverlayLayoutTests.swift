@@ -115,6 +115,37 @@ final class OverlayLayoutTests: XCTestCase {
         }
     }
 
+    /// The champion's role and every build's "name  reason" line fit the build column without an ellipsis,
+    /// at the narrow 1024 window and at the usual widths, for every champion in the content.
+    func testRoleAndBuildReasonsAreNeverCutOffInTheBuildColumn() throws {
+        let store = try ContentStore.bundled()
+        let windows: [CGSize] = [CGSize(width: 1024, height: 576), CGSize(width: 1024, height: 768), CGSize(width: 1280, height: 720), CGSize(width: 1920, height: 1080)]
+        for window in windows {
+            let column: CGFloat = BuildColumnLayout.make(window: window, metrics: metrics).frame.width
+            var tallest: CGFloat = 0
+            for profile in store.champions where profile.hasProfile {
+                var height: CGFloat = 2 * metrics.buildPadding
+                if let role = ChampionRole.text(for: profile) {
+                    let lines: Int = BuildColumnLayout.roleLines(role, column: column, metrics: metrics)
+                    XCTAssertLessThanOrEqual(lines, BuildColumnLayout.roleMaxLines, "\(profile.name) role at \(Int(window.width)): \(role)")
+                    height += max(metrics.portraitSize, NotePlan.lineHeight(metrics.leadSize) + CGFloat(lines) * NotePlan.lineHeight(metrics.captionSize))
+                }
+                for path in profile.builds.prefix(NoteEngine.maxBuilds) {
+                    let build = OverlayContent.build(path, store: store)
+                    let lines: Int = BuildColumnLayout.reasonLines(build, column: column, metrics: metrics)
+                    XCTAssertLessThanOrEqual(lines, BuildColumnLayout.reasonMaxLines, "\(profile.name) \(build.name) at \(Int(window.width))")
+                    height += 8 + CGFloat(lines) * NotePlan.lineHeight(metrics.bodySize) + 4 + metrics.iconSize
+                }
+                tallest = max(tallest, height)
+            }
+            let room: CGFloat = BuildColumnLayout.make(window: window, metrics: metrics).frame.height
+            XCTAssertLessThanOrEqual(tallest, room, "the tallest build column fits under the band at \(Int(window.width))x\(Int(window.height))")
+        }
+        // The measurement is real: a role this long does wrap in the narrow column.
+        let narrow: CGFloat = BuildColumnLayout.make(window: windows[0], metrics: metrics).frame.width
+        XCTAssertGreaterThan(BuildColumnLayout.roleLines("Marksman, swinging skirmisher", column: narrow, metrics: metrics), 1)
+    }
+
     func testIconRowsFitInsideTheBuildColumn() {
         for size in sizes {
             let width = BuildColumnLayout.make(window: size).frame.width

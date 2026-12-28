@@ -138,8 +138,8 @@ public enum MockLobby {
         case clientPage(names: [String])
     }
 
-    public static func render(_ scene: Scene, size: CGSize, scale: CGFloat = 1) -> CGImage {
-        MockCanvas.draw(size: size, scale: scale) { canvas in
+    public static func render(_ scene: Scene, size: CGSize, scale: CGFloat = 1, backdrop: MockBackdrop = .stress) -> CGImage {
+        MockCanvas.draw(size: size, scale: scale, backdrop: backdrop) { canvas in
             switch scene {
             case let .lobby(team, bench):
                 canvas.lobby(team: team, bench: bench)

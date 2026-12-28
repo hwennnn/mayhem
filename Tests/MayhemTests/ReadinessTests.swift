@@ -16,7 +16,7 @@ final class ReadinessTests: XCTestCase {
 
     func testContentRow() {
         XCTAssertEqual(item(.content, ReadinessInput(content: content)).state, .ok)
-        XCTAssertEqual(item(.content, ReadinessInput(content: content)).detail, "Patch 16.24: 288 augments, 8 champions with notes.")
+        XCTAssertEqual(item(.content, ReadinessInput(content: content)).detail, "Patch 26.24: 288 augments, 8 champions with notes.")
         XCTAssertEqual(item(.content, ReadinessInput()).state, .failed)
         var broken = content
         broken.problems = 2
@@ -87,7 +87,7 @@ final class ReadinessTests: XCTestCase {
         let text = Readiness.text(Readiness.items(ReadinessInput(content: content, permission: .missing)))
         let lines = text.split(separator: "\n")
         XCTAssertEqual(lines.count, 6)
-        XCTAssertEqual(lines[0], "[ok] Notes: Patch 16.24: 288 augments, 8 champions with notes.")
+        XCTAssertEqual(lines[0], "[ok] Notes: Patch 26.24: 288 augments, 8 champions with notes.")
         XCTAssertTrue(lines[1].hasPrefix("[FAILED] Screen Recording: Not granted."))
         XCTAssertEqual(lines[2], "[waiting] League: Waiting for League.")
         XCTAssertEqual(lines[4], "[not run] Card reader self-test: Not run yet.")

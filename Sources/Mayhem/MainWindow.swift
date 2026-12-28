@@ -172,7 +172,7 @@ private struct PlayView: View {
     }
 
     private var credits: String {
-        "Notes for patch \(model.store.patch). Icons from Riot Data Dragon. Champion tiers from AramMeta."
+        "Notes for patch \(PatchName.display(model.store.patch)). Icons from Riot Data Dragon. Champion tiers from AramMeta."
     }
 
     private func run(_ action: PlayStatus.Action) {
@@ -336,7 +336,7 @@ private struct SetupView: View {
     @ObservedObject var checker: ReadinessChecker
     var lobby: LobbyWatcher?
     @State private var copied = false
-    @State private var backdrop = Stage.Backdrop.busy
+    @State private var backdrop = Stage.Backdrop.calm
 
     var body: some View {
         ScrollView {

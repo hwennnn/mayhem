@@ -139,7 +139,7 @@ enum Readiness {
         guard let content else {
             return ReadinessItem(kind: .content, title: "Notes", detail: "Could not be loaded.", state: .failed)
         }
-        let counts = "Patch \(content.patch): \(content.augments) augments, \(content.champions) champions with notes."
+        let counts = "Patch \(PatchName.display(content.patch)): \(content.augments) augments, \(content.champions) champions with notes."
         if content.problems > 0 {
             return ReadinessItem(kind: .content, title: "Notes", detail: "\(counts) \(content.problems) content problems.", state: .failed)
         }

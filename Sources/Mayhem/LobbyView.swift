@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import MayhemCore
 import SwiftUI
@@ -22,6 +23,15 @@ struct LobbyContent: Equatable {
     /// Shown instead of rows when nothing was read.
     let emptyLine: String?
 
+    /// Height the role lines add below their rows.
+    var roleHeight: CGFloat {
+        var height: CGFloat = 0
+        for row in rows {
+            if let role = row.role { height += LobbyLayout.roleHeight(role) }
+        }
+        return height
+    }
+
     static func make(championIDs: [String], current: String? = nil, store: ContentStore, tiers: TierSource, maxRows: Int = maxRows) -> LobbyContent {
         var seen = Set<String>()
         let known = championIDs.filter { seen.insert($0).inserted }.compactMap { id in store.champions.first { $0.id == id } }
@@ -40,7 +50,7 @@ struct LobbyContent: Equatable {
 
     /// Labels are only shown for our own patch; otherwise every champion is Unranked and the footer says why.
     static func footnote(tiersPatch: String?) -> String {
-        tiersPatch.map { "patch \($0) \u{00B7} sampled games" } ?? "tiers not loaded"
+tiersPatch.map { "patch \(PatchName.display($0)) \u{00B7} sampled games" } ?? "tiers not loaded"
     }
 }
 
@@ -54,16 +64,31 @@ struct LobbyLayout: Equatable {
     let frame: CGRect
     let outside: Bool
 
-    static func height(rows: Int, more: Bool) -> CGFloat {
+    /// The role sits on its own lines under the name, across the row, so it is never cut off beside the tier.
+    static let roleIndent: CGFloat = 32
+    static let roleLineHeight: CGFloat = 13
+    static let roleMaxLines = 2
+
+    static func roleLines(_ role: String, captionSize: CGFloat = OverlayMetrics.standard.captionSize) -> Int {
+        let text = NSAttributedString(string: role, attributes: [.font: NSFont.systemFont(ofSize: captionSize)])
+        let width: CGFloat = Self.width - 2 * inset - roleIndent - NotePlan.safety
+        return max(1, NotePlan.lines(text, width: width))
+    }
+
+    static func roleHeight(_ role: String) -> CGFloat {
+        CGFloat(min(roleLines(role), roleMaxLines)) * roleLineHeight + 2
+    }
+
+    static func height(rows: Int, more: Bool, roles: CGFloat = 0) -> CGFloat {
         let list: CGFloat = CGFloat(max(rows, 1)) * rowHeight
         let moreLine: CGFloat = more ? 20 : 0
         let footer: CGFloat = footerHeight
-        return list + moreLine + footer + 2 * inset
+        return list + roles + moreLine + footer + 2 * inset
     }
 
     /// `window` and `screen` share one coordinate space with a top-left origin.
-    static func make(window: CGRect, screen: CGRect, rows: Int, more: Bool) -> LobbyLayout {
-        let height = min(height(rows: rows, more: more), window.height - 2 * inset)
+    static func make(window: CGRect, screen: CGRect, rows: Int, more: Bool, roles: CGFloat = 0) -> LobbyLayout {
+        let height = min(height(rows: rows, more: more, roles: roles), window.height - 2 * inset)
         let outside = window.maxX + inset + width <= screen.maxX
         let x = outside ? window.maxX + inset : window.maxX - inset - width
         return LobbyLayout(frame: CGRect(x: x, y: window.minY + inset, width: width, height: height), outside: outside)
@@ -72,8 +97,8 @@ struct LobbyLayout: Equatable {
 
 extension LobbyLayout {
     /// The same placement in AppKit screen coordinates (origin bottom-left).
-    static func appKitFrame(window: CGRect, screen: CGRect, rows: Int, more: Bool) -> CGRect {
-        let wanted: CGFloat = height(rows: rows, more: more)
+    static func appKitFrame(window: CGRect, screen: CGRect, rows: Int, more: Bool, roles: CGFloat = 0) -> CGRect {
+        let wanted: CGFloat = height(rows: rows, more: more, roles: roles)
         let height: CGFloat = min(wanted, window.height - 2 * inset)
         let outside: Bool = window.maxX + inset + width <= screen.maxX
         let x: CGFloat = outside ? window.maxX + inset : window.maxX - inset - width
@@ -105,17 +130,11 @@ struct LobbyListView: View {
             ForEach(content.rows) { row in
                 HStack(spacing: 8) {
                     IconSquare(image: icons.image(.champion(row.id)), name: row.name, size: 24, corner: 12)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(row.name)
-                            .font(.system(size: metrics.leadSize, weight: row.role == nil ? .regular : .semibold))
-                            .foregroundStyle(.white)
-                        if let role = row.role {
-                            Text(role)
-                                .font(.system(size: metrics.captionSize))
-                                .foregroundStyle(.white.opacity(metrics.mutedOpacity))
-                        }
-                    }
-                    .lineLimit(1)
+                    Text(row.name)
+                        .font(.system(size: metrics.leadSize, weight: row.role == nil ? .regular : .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
                     Text(TierBadge.text(row.tier))
                         .font(.system(size: metrics.captionSize, weight: TierBadge.emphasis(row.tier) == .strong ? .semibold : .regular))
@@ -125,6 +144,15 @@ struct LobbyListView: View {
                 }
                 .frame(height: LobbyLayout.rowHeight)
                 .accessibilityElement(children: .combine)
+                if let role = row.role {
+                    Text(role)
+                        .font(.system(size: metrics.captionSize))
+                        .foregroundStyle(.white.opacity(metrics.mutedOpacity))
+                        .lineLimit(LobbyLayout.roleMaxLines)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, LobbyLayout.roleIndent)
+                        .frame(height: LobbyLayout.roleHeight(role), alignment: .topLeading)
+                }
             }
             if content.more > 0 {
                 Text("+\(content.more) more")

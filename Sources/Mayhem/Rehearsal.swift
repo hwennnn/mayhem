@@ -586,9 +586,10 @@ final class Rehearsal {
 
     /// Readings whose picture was taken after the stage changed, that the overlay may still lag behind.
     /// Core keeps each column on its own: a changed card is committed after `StableCards.confirmations`
-    /// matching readings and a card that reads as empty is kept for `StableCards.emptyReadingsKept` more.
+    /// matching readings. A card whose title vanished gets no extra allowance: its pixels changed,
+    /// so its note must go with the first reading.
     private var staleAllowance: Int {
-        truth == nil ? SessionTracker.negativesToHide : max(StableCards.confirmations, StableCards.emptyReadingsKept + 1)
+        truth == nil ? SessionTracker.negativesToHide : StableCards.confirmations
     }
 
     /// Every shown column is the card on the stage, or still the card from before while the allowance lasts.

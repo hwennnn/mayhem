@@ -12,9 +12,12 @@ final class Stage {
     )
     nonisolated static let defaultSize = CGSize(width: 1280, height: 720)
 
-    /// What the mock is shown over: as drawn (dark and busy), dimmed, or inverted to a light scene.
+    /// What the mock is shown over. `calm` is what people see in demo mode. The others are for checking
+    /// the notes: `busy` is the noisy stress field the reader tests use, `dark` dims it and `light` inverts it.
     enum Backdrop: String, CaseIterable {
-        case busy, dark, light
+        case calm, busy, dark, light
+
+        var mock: MockBackdrop { self == .calm ? .calm : .stress }
     }
 
     let window: NSWindow
@@ -28,7 +31,7 @@ final class Stage {
     private let view = NSImageView()
 
     /// `offscreen` builds the window without showing it; the screenshot flag and self-test use that.
-    init(scene: MockPicker.Scene = .picker(names: Stage.demoNames), offscreen: Bool = false, backdrop: Backdrop = .busy) {
+    init(scene: MockPicker.Scene = .picker(names: Stage.demoNames), offscreen: Bool = false, backdrop: Backdrop = .calm) {
         self.scene = scene
         self.offscreen = offscreen
         self.backdrop = backdrop
@@ -91,7 +94,7 @@ final class Stage {
     func render() -> CapturedFrame {
         let size = window.frame.size
         let scale = ScreenGeometry.captureScale(window: size)
-        let image = MockPicker.render(scene, size: size, scale: scale)
+        let image = MockPicker.render(scene, size: size, scale: scale, backdrop: backdrop.mock)
         return CapturedFrame(image: image, info: CaptureInfo(
             windowSize: size, pixelWidth: image.width, pixelHeight: image.height, scale: Double(scale), real: false
         ))
@@ -100,7 +103,7 @@ final class Stage {
     private func redraw() {
         let size = window.frame.size
         view.frame = CGRect(origin: .zero, size: size)
-        let image = Self.apply(backdrop, to: MockPicker.render(scene, size: size, scale: window.backingScaleFactor))
+        let image = Self.apply(backdrop, to: MockPicker.render(scene, size: size, scale: window.backingScaleFactor, backdrop: backdrop.mock))
         view.image = NSImage(cgImage: image, size: size)
         window.displayIfNeeded()
     }
@@ -109,7 +112,7 @@ final class Stage {
         let input = CIImage(cgImage: image)
         let output: CIImage
         switch backdrop {
-        case .busy:
+        case .calm, .busy:
             return image
         case .light:
             output = input.applyingFilter("CIColorInvert")

@@ -113,6 +113,28 @@ struct BuildColumnLayout: Equatable {
         ))
     }
 
+    /// Lines the role under the champion's name and a build's "name  reason" line may take, so neither is cut off.
+    static let roleMaxLines = 3
+    static let reasonMaxLines = 4
+
+    /// Width left for the role beside the portrait.
+    static func roleWidth(column: CGFloat, metrics: OverlayMetrics = .standard) -> CGFloat {
+        column - 2 * metrics.buildPadding - metrics.portraitSize - 8
+    }
+
+    static func roleLines(_ role: String, column: CGFloat, metrics: OverlayMetrics = .standard) -> Int {
+        let text = NSAttributedString(string: role, attributes: [.font: NSFont.systemFont(ofSize: metrics.captionSize)])
+        return NotePlan.lines(text, width: roleWidth(column: column, metrics: metrics) - NotePlan.safety)
+    }
+
+    static func reasonLines(_ build: OverlayContent.Build, column: CGFloat, metrics: OverlayMetrics = .standard) -> Int {
+        let text = NSMutableAttributedString(
+            string: build.name, attributes: [.font: NSFont.systemFont(ofSize: metrics.bodySize, weight: .semibold)]
+        )
+        text.append(NSAttributedString(string: "  " + build.reason, attributes: [.font: NSFont.systemFont(ofSize: metrics.captionSize)]))
+        return NotePlan.lines(text, width: column - 2 * metrics.buildPadding - NotePlan.safety)
+    }
+
     /// How many item icons fit on one row.
     static func iconsPerRow(width: CGFloat, metrics: OverlayMetrics = .standard) -> Int {
         let inner: CGFloat = width - 2 * metrics.buildPadding

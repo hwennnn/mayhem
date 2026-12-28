@@ -204,7 +204,7 @@ final class LobbyTests: XCTestCase {
         XCTAssertEqual(content.rows.count, LobbyContent.maxRows)
         XCTAssertEqual(content.more, 5)
         XCTAssertEqual(content.rows.map(\.tier), ids.prefix(10).map { tiers.label(for: $0) })
-        XCTAssertEqual(content.footnote, "patch \(store.patch) \u{00B7} sampled games")
+        XCTAssertEqual(content.footnote, "patch \(PatchName.display(store.patch)) \u{00B7} sampled games")
     }
 
     func testEmptyBenchSaysSo() {

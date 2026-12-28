@@ -22,7 +22,7 @@ struct OverlayFixture: Equatable {
     var names: [String]
     var champion: String
     var unreadSlot: Int?
-    var backdrop = Stage.Backdrop.busy
+    var backdrop = Stage.Backdrop.calm
     var offline = false
 
     static func make(_ view: ScreenshotView, store: ContentStore) -> OverlayFixture? {
@@ -166,9 +166,9 @@ enum Screenshots {
         let content = LobbyContent.make(championIDs: fixture.team + fixture.bench, current: fixture.team.first, store: store, tiers: tiers)
         await icons.settle(content.rows.map { .champion($0.id) })
         func names(_ ids: [String]) -> [String] { ids.compactMap { id in store.champions.first { $0.id == id }?.name } }
-        let mock = MockLobby.render(.lobby(team: names(fixture.team), bench: names(fixture.bench)), size: size, scale: 2)
+        let mock = MockLobby.render(.lobby(team: names(fixture.team), bench: names(fixture.bench)), size: size, scale: 2, backdrop: .calm)
         let window = CGRect(origin: .zero, size: size)
-        let place = LobbyLayout.make(window: window, screen: window, rows: content.rows.count, more: content.more > 0)
+        let place = LobbyLayout.make(window: window, screen: window, rows: content.rows.count, more: content.more > 0, roles: content.roleHeight)
         let view = ZStack(alignment: .topLeading) {
             Image(decorative: mock, scale: 2)
             LobbyListView(content: content, icons: icons)
