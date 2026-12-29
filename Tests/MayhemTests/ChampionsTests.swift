@@ -247,6 +247,24 @@ final class LobbyTests: XCTestCase {
         XCTAssertLessThanOrEqual(short.frame.height, 200)
     }
 
+    /// The README picture must not carry published tier data or credit a source for made-up labels.
+    func testSampleListForPublicPicturesIsMadeUpAndSaysSo() throws {
+        let fixture = try XCTUnwrap(LobbyFixture.make(.champSelect, store: store))
+        let ids = fixture.team + fixture.bench
+        let content = LobbyContent.sample(championIDs: ids, current: fixture.team.first, store: store)
+        XCTAssertEqual(content, LobbyContent.sample(championIDs: ids, current: fixture.team.first, store: store))
+        XCTAssertEqual(content.rows.count, ids.count)
+        XCTAssertFalse(content.rows.contains { $0.tier == .unranked })
+        XCTAssertGreaterThan(Set(content.rows.map(\.tier)).count, 2, "a picture of one tier explains nothing")
+        XCTAssertEqual(content.credit, "Sample tiers")
+        XCTAssertEqual(content.footnote, "made up for this picture")
+        XCTAssertFalse((content.credit + content.footnote).contains("AramMeta"))
+        let real = LobbyContent.make(championIDs: ids, store: store, tiers: NoTiers())
+        XCTAssertEqual(real.credit, ChampionTiers.attribution, "the app itself always credits its source")
+        XCTAssertEqual(PictureTiers().label(for: "Ahri"), PictureTiers().label(for: "Ahri"))
+        XCTAssertNil(PictureTiers().patch)
+    }
+
     func testLobbyFixtures() throws {
         let plain = try XCTUnwrap(LobbyFixture.make(.champSelect, store: store))
         XCTAssertEqual(plain.team.first, "Ahri")
