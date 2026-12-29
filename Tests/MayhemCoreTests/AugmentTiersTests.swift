@@ -69,6 +69,34 @@ final class AugmentTiersTests: XCTestCase {
         XCTAssertEqual(offline.grades(championKey: 59).count, 40)
     }
 
+    func testFailedPathUpgradePreservesCurrentPatchLettersAndCanRetry() async throws {
+        let folder = directory()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let clock = Clock()
+        let rating = AugmentRating(grade: .a, order: 2)
+        let old = AugmentTiers.GradeCache(patch: "16.24", fetchedAt: clock.now,
+                                          grades: ["Aug0": rating], paths: nil)
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        try encoder.encode(old).write(to: folder.appendingPathComponent("augments-59.json"))
+        clock.advance(AugmentTiers.retryInterval + 1)
+        let counter = Counter()
+        let tiers = AugmentTiers(patch: "16.24", augments: ours, directory: folder, loader: { url in
+            await counter.add(url)
+            throw URLError(.timedOut)
+        }, now: { clock.now })
+        await tiers.refresh(championKey: 59)
+        XCTAssertEqual(tiers.grades(championKey: 59)["Aug0"], rating)
+        await tiers.refresh(championKey: 59)
+        clock.advance(AugmentTiers.retryInterval + 1)
+        await tiers.refresh(championKey: 59)
+        let requests = await counter.urls
+        XCTAssertEqual(requests.count, 2)
+        let offline = AugmentTiers(patch: "16.24", augments: ours, directory: folder)
+        XCTAssertEqual(offline.grades(championKey: 59)["Aug0"], rating)
+    }
+
     func testOneRequestPerChampionAndAFailedTryWaits() async throws {
         let counter = Counter()
         let list = listPayload()
@@ -164,7 +192,16 @@ final class ItemPathTests: XCTestCase {
         XCTAssertEqual(AugmentTiers.paths(in: Data("{}".utf8), items: lut), [])
     }
 
-    /// The case from the first real game: an Infinity Edge in hand, and the build column kept showing other paths.
+    func testCompletedRowsDoNotCrowdOutAlternativesOrDoubleCountAliases() {
+        let paths = [
+            ItemPath(name: "Done", core: ["Boots", "Hubris"], options: []),
+            ItemPath(name: "Crit", core: ["The Collector"], options: ["Collector", "Infinity Edge", "Infinity Edge"]),
+        ]
+        let next = ItemPath.next(paths, owned: ["Boots", "Hubris", "Collector"], limit: 1)
+        XCTAssertEqual(next.first?.items, ["Infinity Edge"])
+        XCTAssertEqual(next.first?.reason, "You own 1. Buy next:")
+    }
+
     func testThePathThePlayerHasBoughtIntoComesFirstAndListsWhatIsMissing() {
         let paths = AugmentTiers.paths(in: payload(), items: lut)
         let fresh = ItemPath.next(paths, owned: [], limit: 3)
@@ -180,5 +217,58 @@ final class ItemPathTests: XCTestCase {
         let crit = ItemPath.next(paths, owned: ["Infinity Edge", "the collector"], limit: 1)
         XCTAssertEqual(crit.map(\.items), [["Hubris", "Axiom Arc"]])
         XCTAssertEqual(ItemPath.next(paths, owned: ["Heartsteel", "Warmog's Armor", "Spirit Visage"], limit: 3).map(\.name), ["Lethality / Crit"], "a finished path is not shown")
+    }
+
+}
+
+extension AugmentTiersTests {
+    func testRejectsWrongPatchAndWrongChampionDetail() async throws {
+        let list = listPayload()
+        for overrides in [["patch_prefix": "16.23"], ["championId": "103"]] {
+            var object = try XCTUnwrap(JSONSerialization.jsonObject(with: poolPayload()) as? [String: Any])
+            for (key, value) in overrides { object[key] = value }
+            let detail = try JSONSerialization.data(withJSONObject: object)
+            let folder = directory()
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let tiers = AugmentTiers(patch: "16.24", augments: ours, directory: folder, loader: { url in
+                let data = url == ChampionTiers.source ? list : detail
+                return (data, HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+            })
+            await tiers.refresh(championKey: 59)
+            XCTAssertTrue(tiers.grades(championKey: 59).isEmpty)
+        }
+    }
+
+    func testFractionalOrDuplicateIdentityCannotOverwriteAnotherGrade() throws {
+        let names = try XCTUnwrap(AugmentTiers.names(in: listPayload(), patch: "16.24"))
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: poolPayload()) as? [String: Any])
+        for replacement in [1000.5, 1000.0] {
+            var rows = try XCTUnwrap(root["poolAugments"] as? [[String: Any]])
+            rows[39]["id"] = replacement
+            let data = try JSONSerialization.data(withJSONObject: ["poolAugments": rows])
+            XCTAssertNil(AugmentTiers.grades(in: data, names: names, ours: oursByName))
+        }
+    }
+
+    func testPublishedPairMinimumExcludesTinyRowsAndPreservesEligibleGrades() async throws {
+        let folder = directory()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var shared = try XCTUnwrap(JSONSerialization.jsonObject(with: listPayload()) as? [String: Any])
+        shared["min_games_per_pair"] = 15
+        let list = try JSONSerialization.data(withJSONObject: shared)
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: poolPayload()) as? [String: Any])
+        var rows = try XCTUnwrap(root["poolAugments"] as? [[String: Any]])
+        rows[39]["g"] = 1
+        rows[38]["g"] = 15
+        let detail = try JSONSerialization.data(withJSONObject: ["poolAugments": Array(rows.reversed())])
+        let tiers = AugmentTiers(patch: "16.24", augments: ours, directory: folder, loader: { url in
+            let data = url == ChampionTiers.source ? list : detail
+            return (data, HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        })
+        await tiers.refresh(championKey: 59)
+        let result = tiers.grades(championKey: 59)
+        XCTAssertNil(result["Aug39"])
+        XCTAssertEqual(result["Aug38"]?.grade, .b)
+        XCTAssertEqual(result.count, 39)
     }
 }

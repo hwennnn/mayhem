@@ -61,15 +61,18 @@ public struct ItemPath: Codable, Equatable, Sendable {
     /// The paths as build rows, the one the player has bought most into first, each listing what to buy next.
     public static func next(_ paths: [ItemPath], owned: [String], limit: Int) -> [BuildPath] {
         let have = Set(owned.map(ContentStore.itemKey))
-        let counted = paths.enumerated().map { index, path -> (index: Int, owned: Int, path: ItemPath) in
-            (index, (path.core + path.options).filter { have.contains(ContentStore.itemKey($0)) }.count, path)
+        let counted = paths.enumerated().compactMap { index, path -> (index: Int, owned: Int, build: BuildPath)? in
+            var seen = Set<String>()
+            let unique = (path.core + path.options).filter { seen.insert(ContentStore.itemKey($0)).inserted }
+            let missing = unique.filter { !have.contains(ContentStore.itemKey($0)) }
+            guard !missing.isEmpty else { return nil }
+            let count = unique.count - missing.count
+            let reason = count > 0 ? "You own \(count). Buy next:" : "Common on this champion."
+            let items = Array(missing.prefix(shownItems))
+            return (index, count, BuildPath(name: path.name, when: reason, items: items, reason: reason))
         }
-        return counted.sorted { $0.owned != $1.owned ? $0.owned > $1.owned : $0.index < $1.index }.prefix(limit).compactMap { entry in
-            let items = Array((entry.path.core + entry.path.options).filter { !have.contains(ContentStore.itemKey($0)) }.prefix(shownItems))
-            guard !items.isEmpty else { return nil }
-            let reason = entry.owned > 0 ? "You own \(entry.owned). Buy next:" : "Common on this champion."
-            return BuildPath(name: entry.path.name, when: reason, items: items, reason: reason)
-        }
+        return counted.sorted { $0.owned != $1.owned ? $0.owned > $1.owned : $0.index < $1.index }
+            .prefix(limit).map(\.build)
     }
 }
 
@@ -95,6 +98,8 @@ public final class AugmentTiers: @unchecked Sendable {
         /// A letter for each of our augments across every champion, for cards the champion's own data lacks.
         /// Nil in a cache written before these existed.
         var overall: [String: AugmentRating]?
+        /// Provider-wide eligibility rule, when the list supplies one. No per-card counts are cached.
+        var minimumGames: Int?
     }
 
     struct GradeCache: Codable, Equatable {
@@ -168,19 +173,38 @@ public final class AugmentTiers: @unchecked Sendable {
     }
 
     /// Fetches this champion's grades unless this patch already has them or a failed try is recent.
-    public func refresh(championKey key: Int) async {
+    public func refresh(championKey key: Int, onOverall: (@Sendable ([String: AugmentRating]) async -> Void)? = nil) async {
         guard begin(key) else { return }
         var grades: [String: AugmentRating] = [:]
         var paths: [ItemPath] = []
-        if let names = await augmentNames(),
-           let (data, response) = try? await loader(Self.championSource(key: key)),
-           (response as? HTTPURLResponse)?.statusCode == 200 {
-            grades = Self.grades(in: data, names: names.names, ours: ours) ?? [:]
-            paths = Self.paths(in: data, items: names.items ?? [:])
+        if let names = await augmentNames() {
+            if let overall = names.overall { await onOverall?(overall) }
+            let url = Self.championSource(key: key)
+            if let (data, response) = try? await loader(url), response.url == url,
+               (response as? HTTPURLResponse)?.statusCode == 200,
+               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               Self.matches(root, patch: patch, championKey: key) {
+                grades = Self.grades(in: data, names: names.names, ours: ours, minimumGames: names.minimumGames) ?? [:]
+                paths = Self.paths(in: data, items: names.items ?? [:])
+            }
         }
-        let fresh = GradeCache(patch: patch, fetchedAt: now(), grades: grades, paths: paths)
+        // An older cache can have letters without paths. A failed upgrade must not erase them,
+        // or mark the missing paths as successfully loaded for the rest of the patch.
+        let previous = self.grades(championKey: key)
+        let preserve = grades.isEmpty && !previous.isEmpty
+        let fresh = GradeCache(patch: patch, fetchedAt: now(), grades: preserve ? previous : grades,
+                               paths: preserve && paths.isEmpty ? nil : paths)
         end(key, fresh)
         Self.write(fresh, to: file(key))
+    }
+
+    // Current detail files omit these fields. Never accept an explicit mismatch.
+    private static func matches(_ root: [String: Any], patch: String, championKey: Int) -> Bool {
+        if let supplied = root["patch_prefix"], supplied as? String != patch { return false }
+        if let supplied = root["championId"] {
+            return supplied as? Int == championKey || supplied as? String == String(championKey)
+        }
+        return true
     }
 
     private func augmentNames() async -> NameCache? {
@@ -189,7 +213,9 @@ public final class AugmentTiers: @unchecked Sendable {
               (response as? HTTPURLResponse)?.statusCode == 200,
               let augments = Self.names(in: data, patch: patch)
         else { return nil }
-        let fetched = NameCache(patch: patch, names: augments, items: Self.itemNames(in: data), overall: Self.overall(in: data, ours: ours))
+        let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let fetched = NameCache(patch: patch, names: augments, items: Self.itemNames(in: data),
+                                overall: Self.overall(in: data, ours: ours), minimumGames: root?["min_games_per_pair"] as? Int)
         _ = knownNames(fetched)
         Self.write(fetched, to: directory.appendingPathComponent("augment-names.json"))
         return fetched
@@ -266,18 +292,20 @@ public final class AugmentTiers: @unchecked Sendable {
     }
 
     /// One champion's pool turned into letters. Nil when the payload does not look like a pool.
-    static func grades(in payload: Data, names: [String: String], ours: [String: [String]]) -> [String: AugmentRating]? {
+    static func grades(in payload: Data, names: [String: String], ours: [String: [String]], minimumGames: Int? = nil) -> [String: AugmentRating]? {
         guard let root = try? JSONSerialization.jsonObject(with: payload) as? [String: Any],
               let pool = root["poolAugments"] as? [[String: Any]], pool.count >= minimumPool
         else { return nil }
         var rows: [(number: Int, games: Double, rate: Double)] = []
+        var seen = Set<Int>()
         for entry in pool {
-            guard let number = (entry["id"] as? NSNumber)?.intValue,
-                  let games = (entry["g"] as? NSNumber)?.doubleValue, games > 0,
-                  let rate = (entry["wr"] as? NSNumber)?.doubleValue, plausibleRates.contains(rate)
-            else { return nil }
-            rows.append((number, games, rate))
+            guard let number = entry["id"] as? Int, number > 0, seen.insert(number).inserted,
+                  let games = entry["g"] as? Int, games > 0 else { return nil }
+            if let minimumGames, games < minimumGames { continue }
+            guard let rate = (entry["wr"] as? NSNumber)?.doubleValue, plausibleRates.contains(rate) else { return nil }
+            rows.append((number, Double(games), rate))
         }
+        guard rows.count >= minimumPool else { return nil }
         let total: Double = rows.reduce(0) { $0 + $1.games }
         let average: Double = rows.reduce(0) { $0 + $1.rate * $1.games } / total
         var scored: [(number: Int, lift: Double)] = rows.map { row in

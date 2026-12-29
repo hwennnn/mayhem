@@ -46,7 +46,7 @@ Good to know on a new Mac:
 
 | Where | What |
 | --- | --- |
-| A badge above each card | A letter from S to D for your champion, the grade in words, and at most one line on how the card fits your kit. The highest placed card has a gold edge |
+| A badge above each card | A letter from S to D for your champion, the grade in words, and at most one line on how the card fits your kit. A gold edge marks the highest placed card when all cards can be compared |
 | Left column | Your champion and up to three item sets with icons. The set you have bought most into comes first and lists what you still lack |
 | Beside the item shop | The same item column, while the shop is open |
 | Champion select | Portrait, name and tier for your team and the bench, strongest first |
@@ -75,7 +75,7 @@ Badges stay in screen order, one per card. A fit line is marked as a synergy, a 
 | Analytics, accounts | None |
 | Files written | A diagnostics log in `~/Library/Logs/Mayhem` and a cache in `~/Library/Caches/app.mayhem.overlay`. Both are safe to delete |
 
-**Copy Diagnostics** (menu and window) copies a short report: states, sizes and timings. It holds no pictures, no text read from the screen, no player or champion names and no file paths.
+**Copy Diagnostics** (menu and window) copies a short report: states, sizes and timings. For a changed offer, the suggestion line gives the time from capture start to panel update and counts cards with champion, overall or missing grades. This time excludes the wait for the next capture and any earlier missed reads. Diagnostics hold no pictures, no text read from the screen, no player or champion names and no file paths.
 
 ### Field trace, for a first game on a new Mac
 
@@ -107,19 +107,21 @@ Tier labels come from a sample of games and can be wrong for rarely played champ
 
 In champion select the list is ordered strongest first, and it includes the bench: the client shows benched champions as pictures only, so Mayhem matches each picture against the champion icons it already shows. When you open the item shop, the same item column appears beside it. In a game, the build column shows the item sets players build on your champion, the one you have bought most into first, each listing what you still lack; until that data is fetched it shows the written build notes.
 
-An augment's letter compares it with the champion's own average across all augments, and counts for less when few games back it: S and A are clearly above, B is about average, C and D are clearly below. A card with too few games on that champion gets the augment's letter across all champions instead, and says "overall"; with no data at all it shows a dash and "No data yet". Letters appear a moment after the first game on a champion starts, once that champion's data has been fetched.
+An augment's letter compares it with the champion's own average across all augments, and counts for less when few games back it: S and A are clearly above, B is about average, C and D are clearly below. Small samples pull a letter toward B. Only when a champion grade is absent does the card use the letter across all champions, marked "overall". With neither source it shows a dash and "No data yet". Cached letters appear with the notes. Overall letters can appear first while champion data loads. The gold edge waits for a complete comparison. It stays off if a card is unread or unrated, the champion is unknown, or the highest letter is tied across champion and overall data. Positions from different lists cannot break that tie.
+
+Letters describe the champion across games. Items affect which build rows come first and which purchases remain. The letter and fit line do not adapt to your purchases, role, earlier picks or the stage of the match. When the Live Client gives an ambiguous player name, Mayhem leaves the champion and inventory unknown until it can match you.
 
 ## What is real, and what is not
 
 | Checked how | What |
 | --- | --- |
 | **Real, on this Mac** | The app builds from a clean checkout. Screen capture of a single window through ScreenCaptureKit. On-device text reading. The overlay window: position, click-through, no focus taken. CPU and memory while idle |
-| **Real games, one Mac, one patch** | Three- and four-card offers are read, rerolls followed, and a pick is read in well under a second. The Live Client answers in this mode (it names the mode `KIWI`). Champion select is found with its two-line heading |
+| **Real games, one Mac, one patch** | Earlier builds read three- and four-card offers and followed rerolls. Those timings excluded the wait for a scan. The Live Client answers in this mode (it names the mode `KIWI`). Champion select is found with its two-line heading |
 | **Built from real traces, not yet seen working live** | The item column beside the shop. Naming the bench from its pictures (checked against one real lobby screenshot) |
 | **Mocked** | The pictures in this file. The rehearsal's picker, Live Client server and champion select |
 | **Unknown** | Other screen sizes and aspect ratios in a real game, other client languages, and whether the measured positions hold after a patch changes the picker |
 
-`make rehearse` plays a whole scripted match against the mocks: game start, offers, a single-card reroll, an unreadable card, picking, combat, the game losing connection, a second game, and several window sizes. It checks at every step that the notes match the cards and writes `build/rehearsal.json`.
+`make rehearse` plays a whole scripted match against the mocks: game start, offers, a single-card reroll, an unreadable card, picking, combat, the game losing connection, a second game, and several window sizes. It checks at every step that the notes match the cards and writes `build/rehearsal.json`. The report includes median, p95 and worst times from a drawn scene change to the matching panel update. It covers three and four cards and single-card changes. Fixture runs have no tier downloads, so they cannot tell you when a first uncached letter will arrive.
 
 ## First match checklist
 

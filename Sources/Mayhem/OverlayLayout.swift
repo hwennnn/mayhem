@@ -395,8 +395,15 @@ struct OverlayContent: Equatable {
             return shown
         }
         guard slots.contains(where: { $0 != nil }) else { return nil }
-        if let best = best(of: slots.map { $0.flatMap { state.grades[$0.augmentID] ?? state.overallGrades[$0.augmentID] } }) {
-            slots[best]?.best = true
+        // Positions break ties only within one population. An unread or unrated card
+        // can outrank every visible letter, and a pending champion response can reverse them.
+        let ratings = slots.map { card in
+            card.flatMap { state.grades[$0.augmentID] ?? state.overallGrades[$0.augmentID] }
+        }
+        if !state.gradesPending, champion?.id != nil, let winner = best(of: ratings) {
+            let tied = slots.compactMap { $0 }.filter { $0.grade == ratings[winner]?.grade }
+            let own = tied.filter { state.grades[$0.augmentID] != nil }
+            if own.isEmpty || own.count == tied.count { slots[winner]?.best = true }
         }
         return OverlayContent(
             frame: frame,
@@ -440,10 +447,10 @@ struct OverlayContent: Equatable {
         return next.isEmpty ? Array(notes.builds.prefix(NoteEngine.maxBuilds)) : next
     }
 
-    /// The slot that stands highest among this champion's augments. Nil unless at least two cards have a letter.
+    /// The slot that stands highest among this champion's augments. Only a complete offer supports a winner.
     static func best(of ratings: [AugmentRating?]) -> Int? {
         let rated: [(slot: Int, rating: AugmentRating)] = ratings.enumerated().compactMap { slot, rating in rating.map { (slot, $0) } }
-        guard rated.count >= 2 else { return nil }
+        guard rated.count >= 2, rated.count == ratings.count else { return nil }
         // The letter decides; the position only separates two cards with the same letter.
         return rated.min { a, b in
             if a.rating.grade != b.rating.grade { return a.rating.grade > b.rating.grade }
