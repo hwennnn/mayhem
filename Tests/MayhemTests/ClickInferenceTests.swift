@@ -152,13 +152,11 @@ extension ClickInferenceTests {
         let source = StageSource(stage: stage, realCapture: false)
         let feed = Feed(poll: {
             let game = FakeGame.payload(champion: "Ahri", level: 7, mode: "KIWI",
-                                        gameTime: ProcessInfo.processInfo.systemUptime)
+                                        gameTime: 60)
             return LiveFetch(state: LiveClient.parse(game), outcome: .ok)
         }, source: source, simulation: true)
         let model = AppModel(store: store, log: DiagnosticsLog(), icons: IconCache(store: nil), feed: feed, offscreen: true)
-        // Vision on a virtual Mac can take longer than the entire click.
-        // Read every distinct stage image first, then replay its result while
-        // the real app loop enforces the same frame and gesture deadlines.
+        // Finish Vision before starting the gesture clock.
         let matcher = NameMatcher(augments: store.augments)
         var scenes: [MockPicker.Scene] = [.afterPick]
         for name in ["Goliath", "Heavy Hitter", "Celestial Body"] {
@@ -177,44 +175,67 @@ extension ClickInferenceTests {
             }
             readings.append((scene, detail))
         }
-        model.probe.stageReading = { scene in readings.first { $0.0 == scene }?.1 }
         let status = StatusMenu(model: model, openWindow: {})
-        func waitFor(_ test: () -> Bool) async -> Bool {
-            let end = model.now + 3
-            while !test(), model.now < end { try? await Task.sleep(for: .milliseconds(10)) }
-            return test()
-        }
-        var ticks = 0
+        var tracker = SessionTracker(pickLevels: store.pickLevels)
+        _ = tracker.apiResult(await feed.poll(), now: 0)
+        model.apply(tracker.tick(now: 0))
+        var time = 0.0
+        var button = 0
+        var samples = 0
+        var candidates: [String] = []
+        model.probe.onCandidate = { candidates.append($0) }
         model.fixtureButton = { target in
-            ticks += 1
-            return ((3...8).contains(ticks) ? 1 : 0, CGPoint(x: target.frame.midX, y: target.frame.midY))
+            samples += 1
+            return (button, CGPoint(x: target.frame.midX, y: target.frame.midY))
         }
-        model.start()
-        defer { model.setClickInference(false); model.fixtureButton = nil }
-        stage.show(.picker(names: ["Eureka", "Goliath", "Recursion"]))
-        guard await waitFor({ model.state.offer != nil }) else { return XCTFail("missing stage offer") }
+        func frame(_ scene: MockPicker.Scene, after delay: Double, _ phase: String) throws {
+            time += delay
+            stage.show(scene)
+            let detail = try XCTUnwrap(readings.first { $0.0 == scene }?.1, phase)
+            let generation = try XCTUnwrap(tracker.manualRead(now: time).capture, phase)
+            let output = tracker.reading(detail.reading, generation: generation, now: time)
+            model.stepStage(at: time, reading: detail, output: output)
+        }
+        func picker(_ name: String) -> MockPicker.Scene {
+            .picker(names: ["Eureka", name, "Recursion"])
+        }
+        try frame(picker("Goliath"), after: 0.01, "disabled")
+        XCTAssertNotNil(model.state.offer)
         XCTAssertFalse(model.state.inferClicks)
-        XCTAssertEqual(ticks, 0)
+        XCTAssertFalse(model.sampleStage(at: time))
+        XCTAssertEqual(samples, 0)
         model.setClickInference(true)
-        func infer(_ name: String) async throws {
-            ticks = 0
-            stage.show(.picker(names: ["Eureka", name, "Recursion"]))
-            guard await waitFor({ model.fixtureReleased }) else { return XCTFail("no release after \(ticks) samples") }
-            XCTAssertTrue(model.state.inferred.isEmpty)
-            stage.show(.afterPick)
-            guard await waitFor({ model.state.offer == nil }) else { return XCTFail("offer stuck") }
+        func infer(_ name: String, phase: String) throws {
+            let scene = picker(name)
+            let count = candidates.count
+            try frame(scene, after: 0.05, phase)
+            try frame(scene, after: 0.22, phase)
+            for tick in 1...9 {
+                time += 0.025
+                button = (3...8).contains(tick) ? 1 : 0
+                XCTAssertTrue(model.sampleStage(at: time), "\(phase) sample \(tick)")
+                if tick == 4 { try frame(scene, after: 0.005, "\(phase) witness") }
+            }
+            XCTAssertTrue(model.fixtureReleased, "\(phase) release")
+            XCTAssertTrue(model.state.inferred.isEmpty, "\(phase) before exit")
+            try frame(.afterPick, after: 0.025, "\(phase) first exit")
+            XCTAssertNotNil(model.state.offer, "\(phase) first exit")
+            XCTAssertEqual(candidates.count, count, "\(phase) premature candidate")
+            try frame(.afterPick, after: 0.22, "\(phase) second exit")
+            XCTAssertNil(model.state.offer, "\(phase) close")
+            XCTAssertEqual(candidates.count, count + 1, "\(phase) completed candidate")
         }
-        try await infer("Goliath")
+        try infer("Goliath", phase: "initial")
         XCTAssertEqual(model.state.inferred, ["ARAM_Goliath"])
         XCTAssertTrue(model.state.confirmed.isEmpty)
-        stage.show(.picker(names: ["Eureka", "Heavy Hitter", "Recursion"]))
-        guard await waitFor({ model.state.scores["ARAM_HeavyHitter"]?.context == 2 }) else { return XCTFail("missing inferred bonus") }
+        try frame(picker("Heavy Hitter"), after: 0.05, "bonus")
+        XCTAssertEqual(model.state.scores["ARAM_HeavyHitter"]?.context, 2, "missing inferred bonus")
         func act(_ name: String) throws {
             let root = NSMenu()
             status.menuNeedsUpdate(root)
             let choices = try XCTUnwrap(root.item(withTitle: "Inferred picks (1)")?.submenu)
             let index = choices.indexOfItem(withTitle: name)
-            guard index >= 0 else { return XCTFail("missing correction action") }
+            guard index >= 0 else { return XCTFail("missing correction action: \(name)") }
             choices.performActionForItem(at: index)
         }
         model.rejectInference("ARAM_Goliath", session: UUID())
@@ -222,14 +243,27 @@ extension ClickInferenceTests {
         try act("Remove Goliath")
         XCTAssertTrue(model.state.inferred.isEmpty)
         XCTAssertEqual(model.state.scores["ARAM_HeavyHitter"]?.context, 0)
-        try await infer("Goliath")
+        try infer("Goliath", phase: "veto")
+        XCTAssertEqual(candidates, ["ARAM_Goliath", "ARAM_Goliath"])
         XCTAssertTrue(model.state.inferred.isEmpty)
-        try await infer("Celestial Body")
+        try infer("Celestial Body", phase: "confirmation")
         try act("Confirm Celestial Body")
         XCTAssertEqual(model.state.confirmed, ["ARAM_CelestialBody"])
         XCTAssertTrue(model.state.inferred.isEmpty)
+        // An actual gap in the sampled timeline must still cancel a press.
+        try frame(picker("Heavy Hitter"), after: 0.05, "stall")
+        try frame(picker("Heavy Hitter"), after: 0.22, "stall")
+        XCTAssertTrue(model.sampleStage(at: time + 0.025), "stall idle")
+        button = 1
+        XCTAssertTrue(model.sampleStage(at: time + 0.050), "stall down")
+        XCTAssertFalse(model.sampleStage(at: time + 0.160), "110 ms gap")
+        XCTAssertFalse(model.fixtureReleased)
+        XCTAssertEqual(candidates.count, 3)
         model.setClickInference(false)
         XCTAssertEqual(model.state.confirmed, ["ARAM_CelestialBody"])
+        model.apply(tracker.apiResult(LiveFetch(state: .noGame, outcome: .timeout), now: time + 11))
+        XCTAssertTrue(model.state.confirmed.isEmpty, "match reset")
+        XCTAssertTrue(model.state.inferred.isEmpty, "match reset")
     }
 }
 

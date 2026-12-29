@@ -26,8 +26,7 @@ struct Feed {
 
 /// Counters and test hooks. The rehearsal reads the counters and uses the hooks; nothing else does.
 struct LoopProbe {
-    /// Offscreen stage only. Replay readings made by Vision before the timed gesture.
-    var stageReading: ((MockPicker.Scene) -> DetailedReading?)?
+    var onCandidate: ((String) -> Void)?
     var captures = 0
     var applied = 0
     var discarded = 0
@@ -454,21 +453,15 @@ final class AppModel: ObservableObject {
                 ))
                 probe.onCaptured?(generation)
                 let trace = self.trace
-                let detailed: DetailedReading
-                if feed.simulation, !info.real, let source = source as? StageSource,
-                   source.stage.offscreen, let reading = probe.stageReading?(source.stage.scene) {
-                    detailed = reading
-                } else {
-                    detailed = await CardReader.readDetailed(frame.image, matcher: matcher, trace: trace.map { trace in
-                        { seen in
-                            var fields = FieldTrace.fields(seen)
-                            fields["window"] = [Int(info.windowSize.width), Int(info.windowSize.height)]
-                            fields["pixels"] = [info.pixelWidth, info.pixelHeight]
-                            fields["generation"] = generation
-                            trace.write("read", fields)
-                        }
-                    })
-                }
+                let detailed = await CardReader.readDetailed(frame.image, matcher: matcher, trace: trace.map { trace in
+                    { seen in
+                        var fields = FieldTrace.fields(seen)
+                        fields["window"] = [Int(info.windowSize.width), Int(info.windowSize.height)]
+                        fields["pixels"] = [info.pixelWidth, info.pixelHeight]
+                        fields["generation"] = generation
+                        trace.write("read", fields)
+                    }
+                })
                 let stats = detailed.stats
                 log.record(.ocr(
                     durationMs: stats.durationMs, lines: stats.lineCount, slots: stats.matchedSlots,
@@ -563,8 +556,10 @@ final class AppModel: ObservableObject {
         wake()
     }
 
+    private var stageTime: TimeInterval?
+
     var now: TimeInterval {
-        ProcessInfo.processInfo.systemUptime
+        stageTime ?? ProcessInfo.processInfo.systemUptime
     }
 
     private func update(_ change: (inout AppState) -> Void) {
@@ -657,7 +652,7 @@ private extension AppModel {
            row.ids == output.offer?.augmentIDs, !detail.stats.shopOpen {
             clicks.see(row, started: started, now: now)
             titleCamera = feed.simulation && fixtureLegacyWitness ? nil : frame.titleCamera
-            if clicks.target != nil, sampling == nil {
+            if clicks.target != nil, sampling == nil, stageTime == nil {
                 sampling = Task { [weak self] in
                     while !Task.isCancelled {
                         guard self?.sampleClick() == true else { return }
@@ -677,8 +672,9 @@ private extension AppModel {
             stopSampling()
             return
         }
-        if let id = clicks.exit(place: place, started: started, now: now, closed: output.offer == nil),
-           !vetoed.contains(id), !state.confirmed.contains(id), store.augment(id: id) != nil {
+        if let id = clicks.exit(place: place, started: started, now: now, closed: output.offer == nil) {
+            probe.onCandidate?(id)
+            guard !vetoed.contains(id), !state.confirmed.contains(id), store.augment(id: id) != nil else { return }
             update { $0.inferred.insert(id) }
         }
     }
@@ -698,5 +694,27 @@ private extension AppModel {
         if clicks.sample(buttons: buttons, point: point, at: now) { requestWitness() }
         if clicks.target == nil { stopSampling(); return false }
         return true
+    }
+}
+
+extension AppModel {
+    /// Step a pre-read offscreen stage without starting the polling or sampling tasks.
+    func stepStage(at time: TimeInterval, reading: DetailedReading, output: SessionTracker.Output) {
+        precondition(offscreen && feed.simulation && loop == nil && output.capture == nil)
+        guard let source = feed.source as? StageSource, source.stage.offscreen, let place = locate() else { return }
+        stageTime = time
+        defer { stageTime = nil }
+        if lastLivePoll == nil { lastLivePoll = time }
+        if state.inferClicks {
+            observeClickFrame(reading, output: output, frame: source.stage.render(), place: place, started: time)
+        }
+        apply(output)
+    }
+
+    func sampleStage(at time: TimeInterval) -> Bool {
+        precondition(offscreen && feed.simulation && loop == nil)
+        stageTime = time
+        defer { stageTime = nil }
+        return sampleClick()
     }
 }
