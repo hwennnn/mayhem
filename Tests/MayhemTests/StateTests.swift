@@ -90,37 +90,49 @@ final class StateTests: XCTestCase {
         XCTAssertNil(content(state), "no picker")
     }
 
-    /// Asked for after the first real games: what to buy, shown when the shop is opened.
-    func testOpenShopShowsWhatToBuyNextAndNothingElse() throws {
+    /// Asked for after the first real games: what to buy is on screen for the whole game, not only during a pick.
+    func testBuildsAreShownForTheWholeGame() throws {
+        func builds(_ state: AppState) -> BuildContent? { BuildContent.make(state: state, store: store) }
         var state = AppState()
         state.phase = .inGame
         state.snapshot = GameSnapshot(gameMode: "KIWI", gameTime: 300, championName: "Ahri", rawChampionName: "", level: 6, items: ["Infinity Edge"])
         state.windowFrame = frame
         state.gameFront = true
-        XCTAssertNil(content(state), "no shop, no pick: nothing is shown")
-
-        state.shopOpen = true
-        let written = try XCTUnwrap(content(state))
-        XCTAssertTrue(written.shop)
-        XCTAssertTrue(written.slots.isEmpty, "no badges in the shop")
+        XCTAssertNil(content(state), "no pick: no badges")
+        let written = try XCTUnwrap(builds(state))
+        XCTAssertEqual(written.champion.name, "Ahri")
+        XCTAssertEqual(written.gameFrame, frame)
         XCTAssertFalse(written.builds.isEmpty, "the written build notes until the champion's data is in")
 
         state.itemPaths = [
             ItemPath(name: "Burst", core: ["Luden's Echo", "Stormsurge"], options: ["Rabadon's Deathcap"]),
             ItemPath(name: "Crit", core: ["Infinity Edge", "The Collector"], options: ["Lord Dominik's Regards"]),
         ]
-        let shown = try XCTUnwrap(content(state))
+        let shown = try XCTUnwrap(builds(state))
         XCTAssertEqual(shown.builds.map(\.name), ["Crit", "Burst"], "the path already bought into comes first")
         XCTAssertEqual(shown.builds[0].items.map(\.name), ["The Collector", "Lord Dominik's Regards"])
 
+        var later = state
+        later.snapshot = GameSnapshot(gameMode: "KIWI", gameTime: 312, championName: "Ahri", rawChampionName: "", level: 6, items: ["Infinity Edge"])
+        XCTAssertEqual(builds(later), shown, "the clock alone redraws nothing")
+        state.shopOpen = true
+        XCTAssertEqual(builds(state), shown, "the same panel with the shop open")
+
+        let offer = picker(threeCards)
+        XCTAssertNotNil(builds(offer), "and during a pick")
+        XCTAssertEqual(builds(offer)?.builds, content(offer)?.builds, "the same builds the pick would show")
+
         state.gameFront = false
-        XCTAssertNil(content(state))
+        XCTAssertNil(builds(state))
         state.gameFront = true
         state.overlayHidden = true
-        XCTAssertNil(content(state))
+        XCTAssertNil(builds(state))
         state.overlayHidden = false
-        state.shopOpen = false
-        XCTAssertNil(content(state))
+        state.phase = .loading
+        XCTAssertNil(builds(state))
+        state.phase = .noGame
+        state.snapshot = nil
+        XCTAssertNil(builds(state))
     }
 
     func testOverlayDoesNotChangeWhenOnlyGameTimeMoves() {

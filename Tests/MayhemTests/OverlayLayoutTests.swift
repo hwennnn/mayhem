@@ -94,16 +94,50 @@ final class OverlayLayoutTests: XCTestCase {
         XCTAssertGreaterThan(layout.frames[0].maxY, size.height * 0.17, "the tab sits on the card")
     }
 
-    /// Real games showed the shop starting 37% across. The item column stands just left of it.
-    func testItemColumnStandsBesideTheShop() {
+    /// The build panel starts where the column used to stand, left of every card, and stays inside the game.
+    func testBuildPanelStartsLeftOfTheCardsAndStaysInsideTheGame() {
         for size in sizes + [CGSize(width: 2304, height: 1296)] {
-            let metrics = OverlayMetrics.fitted(to: size)
-            let column = BuildColumnLayout.beside(shop: size, metrics: metrics)
-            XCTAssertLessThan(column.frame.maxX, size.width * 0.37, "\(size)")
-            XCTAssertGreaterThanOrEqual(column.frame.minX, metrics.edgeInset, "\(size)")
-            XCTAssertGreaterThan(column.frame.width, 100, "\(size)")
-            XCTAssertLessThan(column.frame.maxY, size.height * 0.62, "clear of the ability bar: \(size)")
+            let game = CGRect(origin: CGPoint(x: 100, y: 50), size: size)
+            let panel = CGSize(width: BuildPlacement.width(game: size), height: 240)
+            let start = BuildPlacement.frame(game: game, size: panel, place: BuildPlacement.standard(game: size))
+            XCTAssertGreaterThan(panel.width, 60, "\(size)")
+            XCTAssertLessThan(start.maxX, game.minX + size.width * 0.12, "left of the cards: \(size)")
+            XCTAssertTrue(game.contains(start), "\(size)")
+            XCTAssertLessThan(game.maxY - start.maxY, size.height * 0.3, "near the top: \(size)")
+
+            let places: [CGPoint] = [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 1), CGPoint(x: 0.5, y: 0.4), CGPoint(x: 0.99, y: 0.01)]
+            for place in places {
+                let frame = BuildPlacement.frame(game: game, size: panel, place: place)
+                XCTAssertTrue(game.contains(frame), "dragged to \(place) in \(size)")
+            }
+            let dropped = BuildPlacement.frame(game: game, size: panel, place: CGPoint(x: 0.5, y: 0.4))
+            let again = BuildPlacement.frame(game: game, size: panel, place: BuildPlacement.place(game: game, frame: dropped))
+            XCTAssertEqual(again, dropped, "a dropped panel comes back to the same spot: \(size)")
+
+            let moved = CGRect(origin: CGPoint(x: 900, y: 300), size: CGSize(width: size.width / 2, height: size.height / 2))
+            let follows = BuildPlacement.frame(game: moved, size: panel, place: BuildPlacement.place(game: game, frame: dropped))
+            XCTAssertTrue(moved.contains(follows), "the place holds when the game window changes")
+
+            let handle = BuildPlacement.handle(panel: dropped, metrics: BuildPlacement.metrics(game: size))
+            XCTAssertEqual(handle.maxY, dropped.maxY)
+            XCTAssertEqual(handle.width, dropped.width)
+            XCTAssertLessThan(handle.height, 80, "only the header takes clicks: \(size)")
         }
+    }
+
+    func testBuildPanelPlaceIsSavedAndBadValuesAreIgnored() throws {
+        let name = "mayhem.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertNil(BuildPlacement.saved(in: defaults))
+        BuildPlacement.save(CGPoint(x: 0.25, y: 0.5), in: defaults)
+        XCTAssertEqual(BuildPlacement.saved(in: defaults), CGPoint(x: 0.25, y: 0.5))
+        defaults.set([3.0, -1.0], forKey: BuildPlacement.key)
+        XCTAssertNil(BuildPlacement.saved(in: defaults))
+        defaults.set("left", forKey: BuildPlacement.key)
+        XCTAssertNil(BuildPlacement.saved(in: defaults))
+        BuildPlacement.save(nil, in: defaults)
+        XCTAssertNil(defaults.object(forKey: BuildPlacement.key))
     }
 
     func testBadgeFootprintIsIndependentOfNotesAndScore() {

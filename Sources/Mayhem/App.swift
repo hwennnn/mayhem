@@ -113,6 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var rehearsal: Rehearsal?
     private var lobby: LobbyWatcher?
     private var lobbyPanel: LobbyPanelController?
+    private var buildPanel: BuildPanelController?
 
     init(options: LaunchOptions) {
         self.options = options
@@ -205,6 +206,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             model.start()
             return
         }
+
+        // The builds stay up all game in a panel of their own, so the overlay over the cards leaves them out.
+        overlay.drawsBuilds = false
+        buildPanel = BuildPanelController(model: model)
 
         let tiers = AppTiers.cached(store: store)
         let lobby = LobbyWatcher(model: model, tiers: tiers)

@@ -49,8 +49,7 @@ Good to know on a new Mac:
 | Where | What |
 | --- | --- |
 | A badge above each card | One whole-number Fit. A question mark means limited evidence, including an unsupported midpoint of 5. A dash means unread or unavailable |
-| Left column | Your champion and up to three item sets with icons. The set you have bought most into comes first and lists what you still lack |
-| Beside the item shop | The same item column, while the shop is open |
+| Build panel, all game | Your champion and up to three item sets with icons. The set you have bought most into comes first and lists what you still lack. It starts on the left edge; drag it by its header to put it anywhere in the game window, and double-click the header to send it back. Only the header takes clicks; the rest lets them through to the game |
 | Champion select | Portrait, name and tier for your team and the bench, strongest first |
 | Mayhem window | Whether it is ready, a champion browser, and setup checks |
 
@@ -107,7 +106,7 @@ To check a picker the reader missed, save a screenshot of it yourself (Shift-Com
 
 Tier labels come from a sample of games and can be wrong for rarely played champions. If the data is missing, invalid or for another patch, Mayhem shows **Unranked** instead of guessing.
 
-In champion select the list is ordered strongest first, and it includes the bench: the client shows benched champions as pictures only, so Mayhem matches each picture against the champion icons it already shows. When you open the item shop, the same item column appears beside it. In a game, the build column shows the item sets players build on your champion, the one you have bought most into first, each listing what you still lack; until that data is fetched it shows the written build notes.
+In champion select the list is ordered strongest first, and it includes the bench: the client shows benched champions as pictures only, so Mayhem matches each picture against the champion icons it already shows. In a game, the build column shows the item sets players build on your champion, the one you have bought most into first, each listing what you still lack; until that data is fetched it shows the written build notes.
 
 Fit updates when the Live Client reports a purchase or sale and when recorded picks change. The underlying kit note is separate. Unknown player identity leaves Fit unavailable. Evidence downloaded during an offer takes effect on the next picker. See [Fit mechanics, coverage and refresh](docs/FIT.md).
 
@@ -117,7 +116,7 @@ Fit updates when the Live Client reports a purchase or sale and when recorded pi
 | --- | --- |
 | **Real, on this Mac** | The app builds from a clean checkout. Screen capture of a single window through ScreenCaptureKit. On-device text reading. The overlay window: position, click-through, no focus taken. CPU and memory while idle |
 | **Real games, one Mac, one patch** | Earlier builds read three- and four-card offers and followed rerolls. Those timings excluded the wait for a scan. The Live Client answers in this mode (it names the mode `KIWI`). Champion select is found with its two-line heading |
-| **Built from real traces, not yet seen working live** | The item column beside the shop. Naming the bench from its pictures (checked against one real lobby screenshot) |
+| **Built from real traces, not yet seen working live** | Dragging the build panel while the game has the pointer. Naming the bench from its pictures (checked against one real lobby screenshot) |
 | **Mocked** | The pictures in this file. The rehearsal's picker, Live Client server and champion select |
 | **Unknown** | Live Fit and click inference, other screen sizes and aspect ratios in a real game, other client languages, and whether the measured positions hold after a patch changes the picker |
 

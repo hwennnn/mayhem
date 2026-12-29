@@ -7,13 +7,15 @@ struct OverlayView: View {
     @ObservedObject var icons: IconCache
     /// Fixed sizes, for tests. Nil sizes everything for the window it is drawn in.
     var fixedMetrics: OverlayMetrics?
+    /// False when the builds have their own panel that stays up all game; then only the badges are drawn here.
+    var showsBuilds = true
 
     var body: some View {
         GeometryReader { proxy in
             let sized = fixedMetrics ?? OverlayMetrics.fitted(to: proxy.size)
             let metrics = content.slots.isEmpty ? sized : (content.centres.map { sized.columns(at: $0) } ?? sized.columns(content.slots.count))
             let badges = BadgeLayout.make(window: proxy.size, height: metrics.scoreSize, metrics: metrics)
-            let builds = content.shop ? BuildColumnLayout.beside(shop: proxy.size, metrics: metrics) : BuildColumnLayout.make(window: proxy.size, metrics: metrics)
+            let builds = BuildColumnLayout.make(window: proxy.size, metrics: metrics)
             ZStack(alignment: .topLeading) {
                 ForEach(Array(content.slots.enumerated()), id: \.offset) { index, card in
                     let frame = badges.frames[index]
@@ -22,10 +24,10 @@ struct OverlayView: View {
                         .offset(x: frame.minX, y: frame.minY)
                 }
 
-                if let champion = content.champion {
+                if showsBuilds, let champion = content.champion {
                     BuildColumn(champion: champion, builds: content.builds, credit: !content.simulation, icons: icons, metrics: metrics)
                         .frame(width: builds.frame.width)
-                        .frame(height: builds.frame.height, alignment: content.shop ? .topLeading : .leading)
+                        .frame(height: builds.frame.height, alignment: .leading)
                         .offset(x: builds.frame.minX, y: builds.frame.minY)
                 }
             }
@@ -84,13 +86,15 @@ private struct Badge: View {
     }
 }
 
-private struct BuildColumn: View {
+struct BuildColumn: View {
     let champion: OverlayContent.Champion
     let builds: [OverlayContent.Build]
     /// AramMeta's terms: its name wherever its data shows. The link is in the main window.
     let credit: Bool
     @ObservedObject var icons: IconCache
     let metrics: OverlayMetrics
+    /// Draws the grip that says the header can be dragged.
+    var grip = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: metrics.buildPadding) {
@@ -113,6 +117,10 @@ private struct BuildColumn: View {
                             .lineLimit(BuildColumnLayout.roleMaxLines)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                }
+                if grip {
+                    Spacer(minLength: 0)
+                    Grip(size: metrics.captionSize)
                 }
             }
 
@@ -153,6 +161,25 @@ private struct BuildColumn: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Plate(metrics: metrics))
         .clipped()
+    }
+}
+
+/// Six small dots, the usual sign for "drag here".
+private struct Grip: View {
+    let size: CGFloat
+
+    var body: some View {
+        let dot: CGFloat = max(2, (size / 5).rounded())
+        HStack(spacing: dot) {
+            ForEach(0..<2, id: \.self) { _ in
+                VStack(spacing: dot) {
+                    ForEach(0..<3, id: \.self) { _ in
+                        Circle().fill(Palette.slate.opacity(0.8)).frame(width: dot, height: dot)
+                    }
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

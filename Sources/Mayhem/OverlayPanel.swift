@@ -35,6 +35,9 @@ final class OverlayController {
     /// Called after every change of what the overlay shows; the rehearsal listens here.
     var onChange: ((OverlayContent?) -> Void)?
 
+    /// False once the builds have their own panel; see `BuildPanelController`.
+    var drawsBuilds = true
+
     private let icons: IconCache
     private let offscreen: Bool
     private var host: NSHostingView<OverlayView>?
@@ -73,10 +76,11 @@ final class OverlayController {
             panel.level = level
         }
         icons.preload(IconCache.keys(for: content))
+        let view = OverlayView(content: content, icons: icons, showsBuilds: drawsBuilds)
         if let host {
-            host.rootView = OverlayView(content: content, icons: icons)
+            host.rootView = view
         } else {
-            let host = NSHostingView(rootView: OverlayView(content: content, icons: icons))
+            let host = NSHostingView(rootView: view)
             host.sizingOptions = []
             panel.contentView = host
             self.host = host
