@@ -9,19 +9,21 @@ final class LiveClientTests: XCTestCase {
     }
 
     func testParsesGameInProgress() throws {
-        XCTAssertEqual(LiveClient.parse(try fixture("in_game.json")), .inGame(GameSnapshot(
+        var expected = GameSnapshot(
             gameMode: "KIWI",
             gameTime: 412.75,
             championName: "Wukong",
             rawChampionName: "game_character_displayname_MonkeyKing",
             level: 7,
-            items: ["Trinity Force", "Mercury's Treads"]
-        )))
+            items: ["Trinity Force", "Mercury's Treads"], itemIDs: [3078, 3111]
+        )
+        expected.localPlayerToken = "Paper Lantern#TEST".hashValue
+        XCTAssertEqual(LiveClient.parse(try fixture("in_game.json")), .inGame(expected))
     }
 
     func testToleratesMissingFields() throws {
         XCTAssertEqual(LiveClient.parse(try fixture("missing_fields.json")), .inGame(GameSnapshot(
-            gameMode: "", gameTime: 0, championName: "Sona", rawChampionName: "", level: 3, items: ["Boots"]
+            gameMode: "", gameTime: 0, championName: "Sona", rawChampionName: "", level: 3, items: ["Boots"], itemIDs: [1001], unnumberedItems: ["Boots"]
         )))
     }
 

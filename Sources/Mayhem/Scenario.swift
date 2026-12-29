@@ -55,6 +55,7 @@ enum ScenarioStep: Equatable {
     }
 
     case section(String)
+    case checkFit
     /// Optional sizes are skipped, with everything up to the next `size`, when the screen is too small.
     case size(CGSize, optional: Bool)
     case move(CGSize)
@@ -147,6 +148,7 @@ struct Scenario: Equatable {
         }
 
         switch word {
+        case "check-fit": return .checkFit
         case "section":
             return .section(rest)
         case "size", "size?":

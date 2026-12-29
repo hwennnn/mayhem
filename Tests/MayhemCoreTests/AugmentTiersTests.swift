@@ -114,7 +114,28 @@ final class AugmentTiersTests: XCTestCase {
         clock.advance(AugmentTiers.retryInterval + 1)
         await tiers.refresh(championKey: 59)
         let second = await counter.urls
-        XCTAssertEqual(second.count, 3, "the names are kept; only the champion is asked again")
+        XCTAssertEqual(second.count, 4, "revalidate the patch before retrying an unversioned detail")
+    }
+
+    func testBudgetSurvivesRestartAndOldNamesCannotValidateNewPatch() async throws {
+        let folder = directory()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let counter = Counter()
+        let pool = poolPayload()
+        for key in 1...6 {
+            let list = listPayload(patch: key == 1 ? "16.24" : "16.25")
+            let tiers = AugmentTiers(patch: "16.24", augments: ours, directory: folder, loader: { url in
+                await counter.add(url)
+                return (url == ChampionTiers.source ? list : pool,
+                        HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+            })
+            await tiers.refresh(championKey: key)
+            XCTAssertFalse(tiers.grades(championKey: 1).isEmpty)
+            if key > 1 { XCTAssertTrue(tiers.grades(championKey: key).isEmpty) }
+        }
+        let urls = await counter.urls
+        XCTAssertEqual(urls.count, 4)
+        XCTAssertEqual(urls.filter { $0 != ChampionTiers.source }.count, 1)
     }
 
     func testAnotherPatchOrABrokenPayloadGivesNoLetters() throws {

@@ -1,0 +1,39 @@
+# Champion|candidate|reference|item or +confirmed prior|expected change of candidate minus reference
+Ahri|ARAM_Eureka|ARAM_Recursion|Rabadon's Deathcap|+
+Malphite|ARAM_BigBrain|ARAM_HeavyHitter|Heartsteel|-
+Malphite|ARAM_BigBrain|ARAM_HeavyHitter|Rabadon's Deathcap|+
+Jinx|ARAM_Upgrade_IE|ARAM_Recursion|Infinity Edge|+
+Ezreal|ARAM_Upgrade_Sheen|ARAM_Recursion|Trinity Force|+
+Lux|Upgrade_Stormsurge|ARAM_Recursion|Stormsurge|+
+Vi|Upgrade_SunderedSky|ARAM_Recursion|Sundered Sky|+
+Ornn|ARAM_Upgrade_Immolate|ARAM_Recursion|Sunfire Aegis|+
+Zed|Upgrade_DeathDance|ARAM_Recursion|Death's Dance|+
+Vayne|ARAM_DoubleTap|ARAM_Recursion|Blade of The Ruined King|+
+Ryze|ARAM_MindtoMatter|ARAM_Recursion|Frozen Heart|+
+Rammus|Fortified|ARAM_Recursion|Thornmail|+
+Sona|ARAM_ProteinShake|ARAM_Recursion|Spirit Visage|+
+Ashe|ARAM_MysticPunch|ARAM_Recursion|Nashor's Tooth|+
+Jax|ARAM_EtherealWeapon|ARAM_Recursion|Nashor's Tooth|+
+Diana|ARAM_Marksmage|ARAM_Recursion|+ARAM_WitchfulThinking|+
+Sion|ARAM_HeavyHitter|ARAM_Recursion|+ARAM_CelestialBody|+
+Katarina|ARAM_UltimateRevolution|ARAM_Recursion|+ARAM_BacktoBasics|-
+Karthus|ARAM_BacktoBasics|ARAM_Recursion|+UltimateRecursion|-
+Lucian|ARAM_SoulSiphon|ARAM_Recursion|+ARAM_ItsCritical|+
+Xerath|ARAM_WithHaste|ARAM_BigBrain|+ARAM_Recursion|+
+Ashe|ARAM_HeavyHitter|ARAM_Recursion|+GlassCannon|-
+Ahri|ARAM_Eureka|ARAM_Recursion|+ARAM_escAPADe|-
+Lux|ARAM_Eureka|ARAM_Recursion|Boots|=
+Jinx|ARAM_Upgrade_IE|ARAM_Recursion|Unknown item|=
+Ahri|ARAM_Eureka|ARAM_Recursion|+unknown|=
+Zed|ARAM_Overflow|ARAM_Recursion|Frozen Heart|=
+# Holdout
+Veigar|ARAM_BigBrain|ARAM_Recursion|Void Staff|+
+Viktor|ARAM_Upgrade_ZH|ARAM_Recursion|Zhonya's Hourglass|+
+Leona|ArmoredImpact|ARAM_Recursion|Frozen Heart|+
+Vayne|ARAM_Typhoon|ARAM_Recursion|Blade of The Ruined King|+
+Shen|LichBrain|ARAM_Recursion|+ARAM_CelestialBody|+
+Annie|ARAM_FeyMagic|ARAM_Recursion|+ARAM_BacktoBasics|-
+Twitch|ARAM_BluntForce|ARAM_Recursion|+ARAM_ADAPt|-
+Nami|ARAM_CriticalHealing|ARAM_Recursion|+ARAM_ItsCritical|+
+Janna|ARAM_Upgrade_IE|ARAM_Recursion|Moonstone Renewer|=
+Unknown|ARAM_Eureka|ARAM_Recursion|Rabadon's Deathcap|=

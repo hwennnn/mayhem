@@ -1,6 +1,6 @@
 import Foundation
 
-/// How an augment has done on one champion, as a letter. Shown on the card it belongs to.
+/// Internal evidence buckets compatible with earlier patch caches. Never displayed on cards.
 public enum AugmentGrade: String, Codable, Sendable, CaseIterable, Comparable {
     case s = "S", a = "A", b = "B", c = "C", d = "D"
 
@@ -33,7 +33,7 @@ public enum AugmentGrade: String, Codable, Sendable, CaseIterable, Comparable {
 }
 
 /// A letter and where the augment stands among all of this champion's augments (1 is first).
-/// The position only breaks ties between cards with the same letter.
+/// Positions remain for cache compatibility. Fit ignores them.
 public struct AugmentRating: Codable, Equatable, Sendable {
     public let grade: AugmentGrade
     public let order: Int
@@ -78,7 +78,7 @@ public struct ItemPath: Codable, Equatable, Sendable {
 
 /// Augment grades for the champion being played, from AramMeta under its data use terms
 /// ("champion + augment" statistics, used as an input to a tool, with attribution).
-/// One request per champion per patch, plus the shared tier list for augment names. Only letters and positions are kept.
+/// A small patch budget covers both the shared list and champion details. Only derived buckets and paths are kept.
 public final class AugmentTiers: @unchecked Sendable {
     public typealias Loader = ChampionTiers.Loader
 
@@ -120,6 +120,26 @@ public final class AugmentTiers: @unchecked Sendable {
     private var names: NameCache?
     private var cache: [Int: GradeCache] = [:]
     private var fetching = Set<Int>()
+    private var validatedAt: Date?
+    private struct Budget: Codable {
+        let patch: String
+        var used: Int
+    }
+
+    /// The provider permits a few requests per patch. Count failures too, across launches.
+    private func reserveRequest() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        let file = directory.appendingPathComponent("fit-requests.json")
+        var budget = Budget(patch: patch, used: 0)
+        if FileManager.default.fileExists(atPath: file.path) {
+            guard let saved: Budget = Self.read(file), saved.used >= 0 else { return false }
+            if saved.patch == patch { budget = saved }
+        }
+        guard budget.used < 4 else { return false }
+        budget.used += 1
+        return Self.write(budget, to: file)
+    }
 
     public init(
         patch: String, augments: [(id: String, name: String)], directory: URL,
@@ -180,7 +200,7 @@ public final class AugmentTiers: @unchecked Sendable {
         if let names = await augmentNames() {
             if let overall = names.overall { await onOverall?(overall) }
             let url = Self.championSource(key: key)
-            if let (data, response) = try? await loader(url), response.url == url,
+            if reserveRequest(), let (data, response) = try? await loader(url), response.url == url, data.count <= 4_000_000,
                (response as? HTTPURLResponse)?.statusCode == 200,
                let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                Self.matches(root, patch: patch, championKey: key) {
@@ -208,8 +228,10 @@ public final class AugmentTiers: @unchecked Sendable {
     }
 
     private func augmentNames() async -> NameCache? {
-        if let known = knownNames(nil) { return known }
-        guard let (data, response) = try? await loader(ChampionTiers.source),
+        // A cached name map cannot establish the patch of a newly downloaded, unversioned detail.
+        if let known = recentNames() { return known }
+        guard reserveRequest(), let (data, response) = try? await loader(ChampionTiers.source),
+              response.url == ChampionTiers.source, data.count <= 8_000_000,
               (response as? HTTPURLResponse)?.statusCode == 200,
               let augments = Self.names(in: data, patch: patch)
         else { return nil }
@@ -228,10 +250,13 @@ public final class AugmentTiers: @unchecked Sendable {
               let augments = root["augs"] as? [String: Any]
         else { return nil }
         var names: [String: String] = [:]
+        var seen = Set<String>()
         for (number, entry) in augments {
-            guard let name = (entry as? [String: Any])?["name_en"] as? String, Int(number) != nil else { continue }
+            guard let name = (entry as? [String: Any])?["name_en"] as? String else { continue }
             let key = NameMatcher.normalise(name)
-            if !key.isEmpty { names[number] = key }
+            guard let id = Int(number), id > 0, String(id) == number, !key.isEmpty else { continue }
+            guard seen.insert(key).inserted else { return nil }
+            names[number] = key
         }
         return names.count >= minimumPool ? names : nil
     }
@@ -246,7 +271,10 @@ public final class AugmentTiers: @unchecked Sendable {
             guard let entry = entry as? [String: Any], let name = entry["name_en"] as? String,
                   let lift = (entry["lift"] as? NSNumber)?.doubleValue, abs(lift) < 0.3
             else { continue }
-            scored.append((NameMatcher.normalise(name), lift))
+            guard let games = entry["g"] as? Int, games > 0 else { continue }
+            if let mix = entry["prevMix"] as? NSNumber, mix.doubleValue > 0 { continue }
+            let trust = Double(games) / (Double(games) + shrinkGames)
+            scored.append((NameMatcher.normalise(name), lift * trust))
         }
         scored.sort { $0.lift != $1.lift ? $0.lift > $1.lift : $0.name < $1.name }
         var grades: [String: AugmentRating] = [:]
@@ -306,8 +334,11 @@ public final class AugmentTiers: @unchecked Sendable {
             rows.append((number, Double(games), rate))
         }
         guard rows.count >= minimumPool else { return nil }
-        let total: Double = rows.reduce(0) { $0 + $1.games }
-        let average: Double = rows.reduce(0) { $0 + $1.rate * $1.games } / total
+        // Bound the influence of a single ubiquitous augment on the comparison pool.
+        let median = rows.map(\.games).sorted()[rows.count / 2]
+        let cap = 4 * median
+        let total: Double = rows.reduce(0) { $0 + min(cap, $1.games) }
+        let average: Double = rows.reduce(0) { $0 + $1.rate * min(cap, $1.games) } / total
         var scored: [(number: Int, lift: Double)] = rows.map { row in
             let trust: Double = row.games / (row.games + shrinkGames)
             return (row.number, (row.rate - average) * trust)
@@ -329,11 +360,21 @@ public final class AugmentTiers: @unchecked Sendable {
         fetching.remove(key)
     }
 
+    private func recentNames() -> NameCache? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let validatedAt, (0...60).contains(now().timeIntervalSince(validatedAt)) else { return nil }
+        return names
+    }
+
     /// Stores the names when given some; returns what is known.
     private func knownNames(_ fetched: NameCache?) -> NameCache? {
         lock.lock()
         defer { lock.unlock() }
-        if let fetched { names = fetched }
+        if let fetched {
+            names = fetched
+            validatedAt = now()
+        }
         return names
     }
 
@@ -360,12 +401,13 @@ public final class AugmentTiers: @unchecked Sendable {
         return (try? Data(contentsOf: file)).flatMap { try? decoder.decode(Value.self, from: $0) }
     }
 
-    private static func write<Value: Encodable>(_ value: Value, to file: URL) {
+    @discardableResult
+    private static func write<Value: Encodable>(_ value: Value, to file: URL) -> Bool {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.sortedKeys]
-        guard let data = try? encoder.encode(value) else { return }
+        guard let data = try? encoder.encode(value) else { return false }
         try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: file, options: .atomic)
+        return (try? data.write(to: file, options: .atomic)) != nil
     }
 }

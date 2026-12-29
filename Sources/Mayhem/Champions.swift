@@ -69,7 +69,7 @@ enum TierBadge {
         TierLabel.allCases.firstIndex(of: label) ?? TierLabel.allCases.count
     }
 
-    /// The same ramp as the augment letters: the brighter, the stronger. Nil for a champion without a tier.
+    /// Brighter colours indicate higher champion tiers. Nil for a champion without a tier.
     static func color(_ label: TierLabel) -> Color? {
         switch label {
         case .op: return Palette.brightGold

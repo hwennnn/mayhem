@@ -26,6 +26,8 @@ struct Feed {
 
 /// Counters and test hooks. The rehearsal reads the counters and uses the hooks; nothing else does.
 struct LoopProbe {
+    /// Offscreen stage only. Replay readings made by Vision before the timed gesture.
+    var stageReading: ((MockPicker.Scene) -> DetailedReading?)?
     var captures = 0
     var applied = 0
     var discarded = 0
@@ -51,11 +53,23 @@ final class AppModel: ObservableObject {
     let store: ContentStore
     let log: DiagnosticsLog
     let icons: IconCache
-    /// Where augment letters come from. Nil keeps the app offline: headless runs, tests and the rehearsal.
+    /// Optional aggregate evidence for Fit. Nil keeps the app offline: headless runs, tests and the rehearsal.
     var augmentTiers: AugmentTiers?
     /// Looks in a row that did not show the shop.
     private var shopMisses = 0
     var probe = LoopProbe()
+    weak var clickThroughPanel: OverlayPanel?
+    private var clicks = ClickInference()
+    private var sampling: Task<Void, Never>?
+    private var titleCamera: TitleCamera?
+    private var witnessTask: Task<Void, Never>?
+    private var vetoed = Set<String>()
+    private var lastLivePoll: TimeInterval?
+    // Only used with StageSource in the packaged rehearsal. Never sends events.
+    var fixtureButton: ((WindowPlace) -> (Int, CGPoint?))?
+    var fixtureLegacyWitness = false
+    var fixtureTiming: ((Double, Double) -> Void)?
+    var fixtureReleased: Bool { feed.simulation && clicks.isReleased }
     /// Makes the app behave as if Screen Recording were not granted, to check that path.
     var permissionOverride: ScreenPermission? {
         didSet { refreshPermission() }
@@ -63,6 +77,7 @@ final class AppModel: ObservableObject {
 
     private let matcher: NameMatcher
     private let engine: NoteEngine
+    let fit: FitEngine
     private let offscreen: Bool
     private let liveFeed: Feed
     private var feed: Feed
@@ -90,6 +105,7 @@ final class AppModel: ObservableObject {
         self.offscreen = offscreen
         matcher = NameMatcher(augments: store.augments)
         engine = NoteEngine(store: store)
+        fit = FitEngine(store: store)
         tracker = SessionTracker(pickLevels: store.pickLevels)
         liveFeed = feed ?? .live()
         self.feed = liveFeed
@@ -120,11 +136,60 @@ final class AppModel: ObservableObject {
 
     // MARK: Actions
 
+    func setClickInference(_ enabled: Bool) {
+        stopSampling()
+        update {
+            $0.inferClicks = enabled
+            if !enabled {
+                $0.inferred.removeAll()
+                self.rescore(&$0)
+            }
+        }
+    }
+
+    func rejectInference(_ id: String, session: UUID) {
+        guard session == pickSession, state.inferred.contains(id) else { return }
+        vetoed.insert(id)
+        if id == PickDetection.id { detection.override() }
+        stopSampling()
+        update {
+            $0.inferred.remove(id)
+            self.rescore(&$0)
+        }
+    }
+
     func toggleOverlay() {
+        stopSampling()
         update { $0.overlayHidden.toggle() }
     }
 
+    /// A stale menu from another match must never add a pick.
+    func togglePick(_ id: String, session: UUID) {
+        guard session == pickSession, store.augment(id: id) != nil,
+              let snapshot = state.snapshot, GameModeKind(gameMode: snapshot.gameMode).offersAugments,
+              store.championName(of: snapshot).flatMap(store.champion(named:)) != nil else { return }
+        stopSampling()
+        if id == PickDetection.id { detection.override() }
+        if state.confirmed.contains(id) { vetoed.insert(id) } else { vetoed.remove(id) }
+        update {
+            $0.inferred.remove(id)
+            if !$0.confirmed.insert(id).inserted { $0.confirmed.remove(id) }
+            self.rescore(&$0)
+        }
+    }
+
+    private var detection = PickDetection()
+    private(set) var pickSession = UUID()
+
+    private func rescore(_ next: inout AppState) {
+        guard let offer = next.offer, let snapshot = next.snapshot else { next.scores = [:]; return }
+        next.scores = fit.scores(champion: store.championName(of: snapshot), candidates: offer.augmentIDs,
+                                 itemIDs: snapshot.itemIDs, items: snapshot.unnumberedItems,
+                                 confirmed: next.confirmed.union(next.inferred), grades: next.offerGrades, overall: next.offerOverall)
+    }
+
     func readNow() {
+        stopSampling()
         apply(tracker.manualRead(now: now))
         wake()
     }
@@ -139,14 +204,20 @@ final class AppModel: ObservableObject {
     func setDemo(_ on: Bool) {
         guard on != (stage != nil) else { return }
         stage?.close()
+        stopSampling()
+        vetoed.removeAll()
+        lastLivePoll = nil
         stage = on ? Stage(offscreen: offscreen, backdrop: demoBackdrop) : nil
         feed = stage.map(Feed.demo) ?? liveFeed
         feedID += 1
+        pickSession = UUID()
+        detection = PickDetection()
         tracker = SessionTracker(pickLevels: store.pickLevels)
         pollInFlight = false
         nextPoll = 0
         probeDelay = nil
         var fresh = AppState()
+        fresh.inferClicks = state.inferClicks
         fresh.permission = state.permission
         fresh.overlayHidden = state.overlayHidden
         fresh.simulation = feed.simulation
@@ -174,6 +245,7 @@ final class AppModel: ObservableObject {
 
     /// The game came forward or went away, changed space, or the screens changed.
     func surroundingsChanged() {
+        stopSampling()
         guard state.snapshot != nil else { return }
         let wasFront = state.gameFront
         let place = locate()
@@ -192,7 +264,7 @@ final class AppModel: ObservableObject {
         apply(tracker.tick(now: now))
         let untilPoll = pollInFlight ? TimeInterval.infinity : nextPoll - now
         let wait = min(untilPoll, probeDelay ?? .infinity, 3600)
-        await sleep(for: max(wait, 0.02), tolerance: state.phase == .noGame ? 1 : 0.05)
+        await sleep(for: max(wait, 0.02), tolerance: state.phase == .noGame ? 1 : 0.01)
     }
 
     private func startPoll() {
@@ -205,6 +277,8 @@ final class AppModel: ObservableObject {
             pollInFlight = false
             recordLeague()
             traceGame(fetch)
+            lastLivePoll = fetch.outcome == .ok ? now : nil
+            if lastLivePoll == nil { stopSampling() }
             update { $0.api = fetch.outcome }
             apply(tracker.apiResult(fetch, now: now))
             nextPoll = now + (state.phase == .noGame ? Self.idlePoll : Self.gamePoll)
@@ -216,7 +290,7 @@ final class AppModel: ObservableObject {
     }
 
     /// Records what the tracker decided, starts the capture it asked for, and publishes the new state.
-    private func apply(_ output: SessionTracker.Output) {
+    func apply(_ output: SessionTracker.Output) {
         log.record(output.events)
         recordCards(from: state.offer, to: output.offer)
         probe.discarded += output.events.filter { if case .readingDiscarded = $0 { return true } else { return false } }.count
@@ -231,14 +305,27 @@ final class AppModel: ObservableObject {
                 engine.notes(champion: champion, augmentIDs: $0.augmentIDs, ownedItems: inputs.items)
             }
         }
-        if champion != before.champion {
+        let reset = output.match != state.match || champion != before.champion
+        if reset {
+            stopSampling()
+            vetoed.removeAll()
+            pickSession = UUID()
+            detection = PickDetection()
+        }
+        let detected = store.patch == "16.24" && champion.flatMap(store.champion(named:)) != nil && detection.observe(output)
+        if champion != before.champion && !feed.simulation {
             preloadIcons(for: champion)
             loadGrades(for: champion)
         }
         update {
-            if champion != before.champion {
+            if reset {
+                $0.match = output.match
+                $0.confirmed = []
+                $0.inferred = []
+                $0.recent = []
+            }
+            if champion != before.champion && !self.feed.simulation {
                 $0.grades = self.cachedGrades(for: champion)
-                $0.gradesPending = self.augmentTiers != nil && champion.flatMap(self.store.champion(named:))?.key != nil && $0.grades.isEmpty
                 $0.itemPaths = self.cachedPaths(for: champion)
                 $0.overallGrades = self.augmentTiers?.overallGrades() ?? [:]
             }
@@ -246,6 +333,21 @@ final class AppModel: ObservableObject {
             $0.snapshot = output.snapshot
             $0.offer = output.offer
             $0.notes = notes
+            if let offer = output.offer {
+                $0.recent = offer.augmentIDs
+                if self.state.offer == nil || reset {
+                    $0.offerGrades = $0.grades
+                    $0.offerOverall = $0.overallGrades
+                }
+            }
+            if detected {
+                $0.inferred.remove(PickDetection.id)
+                $0.confirmed.insert(PickDetection.id)
+            }
+            if detected || reset || inputs != before || self.state.snapshot?.itemIDs != output.snapshot?.itemIDs ||
+                self.state.snapshot?.unnumberedItems != output.snapshot?.unnumberedItems {
+                self.rescore(&$0)
+            }
             if output.snapshot == nil {
                 $0.windowFrame = nil
                 $0.gameFront = false
@@ -266,7 +368,7 @@ final class AppModel: ObservableObject {
         return augmentTiers?.itemPaths(championKey: key) ?? []
     }
 
-    /// Fetches the champion's augment letters when a game starts; they are on disk for the rest of the patch.
+    /// Refreshes compatible evidence at game start, outside the offer path.
     private func loadGrades(for champion: String?) {
         guard let tiers = augmentTiers, let key = champion.flatMap(store.champion(named:))?.key else { return }
         let id = feedID
@@ -276,7 +378,6 @@ final class AppModel: ObservableObject {
             }
             guard id == feedID, store.championName(of: state.snapshot) == champion else { return }
             update {
-                $0.gradesPending = false
                 $0.grades = tiers.grades(championKey: key)
                 $0.itemPaths = tiers.itemPaths(championKey: key)
                 $0.overallGrades = tiers.overallGrades()
@@ -314,6 +415,7 @@ final class AppModel: ObservableObject {
         let id = feedID
         let source = feed.source
         let startedAt = now
+        let session = pickSession
         probe.captures += 1
         probe.captureStarts.append(startedAt)
 
@@ -352,15 +454,21 @@ final class AppModel: ObservableObject {
                 ))
                 probe.onCaptured?(generation)
                 let trace = self.trace
-                let detailed = await CardReader.readDetailed(frame.image, matcher: matcher, trace: trace.map { trace in
-                    { seen in
-                        var fields = FieldTrace.fields(seen)
-                        fields["window"] = [Int(info.windowSize.width), Int(info.windowSize.height)]
-                        fields["pixels"] = [info.pixelWidth, info.pixelHeight]
-                        fields["generation"] = generation
-                        trace.write("read", fields)
-                    }
-                })
+                let detailed: DetailedReading
+                if feed.simulation, !info.real, let source = source as? StageSource,
+                   source.stage.offscreen, let reading = probe.stageReading?(source.stage.scene) {
+                    detailed = reading
+                } else {
+                    detailed = await CardReader.readDetailed(frame.image, matcher: matcher, trace: trace.map { trace in
+                        { seen in
+                            var fields = FieldTrace.fields(seen)
+                            fields["window"] = [Int(info.windowSize.width), Int(info.windowSize.height)]
+                            fields["pixels"] = [info.pixelWidth, info.pixelHeight]
+                            fields["generation"] = generation
+                            trace.write("read", fields)
+                        }
+                    })
+                }
                 let stats = detailed.stats
                 log.record(.ocr(
                     durationMs: stats.durationMs, lines: stats.lineCount, slots: stats.matchedSlots,
@@ -384,7 +492,11 @@ final class AppModel: ObservableObject {
                     $0.lastRead = stats
                     $0.shopOpen = shopOpen
                 }
+                if state.inferClicks, session == pickSession {
+                    observeClickFrame(detailed, output: output, frame: frame, place: place, started: startedAt)
+                }
                 finish(output, startedAt)
+                if titleCamera == nil && clicks.needsWitness { requestWitness() }
             }
         }
     }
@@ -435,12 +547,15 @@ final class AppModel: ObservableObject {
     }
 
     private func finish(_ output: SessionTracker.Output, _ captureStartedAt: TimeInterval) {
+        if output.events.contains(where: {
+            switch $0 { case .failure, .readingDiscarded: return true; default: return false }
+        }) || !state.gameFront { stopSampling() }
         probe.applied += 1
         let previous = state.offer?.augmentIDs
         apply(output)
         if let ids = state.offer?.augmentIDs, ids != previous, state.gameFront, !state.overlayHidden {
-            let own = ids.filter { state.grades[$0] != nil }.count
-            let overall = ids.filter { state.grades[$0] == nil && state.overallGrades[$0] != nil }.count
+            let own = ids.filter { state.offerGrades[$0] != nil }.count
+            let overall = ids.filter { state.offerGrades[$0] == nil && state.offerOverall[$0] != nil }.count
             log.record(.suggestion(elapsedMs: Int((now - captureStartedAt) * 1000),
                                    champion: own, overall: overall, missing: ids.count - own - overall))
         }
@@ -476,5 +591,112 @@ final class AppModel: ObservableObject {
     private func wake() {
         woken = true
         nap?.cancel()
+    }
+}
+
+private extension AppModel {
+    func stopSampling() {
+        sampling?.cancel()
+        sampling = nil
+        witnessTask?.cancel()
+        witnessTask = nil
+        titleCamera = nil
+        clicks = ClickInference()
+    }
+
+    func requestWitness() {
+        if let camera = titleCamera, let target = clicks.target {
+            guard witnessTask == nil else { return }
+            let count = clicks.slotCount
+            let requested = now
+            witnessTask = Task { [weak self] in
+                guard let self, !Task.isCancelled else { return }
+                guard self.eligible(target) else { self.stopSampling(); return }
+                let sample = await camera.snapshot(place: target, count: count)
+                guard !Task.isCancelled else { return }
+                self.witnessTask = nil
+                guard let sample, self.eligible(target), self.clicks.target == target else {
+                    self.stopSampling()
+                    return
+                }
+                if self.feed.simulation { self.fixtureTiming?(sample.presented - requested, self.now - requested) }
+                self.clicks.witness(sample, place: target)
+            }
+            return
+        }
+        if let output = tracker.witnessIfIdle(now: now) {
+            apply(output)
+            wake()
+        }
+    }
+
+    func eligible(_ place: WindowPlace) -> Bool {
+        guard state.inferClicks, !state.overlayHidden, !state.shopOpen, state.gameFront,
+              let snapshot = state.snapshot, snapshot.verifiedLocalPlayer, snapshot.gameTime > 0,
+              GameModeKind(gameMode: snapshot.gameMode) == .kiwi,
+              store.championName(of: snapshot).flatMap(store.champion(named:)) != nil,
+              let poll = lastLivePoll, now - poll < 3, state.windowFrame == place.frame else { return false }
+        if feed.simulation {
+            return fixtureButton != nil && feed.source is StageSource && feed.source.isFront && feed.source.place() == place
+        }
+        guard let source = feed.source as? LiveGameSource, state.permission == .granted,
+              source.permitsSample(place, overlay: clickThroughPanel) else { return false }
+        return true
+    }
+
+    func observeClickFrame(_ detail: DetailedReading, output: SessionTracker.Output,
+                           frame: CapturedFrame, place: WindowPlace, started: TimeInterval) {
+        let info = frame.info
+        guard eligible(place), info.windowSize == place.frame.size, info.real || feed.simulation,
+              abs(CGFloat(info.pixelWidth) - place.frame.width * info.scale) <= 1,
+              abs(CGFloat(info.pixelHeight) - place.frame.height * info.scale) <= 1 else {
+            stopSampling()
+            return
+        }
+        if let reading = detail.reading, let row = ClickInference.Row(reading, place: place),
+           row.ids == output.offer?.augmentIDs, !detail.stats.shopOpen {
+            clicks.see(row, started: started, now: now)
+            titleCamera = feed.simulation && fixtureLegacyWitness ? nil : frame.titleCamera
+            if clicks.target != nil, sampling == nil {
+                sampling = Task { [weak self] in
+                    while !Task.isCancelled {
+                        guard self?.sampleClick() == true else { return }
+                        let delay = self?.titleCamera == nil ? 25 : ClickInference.sampleMilliseconds
+                        try? await Task.sleep(for: .milliseconds(delay), tolerance: .milliseconds(1))
+                    }
+                }
+            }
+            return
+        }
+        sampling?.cancel()
+        sampling = nil
+        titleCamera = nil
+        witnessTask?.cancel()
+        witnessTask = nil
+        guard detail.stats.cleanExit, clicks.isReleased, clicks.changedTitles(in: frame.image) else {
+            stopSampling()
+            return
+        }
+        if let id = clicks.exit(place: place, started: started, now: now, closed: output.offer == nil),
+           !vetoed.contains(id), !state.confirmed.contains(id), store.augment(id: id) != nil {
+            update { $0.inferred.insert(id) }
+        }
+    }
+
+    func sampleClick() -> Bool {
+        guard let target = clicks.target, clicks.fresh(at: now), state.offer != nil,
+              eligible(target), clicks.fresh(at: now) else { stopSampling(); return false }
+        let buttons: Int
+        let point: CGPoint?
+        if feed.simulation {
+            guard let fixtureButton else { stopSampling(); return false }
+            (buttons, point) = fixtureButton(target)
+        } else {
+            buttons = NSEvent.pressedMouseButtons
+            point = (buttons == 1 || clicks.needsPoint) ? NSEvent.mouseLocation : nil
+        }
+        if clicks.sample(buttons: buttons, point: point, at: now) { requestWitness() }
+        if clicks.target == nil { stopSampling(); return false }
+        return true
     }
 }

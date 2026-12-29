@@ -388,3 +388,13 @@ extension SessionTrackerTests {
         XCTAssertEqual(read(["a","y","c"], generation: retry, at: 2.3).offer?.augmentIDs, ["a","y","c"])
     }
 }
+
+extension SessionTrackerTests {
+    func testPickLevelInterruptsQuietRest() {
+        _ = game(level: 2, time: 1, at: 0)
+        _ = read(nil, generation: 1, at: 0.2)
+        XCTAssertEqual(probe(nil, at: 80).nextProbeDelay, ProbeSchedule.slowDelay)
+        XCTAssertNotNil(game(level: 3, time: 82, at: 80.25).capture)
+        XCTAssertNil(game(level: 3, time: 83, at: 80.26).capture)
+    }
+}

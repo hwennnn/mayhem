@@ -155,8 +155,13 @@ enum RehearsalScript {
     scene picker $a2 | $a10 | $a6
     expect phase=picker overlay=shown within=5 hold=1
 
-    section Match end
     size 1280x720
+    section Same offer with purchases and confirmed picks
+    scene picker Eureka | Heavy Hitter | Blade Waltz
+    expect phase=picker overlay=shown within=5
+    check-fit
+
+    section Match end
     scene combat
     expect phase=inGame overlay=hidden within=5
     api refuse

@@ -5,10 +5,17 @@ import XCTest
 final class FakeLiveServerTests: XCTestCase {
     func testPayloadIsReadByTheProductionParser() {
         let data = FakeGame.payload(champion: "Miss Fortune", level: 7, mode: "KIWI", gameTime: 321.5)
-        XCTAssertEqual(LiveClient.parse(data), .inGame(GameSnapshot(
+        var expected = GameSnapshot(
             gameMode: "KIWI", gameTime: 321.5, championName: "Miss Fortune",
             rawChampionName: "game_character_displayname_MissFortune", level: 7, items: []
-        )))
+        )
+        expected.localPlayerToken = FakeGame.player.hashValue
+        expected.spellEvidence = SpellEvidence(player: FakeGame.player, spells: [
+            "summonerSpellOne": ["displayName": "Flash", "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"],
+            "summonerSpellTwo": ["displayName": "Heal", "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerHeal_DisplayName"],
+        ])
+        XCTAssertNotNil(expected.spellEvidence)
+        XCTAssertEqual(LiveClient.parse(data), .inGame(expected))
     }
 
     func testGameClockRunsOnFromItsStart() {

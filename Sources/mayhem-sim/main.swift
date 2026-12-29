@@ -6,6 +6,7 @@ struct Offer: Decodable {
     let level: Int?
     let items: [String]?
     let augments: [String]
+    let confirmed: [String]?
 }
 
 struct Output: Encodable {
@@ -20,6 +21,8 @@ struct Output: Encodable {
     }
 
     struct Card: Encodable {
+        let score: Int?
+        let explanation: FitScore?
         let title: String
         let effect: String?
         let fit: String?
@@ -39,12 +42,18 @@ do {
     let explain = CommandLine.arguments.contains("--explain")
     let store = try ContentStore.bundled()
     let matcher = NameMatcher(augments: store.augments)
+    let fit = FitEngine(store: store)
     let engine = NoteEngine(store: store)
     let offers = try JSONDecoder().decode([Offer].self, from: FileHandle.standardInput.readDataToEndOfFile())
 
     let outputs = offers.map { offer -> Output in
         let matches = offer.augments.map { name in (name, store.augment(id: name) ?? matcher.match(name)) }
         let notes = engine.notes(champion: offer.champion, augmentIDs: matches.compactMap { $0.1?.id }, ownedItems: offer.items ?? [])
+        let confirmed = Set((offer.confirmed ?? []).compactMap { name in
+            store.augment(id: name)?.id ?? store.augments.first { $0.name == name }?.id
+        })
+        let scores = fit.scores(champion: offer.champion, candidates: notes.cards.map(\.augmentID),
+                                items: offer.items ?? [], confirmed: confirmed)
         return Output(
             champion: offer.champion,
             championLine: notes.championLine,
@@ -56,6 +65,7 @@ do {
                     )
                 }
                 return Output.Card(
+                    score: scores[card.augmentID]?.value, explanation: explain ? scores[card.augmentID] : nil,
                     title: card.title, effect: card.effect, fit: card.fit.first, kind: card.kind, source: card.source,
                     losingCandidates: explain ? Array(losing) : nil
                 )

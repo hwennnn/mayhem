@@ -1,4 +1,4 @@
-import CoreGraphics
+import AppKit
 import XCTest
 @testable import Mayhem
 @testable import MayhemCore
@@ -55,29 +55,27 @@ final class OverlayLayoutTests: XCTestCase {
         XCTAssertLessThanOrEqual(real.frames[0].maxX, 2304 * 0.30)
     }
 
-    /// Every note the content can produce fits its badge in the room above the cards; long ones end in an ellipsis
-    /// after three lines, and the verdict line is never pushed out.
     func testEveryBadgeFitsAboveTheCards() throws {
         let cards = try allCards()
         XCTAssertGreaterThan(cards.count, 1000)
-        for size in [CGSize(width: 1024, height: 768), CGSize(width: 1280, height: 720), CGSize(width: 1920, height: 1080), CGSize(width: 2304, height: 1296)] {
+        // The only rendered strings are 0...10, a dash and the optional question mark.
+        // Check every state, including the widest score, at every supported size.
+        for size in sizes + [CGSize(width: 2304, height: 1296)] {
             for count in [3, 4] {
-                let metrics = OverlayMetrics.fitted(to: size).columns(count)
-                let width = BadgeLayout.textWidth(badgeWidth: BadgeLayout.width(window: size, metrics: metrics), metrics: metrics)
-                XCTAssertGreaterThan(width, 90, "\(size) \(count)")
-                let room: CGFloat = (size.height * metrics.badgeBottomFraction).rounded(.down) - metrics.edgeInset
-                var cut = 0
-                for card in cards {
-                    let plan = BadgePlan.make(card, textWidth: width, metrics: metrics)
-                    XCTAssertLessThanOrEqual(plan.noteLines, 3)
-                    XCTAssertLessThanOrEqual(plan.height, room, "\(Int(size.width)) \(count): \(card.title)")
-                    if plan.truncated { cut += 1 }
-                }
-                if size.width >= 1920, count == 3 {
-                    XCTAssertEqual(cut, 0, "a large window with three cards holds every note in full")
+                let m = OverlayMetrics.fitted(to: size).columns(count)
+                let layout = BadgeLayout.make(window: size, height: m.scoreSize, metrics: m)
+                XCTAssertTrue(layout.frames.allSatisfy { $0.height == m.scoreSize })
+                let font = NSFont.monospacedDigitSystemFont(ofSize: m.scoreFontSize, weight: .semibold)
+                let cue = NSFont.systemFont(ofSize: m.scoreFontSize * 0.58, weight: .semibold)
+                let inset = ("?" as NSString).size(withAttributes: [.font: cue]).width + m.scoreSize * 0.18
+                for score in (0...10).map(String.init) + ["—"] {
+                    let size = (score as NSString).size(withAttributes: [.font: font])
+                    XCTAssertLessThan(size.width + 2 * inset, layout.width)
+                    XCTAssertLessThanOrEqual(size.height, m.scoreSize)
                 }
             }
         }
+        XCTAssertTrue(cards.allSatisfy { $0.spokenScore.hasSuffix("Fit unavailable") })
     }
 
     /// From the first real three-card offer: titles at 30.8%, 49.9% and 69.2% across, not where the practice picker has them.
@@ -108,25 +106,13 @@ final class OverlayLayoutTests: XCTestCase {
         }
     }
 
-    func testBadgeWithoutANoteIsOneLineTall() {
-        let plain = OverlayContent.Card(augmentID: "a", title: "t", effect: "e", fitLabel: nil, fit: nil)
-        XCTAssertEqual(BadgePlan.make(plain, textWidth: 150), BadgePlan(noteLines: 0, height: 56, truncated: false))
-        XCTAssertEqual(BadgePlan.make(nil, textWidth: 150).noteLines, 0)
-        let long = OverlayContent.Card(augmentID: "a", title: "t", effect: "e", fitLabel: "Synergy", fit: String(repeating: "word ", count: 80))
-        let plan = BadgePlan.make(long, textWidth: 150)
-        XCTAssertTrue(plan.truncated)
-        XCTAssertEqual(plan.noteLines, 3)
-    }
-
-    func testBestCardNeedsACompleteComparison() {
-        func rating(_ grade: AugmentGrade, _ order: Int) -> AugmentRating { AugmentRating(grade: grade, order: order) }
-        XCTAssertNil(OverlayContent.best(of: [rating(.c, 90), rating(.a, 12), nil, rating(.a, 20)]))
-        XCTAssertEqual(OverlayContent.best(of: [rating(.b, 40), rating(.b, 40)]), 0, "a tie goes to the left card")
-        XCTAssertNil(OverlayContent.best(of: [rating(.s, 1), nil, nil]), "one letter is not a comparison")
-        XCTAssertNil(OverlayContent.best(of: [nil, nil, nil, nil]))
-        XCTAssertEqual(OverlayContent.best(of: [rating(.b, 3), rating(.a, 80)]), 1, "an overall letter and a champion's own compare by letter first")
-        XCTAssertEqual(OverlayContent.verdict(.s, champion: "Jarvan IV"), "Great on Jarvan IV")
-        XCTAssertEqual(OverlayContent.verdict(.d, champion: nil), "Poor")
+    func testBadgeFootprintIsIndependentOfNotesAndScore() {
+        let window = CGSize(width: 1280, height: 720)
+        for count in [3, 4] {
+            let layout = BadgeLayout.make(window: window, height: metrics.scoreSize, metrics: metrics.columns(count))
+            XCTAssertEqual(layout.frames.map(\.width), Array(repeating: 76, count: count))
+            XCTAssertEqual(Set(layout.frames.map(\.midY)).count, 1)
+        }
     }
 
     func testSizesGrowWithTheWindowUpToOneAndAHalfTimes() {

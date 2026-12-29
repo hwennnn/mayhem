@@ -58,8 +58,10 @@ public struct ReadStats: Equatable, Sendable {
     public let headingVisible: Bool
     /// The item shop's own labels were on screen.
     public let shopOpen: Bool
+    public let cleanExit: Bool
 
-    public init(durationMs: Int, lineCount: Int, matchedSlots: Int, lowestSimilarity: Double?, unreadableSlots: Int = 0, headingVisible: Bool = false, shopOpen: Bool = false) {
+    public init(durationMs: Int, lineCount: Int, matchedSlots: Int, lowestSimilarity: Double?, unreadableSlots: Int = 0, headingVisible: Bool = false, shopOpen: Bool = false, cleanExit: Bool = false) {
+        self.cleanExit = cleanExit
         self.shopOpen = shopOpen
         self.durationMs = durationMs
         self.lineCount = lineCount
@@ -179,9 +181,14 @@ public enum CardReader {
         var lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: titleStrip)
         var found = picker(in: lines, matcher: matcher)
         let shop = found == nil && Self.showsShop(lines)
+        let needsWideRead = !Self.namesEveryCard(found, lines: lines) && Self.hintsAtPicker(lines, matcher: matcher)
+        // Empty OCR can be a failed request. Allow sparse gameplay text but
+        // reject a scoreboard, shop, heading or even one stray card title.
+        let cleanExit = found == nil && !shop && (1...9).contains(lines.count)
+            && !lines.contains { $0.text.contains("/") } && !needsWideRead
         // No augment name and no heading in the strip: no picker is open, and the whole band is not read at all.
         // During play that band holds chat, names and scores, and reading it held up the next frame for many seconds.
-        if !Self.namesEveryCard(found, lines: lines), Self.hintsAtPicker(lines, matcher: matcher) {
+        if needsWideRead {
             lines = await recognise(image, customWords: matcher.names + WexiSlots.headings, band: band)
             found = picker(in: lines, matcher: matcher)
         }
@@ -209,7 +216,7 @@ public enum CardReader {
                 lowestSimilarity: found?.lowestSimilarity,
                 unreadableSlots: found?.reading.unreadableSlots ?? 0,
                 headingVisible: found?.reading.headingVisible ?? false,
-                shopOpen: shop
+                shopOpen: shop, cleanExit: cleanExit && reading == nil
             )
         )
     }

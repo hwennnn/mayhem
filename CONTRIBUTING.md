@@ -10,7 +10,7 @@ Open an issue with:
 2. The line Mayhem showed.
 3. What is wrong with it, and where the game says so (tooltip text or patch notes).
 
-A note states what an augment does and how it interacts with a kit. It never says whether to take the card: the letter on the badge comes from data, not from notes. Reports that ask for win rates or pick rates will be closed: Riot's rules forbid them and so does this project.
+A note states what an augment does and how it interacts with a kit. It never says whether to take the card. The Fit engine scores cards separately. Reports that ask for win rates or pick rates will be closed: Riot's rules forbid them and so does this project.
 
 ## Reporting a reading problem
 

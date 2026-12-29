@@ -5,11 +5,11 @@ public struct SessionTracker: Sendable {
     /// A game clock that went back by more than this is another game. Less is the same game catching up
     /// after a reconnect or a pause, and must not wipe an offer that is still on screen.
     public static let rewindMeansNewGame: Double = 5
-    public static let offerDelay: TimeInterval = 0.25
+    public static let offerDelay: TimeInterval = 7.0 / 32
     public static let negativesToHide = 2
     public static let captureWatchdog: TimeInterval = 5
     /// One early recovery for a visible offer. A persistent stall falls back to the normal watchdog.
-    static let visibleWatchdog: TimeInterval = 0.8
+    static let visibleWatchdog: TimeInterval = 0.75
     public static let slots = 3
 
     public struct Offer: Equatable, Sendable {
@@ -22,6 +22,7 @@ public struct SessionTracker: Sendable {
     }
 
     public struct Output: Equatable, Sendable {
+        public let match: Int
         public let phase: GamePhase
         public let snapshot: GameSnapshot?
         public let offer: Offer?
@@ -30,6 +31,7 @@ public struct SessionTracker: Sendable {
         public let events: [DiagnosticEvent]
     }
 
+    private var match = 0
     private var schedule: ProbeSchedule
     private let pickLevels: [Int]
     private var snapshot: GameSnapshot?
@@ -70,10 +72,14 @@ public struct SessionTracker: Sendable {
             return output(now: now)
         }
 
-        if let previous = snapshot, current.gameTime < previous.gameTime - Self.rewindMeansNewGame {
+        if let previous = snapshot,
+           current.gameTime < previous.gameTime - Self.rewindMeansNewGame ||
+            GameModeKind(gameMode: current.gameMode) != mode {
             endGame(idle: .loading)
         }
-        let started = snapshot == nil
+        if let previous = snapshot, previous.localPlayerToken != current.localPlayerToken {
+            endGame(idle: .loading)
+        }
         let previousLevel = snapshot?.level
         snapshot = current
         lastGoodAt = now
@@ -90,7 +96,9 @@ public struct SessionTracker: Sendable {
         }
         let input = ProbeSchedule.Input(inGame: true, previousLevel: previousLevel, level: current.level, secondsSincePicker: nil)
         let delay = schedule.nextDelay(input, now: now) ?? ProbeSchedule.slowDelay
-        nextProbeAt = started ? now : min(nextProbeAt ?? .infinity, now + delay)
+        // A pick level can arrive during the quiet rest. Use this poll as a wakeup.
+        let immediate = schedule.startsFastWindow(from: previousLevel, to: current.level)
+        nextProbeAt = immediate ? now : min(nextProbeAt ?? .infinity, now + delay)
         return output(now: now)
     }
 
@@ -120,6 +128,13 @@ public struct SessionTracker: Sendable {
         guard accept(generation) else { return output(now: now) }
         negative()
         nextProbeAt = now + probeDelay(now: now)
+        return output(now: now)
+    }
+
+    /// One fresh witness on a press, without superseding a read or extending the fast window.
+    public mutating func witnessIfIdle(now: TimeInterval) -> Output? {
+        guard inFlight == nil, offer != nil else { return nil }
+        nextProbeAt = now
         return output(now: now)
     }
 
@@ -174,6 +189,7 @@ public struct SessionTracker: Sendable {
         if offer != nil {
             events.append(.overlay(shown: false, reason: idle == .noGame ? .gameEnded : .newGame, cards: 0))
         }
+        match += 1
         snapshot = nil
         mode = nil
         offer = nil
@@ -226,6 +242,6 @@ public struct SessionTracker: Sendable {
             reportedPhase = phase
         }
         defer { events = [] }
-        return Output(phase: phase, snapshot: snapshot, offer: offer, nextProbeDelay: delay, capture: capture, events: events)
+        return Output(match: match, phase: phase, snapshot: snapshot, offer: offer, nextProbeDelay: delay, capture: capture, events: events)
     }
 }

@@ -205,7 +205,7 @@ final class ReadinessChecker: ObservableObject {
         let store = model.store
         input.content = ReadinessInput.Content(
             patch: store.patch, augments: store.augments.count,
-            champions: store.champions.filter(\.hasProfile).count, problems: store.validate().count
+            champions: store.champions.filter(\.hasProfile).count, problems: store.validate().count + (model.fit.available ? 0 : 1)
         )
         refresh()
     }

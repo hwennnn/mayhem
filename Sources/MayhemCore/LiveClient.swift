@@ -6,15 +6,24 @@ public struct GameSnapshot: Equatable, Sendable {
     public let championName: String
     public let rawChampionName: String
     public let level: Int
+    // Process-local identity only. No player names enter the snapshot or diagnostics.
+    var localPlayerToken: Int?
+    public var verifiedLocalPlayer: Bool { localPlayerToken != nil }
+    var spellEvidence: SpellEvidence?
     public let items: [String]
+    public let itemIDs: [Int]
+    /// Only rows without a numeric identity may fall back to a name.
+    public let unnumberedItems: [String]
 
-    public init(gameMode: String, gameTime: Double, championName: String, rawChampionName: String, level: Int, items: [String]) {
+    public init(gameMode: String, gameTime: Double, championName: String, rawChampionName: String, level: Int, items: [String], itemIDs: [Int] = [], unnumberedItems: [String]? = nil) {
         self.gameMode = gameMode
         self.gameTime = gameTime
         self.championName = championName
         self.rawChampionName = rawChampionName
         self.level = level
         self.items = items
+        self.itemIDs = itemIDs
+        self.unnumberedItems = unnumberedItems ?? (itemIDs.isEmpty ? items : [])
     }
 }
 
@@ -75,14 +84,25 @@ public enum LiveClient {
         let game = root["gameData"] as? [String: Any]
         let items = player?["items"] as? [[String: Any]] ?? []
 
-        return .inGame(GameSnapshot(
+        var snapshot = GameSnapshot(
             gameMode: game?["gameMode"] as? String ?? "",
             gameTime: (game?["gameTime"] as? NSNumber)?.doubleValue ?? 0,
             championName: player?["championName"] as? String ?? "",
             rawChampionName: player?["rawChampionName"] as? String ?? "",
             level: level,
-            items: items.compactMap { $0["displayName"] as? String }
-        ))
+            items: items.compactMap { $0["displayName"] as? String },
+            itemIDs: items.compactMap { $0["itemID"] as? Int },
+            unnumberedItems: items.compactMap { $0["itemID"] == nil ? $0["displayName"] as? String : nil }
+        )
+        if let player, let id = active["riotId"] as? String, player["riotId"] as? String == id,
+           id.split(separator: "#", omittingEmptySubsequences: false).count == 2,
+           !id.hasPrefix("#"), !id.hasSuffix("#") {
+            snapshot.localPlayerToken = id.hashValue
+            if let spells = player["summonerSpells"] as? [String: Any] {
+                snapshot.spellEvidence = SpellEvidence(player: id, spells: spells)
+            }
+        }
+        return .inGame(snapshot)
     }
 
     public static func fetch() async -> GameState {
