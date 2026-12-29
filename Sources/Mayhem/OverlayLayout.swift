@@ -170,14 +170,6 @@ struct BuildColumnLayout: Equatable {
         ))
     }
 
-    /// Beside the item shop, which real games showed starting 37% across: the column's right edge stops short of it.
-    static func beside(shop window: CGSize, metrics: OverlayMetrics = .standard) -> BuildColumnLayout {
-        let width: CGFloat = min(window.width * metrics.buildWidthFraction, metrics.buildMaxWidth).rounded(.down)
-        let right: CGFloat = (window.width * 0.365).rounded(.down)
-        let top: CGFloat = (window.height * metrics.buildTopFraction).rounded(.down)
-        return BuildColumnLayout(frame: CGRect(x: max(metrics.edgeInset, right - width), y: top, width: width, height: max(0, window.height * 0.6 - top)))
-    }
-
     /// Lines the role under the champion's name and a build's "name  reason" line may take, so neither is cut off.
     static let roleMaxLines = 3
     static let reasonMaxLines = 4
@@ -312,16 +304,13 @@ struct OverlayContent: Equatable {
     let champion: Champion?
     let builds: [Build]
     let simulation: Bool
-    /// Shown for the item shop, not for a pick: no badges, and the build column stands beside the shop.
-    var shop = false
 
     var unreadSlots: Int { slots.filter { $0 == nil }.count }
 
     static func make(state: AppState, store: ContentStore, metrics: OverlayMetrics = .standard) -> OverlayContent? {
-        guard !state.overlayHidden, state.gameFront, let frame = state.windowFrame else { return nil }
-        guard state.phase == .picker, let offer = state.offer, let notes = state.notes else {
-            return shop(state: state, store: store, frame: frame)
-        }
+        guard !state.overlayHidden, state.gameFront, state.phase == .picker,
+              let frame = state.windowFrame, let offer = state.offer, let notes = state.notes
+        else { return nil }
 
         var metrics = metrics
         metrics.slotCentres = WexiSlots.Layout.of(count: offer.slotCount).centres
@@ -348,27 +337,20 @@ struct OverlayContent: Equatable {
         Card(augmentID: note.augmentID, title: note.title)
     }
 
-    /// The overlay while the item shop is open: what to buy next, beside the shop, and nothing else.
-    static func shop(state: AppState, store: ContentStore, frame: CGRect) -> OverlayContent? {
-        guard state.shopOpen, state.phase == .inGame, let snapshot = state.snapshot,
-              let champion = champion(named: store.championName(of: snapshot), store: store)
-        else { return nil }
-        var paths = ItemPath.next(state.itemPaths, owned: snapshot.items, limit: NoteEngine.maxBuilds)
-        if paths.isEmpty {
-            paths = NoteEngine(store: store).notes(champion: champion.name, augmentIDs: [], ownedItems: snapshot.items).builds
-        }
-        guard !paths.isEmpty else { return nil }
-        return OverlayContent(
-            frame: frame, windowLayer: state.windowLayer, slots: [], champion: champion,
-            builds: paths.prefix(NoteEngine.maxBuilds).map { build($0, store: store) },
-            simulation: state.simulation, shop: true
-        )
-    }
-
     /// What players build on this champion, following the items already owned; the written notes until that is known.
     static func builds(notes: OfferNotes, state: AppState) -> [BuildPath] {
         let next = ItemPath.next(state.itemPaths, owned: state.snapshot?.items ?? [], limit: NoteEngine.maxBuilds)
         return next.isEmpty ? Array(notes.builds.prefix(NoteEngine.maxBuilds)) : next
+    }
+
+    /// The same, when no offer is open: there are no notes yet, so the written builds are looked up.
+    static func builds(state: AppState, champion: String, store: ContentStore) -> [BuildPath] {
+        if let notes = state.notes { return builds(notes: notes, state: state) }
+        let owned = state.snapshot?.items ?? []
+        let next = ItemPath.next(state.itemPaths, owned: owned, limit: NoteEngine.maxBuilds)
+        if !next.isEmpty { return next }
+        let written = NoteEngine(store: store).notes(champion: champion, augmentIDs: [], ownedItems: owned).builds
+        return Array(written.prefix(NoteEngine.maxBuilds))
     }
 
     static func champion(named name: String?, store: ContentStore) -> Champion? {
