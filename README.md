@@ -54,7 +54,9 @@ Good to know on a new Mac:
 
 Badges stay in screen order, one per card. A fit line is marked as a synergy, a trade-off or a conflict; it describes an interaction and nothing more.
 
-![Champion select: the list of champions with their tiers beside the client](docs/assets/champion-select.png)
+![Champion select: the list of champions with their tiers beside the client](https://github.com/user-attachments/assets/23e6d358-9414-4291-98ac-06e9a4f22b1f)
+
+*A drawn mock. The tiers in this picture are made up; in the app they come from AramMeta.*
 
 ## What it does and does not do
 

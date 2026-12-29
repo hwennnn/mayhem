@@ -181,9 +181,13 @@ enum Screenshots {
 
     private static func lobby(_ fixture: LobbyFixture, size: CGSize, art: Bool, store: ContentStore) async -> NSBitmapImageRep? {
         let icons = art ? IconCache.standard(for: store) : IconCache(store: nil)
-        // Only labels the app really fetched are ever shown; without a cache every row is Unranked.
+        // With art: only labels the app really fetched, so without a cache every row is Unranked.
+        // Without art the picture is for a public page and carries made-up tiers instead of published ones.
+        let ids = fixture.team + fixture.bench
         let tiers: TierSource = fixture.ranked ? AppTiers.cached(store: store) : NoTiers()
-        let content = LobbyContent.make(championIDs: fixture.team + fixture.bench, current: fixture.team.first, store: store, tiers: tiers)
+        let content = fixture.ranked && !art
+            ? LobbyContent.sample(championIDs: ids, current: fixture.team.first, store: store)
+            : LobbyContent.make(championIDs: ids, current: fixture.team.first, store: store, tiers: tiers)
         await icons.settle(content.rows.map { .champion($0.id) })
         func names(_ ids: [String]) -> [String] { ids.compactMap { id in store.champions.first { $0.id == id }?.name } }
         let mock = MockLobby.render(.lobby(team: names(fixture.team), bench: names(fixture.bench)), size: size, scale: 2, backdrop: .calm)

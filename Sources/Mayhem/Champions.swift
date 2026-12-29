@@ -25,6 +25,21 @@ final class NoTiers: TierSource {
     func championURL(for championID: String) -> URL { ChampionTiers.siteURL }
 }
 
+/// Made-up labels for the pictures in the README. They follow the letters of the champion's id and
+/// nothing else, so no published tier data ends up in a public picture. Never used while playing.
+final class PictureTiers: TierSource {
+    static let credit = "Sample tiers"
+    static let footnote = "made up for this picture"
+
+    let patch: String? = nil
+    func label(for championID: String) -> TierLabel {
+        let ranked: [TierLabel] = TierLabel.allCases.filter { $0 != .unranked }
+        let sum: Int = championID.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        return ranked[sum % ranked.count]
+    }
+    func championURL(for championID: String) -> URL { ChampionTiers.siteURL }
+}
+
 /// The app's one source of tier labels: what AramMeta published, kept on disk between launches.
 enum AppTiers {
     static var cacheFile: URL {

@@ -19,8 +19,10 @@ struct LobbyContent: Equatable {
     let rows: [Row]
     /// Champions left out because the list is capped.
     let more: Int
-    /// The quiet, click-through part of the footer after "Data: AramMeta".
-    let footnote: String
+    /// The first footer line: where the tiers come from.
+    var credit = ChampionTiers.attribution
+    /// The quiet, click-through part of the footer under the credit.
+    var footnote: String
     /// Shown instead of rows when nothing was read.
     let emptyLine: String?
 
@@ -53,6 +55,14 @@ struct LobbyContent: Equatable {
             footnote: footnote(tiersPatch: tiers.patch),
             emptyLine: known.isEmpty ? "No champions read yet" : nil
         )
+    }
+
+    /// The list for a public picture: made-up tiers, and a footer that says so instead of naming a source.
+    static func sample(championIDs: [String], current: String?, store: ContentStore) -> LobbyContent {
+        var content = make(championIDs: championIDs, current: current, store: store, tiers: PictureTiers())
+        content.credit = PictureTiers.credit
+        content.footnote = PictureTiers.footnote
+        return content
     }
 
     /// Labels are only shown for our own patch; otherwise every champion is Unranked and the footer says why.
@@ -169,7 +179,7 @@ struct LobbyListView: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 // Drawn as text: the list never takes clicks. A tiny panel over these words opens the link.
-                Text(ChampionTiers.attribution)
+                Text(content.credit)
                     .font(.system(size: metrics.captionSize))
                     .foregroundStyle(.white.opacity(metrics.secondaryOpacity))
                     .underline()
