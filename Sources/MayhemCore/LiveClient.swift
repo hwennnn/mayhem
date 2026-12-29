@@ -70,9 +70,8 @@ public enum LiveClient {
               let level = active["level"] as? Int
         else { return .loading }
 
-        let names = identifiers(of: active)
         let players = root["allPlayers"] as? [[String: Any]] ?? []
-        let player = players.first { !identifiers(of: $0).isDisjoint(with: names) }
+        let player = activePlayer(active, in: players)
         let game = root["gameData"] as? [String: Any]
         let items = player?["items"] as? [[String: Any]] ?? []
 
@@ -121,8 +120,30 @@ public enum LiveClient {
         }
     }
 
-    private static func identifiers(of player: [String: Any]) -> Set<String> {
-        Set(["riotId", "riotIdGameName", "summonerName"].compactMap { player[$0] as? String }.filter { !$0.isEmpty })
+    /// Game names can be shared. Prefer a tagged identity and never guess between namesakes.
+    private static func activePlayer(_ active: [String: Any], in players: [[String: Any]]) -> [String: Any]? {
+        func tagged(_ row: [String: Any]) -> String? {
+            for key in ["riotId", "summonerName"] {
+                if let id = row[key] as? String, id.contains("#") { return id }
+            }
+            guard let name = row["riotIdGameName"] as? String, !name.isEmpty,
+                  let tag = row["riotIdTagLine"] as? String, !tag.isEmpty else { return nil }
+            return name + "#" + tag
+        }
+        func names(_ row: [String: Any]) -> Set<String> {
+            Set(["riotId", "riotIdGameName", "summonerName"].compactMap { row[$0] as? String }.filter { !$0.isEmpty })
+        }
+        let candidates: [[String: Any]]
+        if let id = tagged(active) {
+            let exact = players.filter { tagged($0) == id }
+            if !exact.isEmpty { return exact.count == 1 ? exact.first : nil }
+            candidates = players.filter { tagged($0) == nil }
+        } else {
+            candidates = players
+        }
+        let aliases = names(active)
+        let matches = candidates.filter { !names($0).isDisjoint(with: aliases) }
+        return matches.count == 1 ? matches.first : nil
     }
 
     private static let session: URLSession = {

@@ -18,6 +18,11 @@ final class OfferRegressionTests: XCTestCase {
         return cards.first ?? CardNote(augmentID: augment, title: "", effect: nil, fit: [])
     }
 
+    func testKitSpecificNotesForSpinsAndSpellCooldowns() {
+        XCTAssertEqual(card("Garen", "ARAM_SpinToWin").source, .pair)
+        XCTAssertEqual(card("Ahri", "ARAM_Recursion").source, .pair)
+    }
+
     /// "A kit that seldom attacks" was shown to melee fighters because they lacked an attacker tag.
     func testAttackAugmentsDoNotCallFightersNonAttackers() {
         for champion in ["Fiora", "Garen", "Pyke", "Urgot", "Alistar"] {
@@ -108,5 +113,14 @@ final class OfferRegressionTests: XCTestCase {
         let stray = engine.notes(champion: "Yasuo", augmentIDs: [], ownedItems: ["Bramble Vest", "Not An Item"])
         XCTAssertEqual(stray.builds.map(\.name), profile.builds.map(\.name))
         XCTAssertEqual(stray.builds.map(\.reason), profile.builds.map(\.when))
+    }
+}
+
+extension OfferRegressionTests {
+    func testMageAttacksCanStillUseDoubleTapAndItemsNeedNotGrantPower() {
+        let notes = engine.notes(champion: "Ahri", augmentIDs: ["ARAM_DoubleTap", "ARAM_BigBrain", "ARAM_JeweledGauntlet"],
+                                 ownedItems: ["Infinity Edge", "Boots"])
+        XCTAssertEqual(notes.cards.first?.kind, .tradeoff)
+        XCTAssertFalse(notes.cards.flatMap(\.fit).contains { $0.contains("never happens") || $0.contains("every item") })
     }
 }

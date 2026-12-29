@@ -124,14 +124,16 @@ public struct NoteEngine: Sendable {
         }
         guard shown.count >= 2 else { return [] }
         let owned = Set(ownedItems.map(ContentStore.itemKey))
-        let counted = shown.enumerated().map { index, build -> (index: Int, owned: Int, build: BuildPath) in
-            let items = Array(build.items.prefix(BuildPath.shownItems))
-            return (index, items.filter { owned.contains(ContentStore.itemKey($0)) }.count, BuildPath(name: build.name, when: build.when, items: items, core: build.core))
+        let counted = shown.enumerated().compactMap { index, build -> (index: Int, owned: Int, build: BuildPath)? in
+            let missing = build.items.filter { !owned.contains(ContentStore.itemKey($0)) }
+            guard !missing.isEmpty else { return nil }
+            let count = build.items.count - missing.count
+            let reason = count > 0 ? "You own \(count) of \(build.items.count)" : build.when
+            let items = Array(missing.prefix(BuildPath.shownItems))
+            return (index, count, BuildPath(name: build.name, when: build.when, items: items, core: build.core, reason: reason))
         }
-        return counted.sorted { $0.owned != $1.owned ? $0.owned > $1.owned : $0.index < $1.index }.prefix(maxBuilds).map { entry in
-            let reason = entry.owned > 0 ? "You own \(entry.owned) of \(entry.build.items.count)" : entry.build.when
-            return BuildPath(name: entry.build.name, when: entry.build.when, items: entry.build.items, core: entry.build.core, reason: reason)
-        }
+        return counted.sorted { $0.owned != $1.owned ? $0.owned > $1.owned : $0.index < $1.index }
+            .prefix(maxBuilds).map(\.build)
     }
 
     private static func allowed(_ text: String) -> String? {

@@ -25,6 +25,24 @@ final class LiveClientTests: XCTestCase {
         )))
     }
 
+    func testSharedNameCannotSupplyAnotherPlayersChampionOrItems() throws {
+        let rows = [
+            ["riotId": "Twin#A", "riotIdGameName": "Twin", "championName": "Ahri", "items": [["displayName": "Boots"]]],
+            ["riotId": "Twin#B", "riotIdGameName": "Twin", "championName": "Garen", "items": [["displayName": "Black Cleaver"]]],
+        ] as [[String: Any]]
+        func snapshot(_ tag: String?) throws -> GameSnapshot? {
+            var active: [String: Any] = ["level": 7, "riotIdGameName": "Twin"]
+            active["riotIdTagLine"] = tag
+            let data = try JSONSerialization.data(withJSONObject: ["activePlayer": active, "allPlayers": rows])
+            guard case let .inGame(game) = LiveClient.parse(data) else { return nil }
+            return game
+        }
+        XCTAssertEqual(try snapshot("B")?.championName, "Garen")
+        XCTAssertEqual(try snapshot("B")?.items, ["Black Cleaver"])
+        XCTAssertEqual(try snapshot("C")?.championName, "")
+        XCTAssertEqual(try snapshot(nil)?.items, [])
+    }
+
     func testUnmatchedPlayerStillReportsLevel() {
         let data = Data(#"{"activePlayer":{"level":5,"riotId":"A#1"},"allPlayers":[{"riotId":"B#2","championName":"Ahri"}],"gameData":{"gameMode":"KIWI","gameTime":10}}"#.utf8)
         XCTAssertEqual(LiveClient.parse(data), .inGame(GameSnapshot(
