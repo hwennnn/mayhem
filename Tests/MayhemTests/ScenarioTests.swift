@@ -79,6 +79,8 @@ final class ScenarioTests: XCTestCase {
         XCTAssertEqual(error("scene picker $a9 | B | C")?.message, "unknown variable $a9")
         XCTAssertEqual(error("dance")?.message, "unknown step \"dance\"")
         XCTAssertNotNil(error("scene picker A | B"))
+        XCTAssertNil(error("scene unreadable 3 A | B | C | D"))
+        XCTAssertNotNil(error("scene picker A | B | C | D | E"))
         XCTAssertNotNil(error("scene unreadable 3 A | B | C"))
         XCTAssertNotNil(error("scene theatre"))
         XCTAssertNotNil(error("size 12x10"))
@@ -133,7 +135,8 @@ final class ScenarioTests: XCTestCase {
     }
 
     func testReportLatencyAndSummary() {
-        XCTAssertEqual(RehearsalReport.latency("x", [900, 100, 500]), .init(kind: "x", count: 3, medianMs: 500, worstMs: 900))
+        XCTAssertEqual(RehearsalReport.latency("x", [900, 100, 500]), .init(kind: "x", count: 3, medianMs: 500, worstMs: 900, p95Ms: 900))
+        XCTAssertEqual(RehearsalReport.latency("x", Array(1...20)).p95Ms, 19)
         XCTAssertEqual(RehearsalReport.latency("x", []), .init(kind: "x", count: 0, medianMs: 0, worstMs: 0))
     }
 }

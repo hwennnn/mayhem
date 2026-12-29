@@ -43,6 +43,8 @@ struct AppState: Equatable {
     var grades: [String: AugmentRating] = [:]
     /// What players build on this champion. Empty until fetched; the written build notes show meanwhile.
     var itemPaths: [ItemPath] = []
+    /// A champion response can still replace the provisional overall letters.
+    var gradesPending = false
     /// Letters across every champion, for cards the champion's own data lacks.
     var overallGrades: [String: AugmentRating] = [:]
     /// The item shop is open in the game. Set by a look that saw its labels, cleared by two that did not.

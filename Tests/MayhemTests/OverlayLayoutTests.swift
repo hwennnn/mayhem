@@ -118,10 +118,10 @@ final class OverlayLayoutTests: XCTestCase {
         XCTAssertEqual(plan.noteLines, 3)
     }
 
-    func testBestCardIsTheHighestPlacedAndNeedsTwoLetters() {
+    func testBestCardNeedsACompleteComparison() {
         func rating(_ grade: AugmentGrade, _ order: Int) -> AugmentRating { AugmentRating(grade: grade, order: order) }
-        XCTAssertEqual(OverlayContent.best(of: [rating(.c, 90), rating(.a, 12), nil, rating(.a, 20)]), 1)
-        XCTAssertEqual(OverlayContent.best(of: [rating(.b, 40), rating(.b, 40), nil]), 0, "a tie goes to the left card")
+        XCTAssertNil(OverlayContent.best(of: [rating(.c, 90), rating(.a, 12), nil, rating(.a, 20)]))
+        XCTAssertEqual(OverlayContent.best(of: [rating(.b, 40), rating(.b, 40)]), 0, "a tie goes to the left card")
         XCTAssertNil(OverlayContent.best(of: [rating(.s, 1), nil, nil]), "one letter is not a comparison")
         XCTAssertNil(OverlayContent.best(of: [nil, nil, nil, nil]))
         XCTAssertEqual(OverlayContent.best(of: [rating(.b, 3), rating(.a, 80)]), 1, "an overall letter and a champion's own compare by letter first")

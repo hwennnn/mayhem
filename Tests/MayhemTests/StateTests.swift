@@ -63,6 +63,18 @@ final class StateTests: XCTestCase {
         XCTAssertFalse(shown.simulation)
     }
 
+    func testChampionGradeOverridesOverallAndMissingCardsStayUnrated() throws {
+        var state = picker(threeCards)
+        state.overallGrades = [ids[0]: AugmentRating(grade: .s, order: 1),
+                               ids[1]: AugmentRating(grade: .a, order: 2)]
+        state.grades = [ids[0]: AugmentRating(grade: .c, order: 80)]
+        let cards = try XCTUnwrap(content(state)).slots
+        XCTAssertEqual(cards.map { $0?.grade }, [.c, .a, nil])
+        XCTAssertTrue(cards[1]?.verdict?.hasSuffix(" overall") == true)
+        XCTAssertNil(cards[2]?.verdict)
+        XCTAssertFalse(cards[2]?.best == true)
+    }
+
     func testOverlayIsHiddenUnlessThePickerIsInFront() {
         var state = picker(threeCards)
         XCTAssertNotNil(content(state))
@@ -225,5 +237,69 @@ final class StateTests: XCTestCase {
         XCTAssertEqual(new.builds.first?.name, build.name, "the build the player is on is listed first")
         XCTAssertNotEqual(old.builds.first?.reason, new.builds.first?.reason)
         XCTAssertEqual(old.cards, new.cards, "the three card notes do not depend on items")
+    }
+}
+
+@MainActor
+private final class FailingSource: GameSource {
+    var needsPermission = false
+    var isFront = true
+    var attempts = 0
+    var failure = FailureReason.captureFailed(-3811)
+    let target = WindowPlace(frame: .zero, layer: 0, windowID: 1)
+
+    func place() -> WindowPlace? { target }
+
+    func capture(_ place: WindowPlace) async -> CaptureOutcome {
+        attempts += 1
+        return .failed(failure)
+    }
+}
+
+extension StateTests {
+    @MainActor
+    func testInternalCaptureErrorRetriesOnceOnlyWhileEligible() async {
+        let source = FailingSource()
+        _ = await source.captureWithRetry(source.target) { true }
+        XCTAssertEqual(source.attempts, 2)
+        _ = await source.captureWithRetry(source.target) { false }
+        XCTAssertEqual(source.attempts, 3)
+        source.isFront = false
+        _ = await source.captureWithRetry(source.target) { true }
+        XCTAssertEqual(source.attempts, 4)
+        source.isFront = true
+        source.failure = .permissionMissing
+        _ = await source.captureWithRetry(source.target) { true }
+        XCTAssertEqual(source.attempts, 5)
+    }
+
+    func testUnknownSlotAndCrossPopulationTieCannotDeclareWinner() throws {
+        var state = picker(threeCards)
+        state.grades = [ids[0]: .init(grade: .a, order: 10), ids[1]: .init(grade: .b, order: 20)]
+        XCTAssertFalse(try XCTUnwrap(content(state)).slots.contains { $0?.best == true })
+        state.overallGrades = [ids[2]: .init(grade: .a, order: 1)]
+        let mixed = try XCTUnwrap(content(state))
+        XCTAssertFalse(mixed.slots.contains { $0?.best == true })
+        XCTAssertEqual(mixed.slots[2]?.grade, .a)
+        state.grades[ids[2]] = .init(grade: .a, order: 15)
+        XCTAssertTrue(try XCTUnwrap(content(state)).slots[0]?.best == true)
+        state.offer = SessionTracker.Offer(cards: Array(threeCards.prefix(2)), unreadSlots: 1)
+        XCTAssertFalse(try XCTUnwrap(content(state)).slots.contains { $0?.best == true })
+    }
+
+    func testProvisionalOverallLettersStayVisibleWithoutAnEarlyWinner() throws {
+        var state = picker(threeCards)
+        state.overallGrades = [ids[0]: .init(grade: .a, order: 1), ids[1]: .init(grade: .b, order: 2),
+                               ids[2]: .init(grade: .c, order: 3)]
+        state.gradesPending = true
+        let provisional = try XCTUnwrap(content(state))
+        XCTAssertEqual(provisional.slots.map { $0?.grade }, [.a, .b, .c])
+        XCTAssertFalse(provisional.slots.contains { $0?.best == true })
+        state.gradesPending = false
+        XCTAssertTrue(try XCTUnwrap(content(state)).slots[0]?.best == true)
+        state.grades = [ids[1]: .init(grade: .s, order: 1)]
+        XCTAssertTrue(try XCTUnwrap(content(state)).slots[1]?.best == true)
+        state.snapshot = nil
+        XCTAssertFalse(try XCTUnwrap(content(state)).slots.contains { $0?.best == true })
     }
 }

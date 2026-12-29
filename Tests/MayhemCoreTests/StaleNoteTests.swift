@@ -179,3 +179,15 @@ final class StaleNoteTests: XCTestCase {
         return context.makeImage()
     }
 }
+
+extension StaleNoteTests {
+    func testChangedPixelsRemoveOldGradeWhileFuzzyReplacementIsPending() {
+        var stable = StableCards()
+        let start: [SlotPrint?] = [plain(20), plain(20), plain(20)]
+        let changed: [SlotPrint?] = [plain(20), plain(90), plain(20)]
+        _ = stable.observe(full(["a","b","c"]), exactTriple: true, prints: start)
+        let next = full(["a","x","c"])
+        XCTAssertEqual(stable.observe(next, exactTriple: false, prints: changed).map(\.slot), [0,2])
+        XCTAssertEqual(stable.observe(next, exactTriple: false, prints: changed).map(\.augmentID), ["a","x","c"])
+    }
+}

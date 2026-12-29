@@ -1,6 +1,7 @@
 [
   {"champion": "Aatrox", "augment": "Upgrade_SunderedSky", "kind": "synergy", "note": "His ult increases his healing, which also raises the larger Sundered Sky heal."},
   {"champion": "Aatrox", "augment": "Upgrade_Ravenous", "kind": "synergy", "note": "Each Q swing hits an area, and every enemy hit by a spell triggers Cleave."},
+  {"champion": "Ahri", "augment": "ARAM_Recursion", "kind": "synergy", "note": "Ability haste shortens the wait between Charms and between casts of Orb of Deception."},
   {"champion": "Ahri", "augment": "ARAM_Dashing", "kind": "synergy", "note": "Spirit Rush is three dashes, so the haste brings her whole escape and chase back sooner."},
   {"champion": "Akali", "augment": "ARAM_ShadowRunner", "kind": "synergy", "note": "Her shroud makes her invisible and E and R are dashes, so the speed burst triggers constantly."},
   {"champion": "Akali", "augment": "ARAM_MasterofDuality", "kind": "synergy", "note": "Her Q scales with both attack damage and ability power, so both stacking stats add damage."},
@@ -55,6 +56,7 @@
   {"champion": "Fizz", "augment": "ARAM_MysticPunch", "kind": "synergy", "note": "Urchin Strike applies on-hit effects, so the dash itself cuts his cooldowns."},
   {"champion": "Fizz", "augment": "ARAM_Vulnerability", "kind": "synergy", "note": "Seastone Trident makes his attacks bleed over several seconds, and that bleed can crit."},
   {"champion": "Galio", "augment": "ARAM_Vulnerability", "kind": "synergy", "note": "Winds of War leaves a tornado that deals damage over time, which can crit."},
+  {"champion": "Garen", "augment": "ARAM_SpinToWin", "kind": "synergy", "note": "Judgment is the spin. Its damage and cooldown change, while his execute is unaffected."},
   {"champion": "Garen", "augment": "KillSecured", "kind": "synergy", "note": "Speed toward low-health enemies helps him get in range for his execute."},
   {"champion": "Garen", "augment": "MightyShield", "kind": "synergy", "note": "Courage gives a shield on cast, which triggers the adaptive force during his spin."},
   {"champion": "Gragas", "augment": "ARAM_Cruelty", "kind": "synergy", "note": "Body Slam stuns every enemy it hits, and the comet lands while they are still held."},

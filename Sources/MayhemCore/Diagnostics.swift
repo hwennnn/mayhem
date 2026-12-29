@@ -107,6 +107,7 @@ public enum DiagnosticEvent: Equatable, Sendable {
     /// The three card columns after a reading: which hold a card, and which changed since the last one.
     case cards(shown: [Bool], changed: [Bool])
     case overlay(shown: Bool, reason: OverlayReason, cards: Int)
+    case suggestion(elapsedMs: Int, champion: Int, overall: Int, missing: Int)
     case readingDiscarded(DiscardReason)
     case failure(FailureReason)
 
@@ -123,6 +124,7 @@ public enum DiagnosticEvent: Equatable, Sendable {
         case .lobby: return "lobby"
         case .cards: return "cards"
         case .overlay: return "overlay"
+        case .suggestion: return "suggestion"
         case .readingDiscarded: return "discarded"
         case .failure: return "failure"
         }
@@ -143,8 +145,8 @@ public enum DiagnosticEvent: Equatable, Sendable {
         case let .capture(width, height, pixelWidth, pixelHeight, scale, onScreen, frontmost):
             return "capture window=\(width)x\(height)pt pixels=\(pixelWidth)x\(pixelHeight) scale=\(String(format: "%.2f", scale)) onScreen=\(onScreen) frontmost=\(frontmost)"
         case let .ocr(duration, lines, slots, lowest, heading, unreadable):
-            let base = "ocr \(duration)ms lines=\(lines) slots=\(min(max(slots, 0), 3)) lowest=\(lowest.rawValue)"
-            return base + " heading=\(heading) unreadable=\(min(max(unreadable, 0), 3))"
+            let base = "ocr \(duration)ms lines=\(lines) slots=\(min(max(slots, 0), 4)) lowest=\(lowest.rawValue)"
+            return base + " heading=\(heading) unreadable=\(min(max(unreadable, 0), 4))"
         case let .league(game, client):
             return "league game=\(game) client=\(client)"
         case let .lobby(label, champions, bench):
@@ -153,6 +155,8 @@ public enum DiagnosticEvent: Equatable, Sendable {
             return "cards shown=\(Self.bits(shown)) changed=\(Self.bits(changed))"
         case let .overlay(shown, reason, cards):
             return "overlay \(shown ? "show" : "hide") reason=\(reason.rawValue) cards=\(cards)"
+        case let .suggestion(elapsed, champion, overall, missing):
+            return "suggestion captureToPanel=\(elapsed)ms champion=\(champion) overall=\(overall) missing=\(missing)"
         case let .readingDiscarded(reason):
             return "discarded reading reason=\(reason.rawValue)"
         case let .failure(reason):

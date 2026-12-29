@@ -3,8 +3,9 @@ import XCTest
 
 final class ProbeScheduleTests: XCTestCase {
     func testQuietPaceIsQuickEnoughForAPickThatOpensLate() {
-        XCTAssertLessThanOrEqual(ProbeSchedule.slowDelay, 2)
-        XCTAssertLessThanOrEqual(ProbeSchedule.fastDelay, 1)
+        XCTAssertTrue((0.2...0.3).contains(SessionTracker.offerDelay))
+        XCTAssertLessThanOrEqual(ProbeSchedule.slowDelay, 0.65)
+        XCTAssertLessThanOrEqual(ProbeSchedule.fastDelay, 0.4)
     }
 
     private func input(previous: Int?, level: Int, picker: TimeInterval? = nil, manual: Bool = false, inGame: Bool = true) -> ProbeSchedule.Input {

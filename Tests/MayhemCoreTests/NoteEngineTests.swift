@@ -205,7 +205,9 @@ final class NoteEngineTests: XCTestCase {
 
         // Item names from the Live Client can differ slightly from the build text.
         let garen = engine.notes(champion: "Garen", augmentIDs: [], ownedItems: ["The Black Cleaver"])
-        XCTAssertTrue(garen.builds.first?.items.contains("Black Cleaver") == true)
+        XCTAssertFalse(garen.builds.flatMap(\.items).contains("Black Cleaver"))
+        let finished = engine.notes(champion: "Ahri", augmentIDs: [], ownedItems: last.items)
+        XCTAssertFalse(finished.builds.contains { $0.name == last.name })
         XCTAssertEqual(garen.builds.first?.reason?.hasPrefix("You own 1 of "), true)
         XCTAssertLessThanOrEqual(garen.builds.count, NoteEngine.maxBuilds)
     }

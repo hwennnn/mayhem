@@ -66,6 +66,14 @@ enum RehearsalScript {
     scene picker $a1 | $a2 | $a3
     expect phase=picker overlay=shown champion=$c1 within=8 hold=2
 
+    section Four cards and one reroll
+    scene picker $a1 | $a2 | $a3 | $a4
+    expect phase=picker overlay=shown within=4
+    scene picker $a1 | $a2 | $a3 | $a5
+    expect phase=picker overlay=shown within=4
+    scene picker $a1 | $a2 | $a3
+    expect phase=picker overlay=shown within=4
+
     section Window move and resize
     move 60,-40
     expect phase=picker overlay=shown within=3

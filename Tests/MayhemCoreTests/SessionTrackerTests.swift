@@ -88,10 +88,10 @@ final class SessionTrackerTests: XCTestCase {
         XCTAssertEqual(started.capture, 1)
         XCTAssertNil(started.offer)
 
-        XCTAssertEqual(read(nil, generation: 1, at: 6.3).nextProbeDelay, 1)
-        XCTAssertNil(tracker.tick(now: 7.0).capture)
+        XCTAssertEqual(read(nil, generation: 1, at: 6.3).nextProbeDelay, ProbeSchedule.fastDelay)
+        XCTAssertNil(tracker.tick(now: 6.6).capture)
         XCTAssertEqual(tracker.tick(now: 7.3).capture, 2)
-        XCTAssertEqual(read(nil, generation: 2, at: 7.5).nextProbeDelay, 1)
+        XCTAssertEqual(read(nil, generation: 2, at: 7.5).nextProbeDelay, ProbeSchedule.fastDelay)
 
         _ = game(level: 1, time: 61, at: 67)
         XCTAssertEqual(probe(nil, at: 67).nextProbeDelay, ProbeSchedule.slowDelay)
@@ -119,14 +119,14 @@ final class SessionTrackerTests: XCTestCase {
             XCTAssertEqual(shown.phase, .picker)
             XCTAssertEqual(shown.offer?.augmentIDs, ids)
             XCTAssertEqual(shown.offer?.unreadSlots, 0)
-            XCTAssertEqual(shown.nextProbeDelay, 0.5)
+            XCTAssertEqual(shown.nextProbeDelay, SessionTracker.offerDelay)
 
             XCTAssertEqual(probe(ids, at: now + 7.1).offer?.augmentIDs, ids)
             XCTAssertEqual(probe(nil, at: now + 7.9).offer?.augmentIDs, ids)
             let gone = probe(nil, at: now + 8.7)
             XCTAssertNil(gone.offer)
             XCTAssertEqual(gone.phase, .inGame)
-            XCTAssertEqual(gone.nextProbeDelay, 1)
+            XCTAssertEqual(gone.nextProbeDelay, ProbeSchedule.fastDelay)
 
             now += 200
             gameTime += 200
@@ -172,7 +172,7 @@ final class SessionTrackerTests: XCTestCase {
         let first = read(["a", "b", nil], generation: 1, at: 0.2)
         XCTAssertNil(first.offer)
         XCTAssertEqual(first.phase, .inGame)
-        XCTAssertEqual(first.nextProbeDelay ?? 0, 0.5, accuracy: 0.001)
+        XCTAssertEqual(first.nextProbeDelay ?? 0, SessionTracker.offerDelay, accuracy: 0.001)
         let second = probe(["a", "b", nil], at: 0.8)
         XCTAssertEqual(second.offer?.augmentIDs, ["a", "b"])
         XCTAssertEqual(second.offer?.unreadSlots, 1)
@@ -190,7 +190,7 @@ final class SessionTrackerTests: XCTestCase {
         let hidden = probe(["?", "?", "?"], at: 1)
         XCTAssertNil(hidden.offer)
         XCTAssertEqual(hidden.events, [.overlay(shown: false, reason: .cardsGone, cards: 0), .phase(from: .picker, to: .inGame)])
-        XCTAssertEqual(hidden.nextProbeDelay, 0.5)
+        XCTAssertEqual(hidden.nextProbeDelay, SessionTracker.offerDelay)
     }
 
     func testDelayedAndOutOfOrderReadingsNeverBringBackOldCards() {
@@ -317,7 +317,7 @@ final class SessionTrackerTests: XCTestCase {
         XCTAssertEqual(restarted.events.first, .overlay(shown: false, reason: .newGame, cards: 0))
         let generation = restarted.capture ?? -1
         XCTAssertNil(read(["a", "b", "c"], generation: 2, at: 2.1).offer)
-        XCTAssertEqual(read(nil, generation: generation, at: 2.3).nextProbeDelay, 1)
+        XCTAssertEqual(read(nil, generation: generation, at: 2.3).nextProbeDelay, ProbeSchedule.fastDelay)
     }
 
     /// After a reconnect the game clock can step back a little. That is the same game.
@@ -370,8 +370,21 @@ final class SessionTrackerTests: XCTestCase {
         XCTAssertEqual(probe(nil, at: 100).nextProbeDelay, ProbeSchedule.slowDelay)
         let manual = keep(tracker.manualRead(now: 102))
         XCTAssertNotNil(manual.capture)
-        XCTAssertEqual(read(nil, generation: manual.capture!, at: 102.2).nextProbeDelay, 1)
-        XCTAssertEqual(probe(nil, at: 161).nextProbeDelay, 1)
+        XCTAssertEqual(read(nil, generation: manual.capture!, at: 102.2).nextProbeDelay, ProbeSchedule.fastDelay)
+        XCTAssertEqual(probe(nil, at: 161).nextProbeDelay, ProbeSchedule.fastDelay)
         XCTAssertEqual(probe(nil, at: 162.5).nextProbeDelay, ProbeSchedule.slowDelay)
+    }
+}
+
+extension SessionTrackerTests {
+    func testVisibleOfferGetsOneEarlyRetryAndRejectsTheTimedOutResult() throws {
+        _ = game(level: 3, time: 50, at: 0)
+        _ = read(["a","b","c"], generation: 1, at: 0.1)
+        let original = try XCTUnwrap(tracker.tick(now: 0.5).capture)
+        XCTAssertNil(tracker.tick(now: 1.2).capture)
+        let retry = try XCTUnwrap(tracker.tick(now: 1.31).capture)
+        XCTAssertEqual(read(["a","x","c"], generation: original, at: 1.4).events, [.readingDiscarded(.stale)])
+        XCTAssertNil(tracker.tick(now: 2.2).capture)
+        XCTAssertEqual(read(["a","y","c"], generation: retry, at: 2.3).offer?.augmentIDs, ["a","y","c"])
     }
 }

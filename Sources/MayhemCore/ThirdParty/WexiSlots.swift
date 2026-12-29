@@ -232,6 +232,13 @@ public struct StableCards: Equatable, Sendable {
                 }
             case let .matched(card):
                 emptyReadings[slot] = 0
+                // A new, fuzzy title still needs confirmation. Changed pixels already
+                // invalidate the old badge, even when OCR found a plausible replacement.
+                if committed[slot]?.augmentID != card.augmentID,
+                   let before = prints[slot], let now = print(slot), now.differs(from: before) {
+                    committed[slot] = nil
+                    prints[slot] = nil
+                }
                 if committed[slot]?.augmentID == card.augmentID {
                     committed[slot] = card
                     pending[slot] = nil

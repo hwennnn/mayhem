@@ -33,6 +33,19 @@ protocol GameSource: AnyObject {
     func capture(_ place: WindowPlace) async -> CaptureOutcome
 }
 
+extension GameSource {
+    /// ScreenCaptureKit can fail to start a snapshot even with a valid window. Retry once,
+    /// only while the same window is still eligible. Other errors follow the normal schedule.
+    func captureWithRetry(_ target: WindowPlace, eligible: () -> Bool) async -> CaptureOutcome {
+        let first = await capture(target)
+        guard case .failed(.captureFailed(SCStreamError.Code.internalError.rawValue)) = first else { return first }
+        try? await Task.sleep(for: .milliseconds(120))
+        guard !Task.isCancelled, eligible(), isFront, place() == target,
+              !needsPermission || ScreenCapture.permission == .granted else { return first }
+        return await capture(target)
+    }
+}
+
 enum GameApp {
     static let gameBundleID = "com.riotgames.leagueoflegends.gameclient"
     static let clientBundlePrefix = "com.riotgames.leagueoflegends.leagueclient"

@@ -231,15 +231,16 @@ struct Scenario: Equatable {
             case "combat": return .scene(.combat)
             case "picker":
                 let names = try names(argument)
-                guard names.count == SessionTracker.slots else { throw fail("a picker has \(SessionTracker.slots) cards") }
+                guard (3...4).contains(names.count) else { throw fail("a picker has three or four cards") }
                 return .scene(.picker(names))
             case "unreadable":
                 let inner = argument.split(separator: " ", maxSplits: 1).map(String.init)
-                guard inner.count == 2, let index = Int(inner[0]), (0..<SessionTracker.slots).contains(index) else {
-                    throw fail("scene unreadable needs a slot index and three names")
+                guard inner.count == 2, let index = Int(inner[0]) else {
+                    throw fail("scene unreadable needs a slot index and card names")
                 }
                 let names = try names(inner[1])
-                guard names.count == SessionTracker.slots else { throw fail("a picker has \(SessionTracker.slots) cards") }
+                guard (3...4).contains(names.count) else { throw fail("a picker has three or four cards") }
+                guard names.indices.contains(index) else { throw fail("slot outside the picker") }
                 return .scene(.unreadable(index: index, names: names))
             case "scoreboard":
                 let halves = argument.split(separator: ";").map { $0.trimmingCharacters(in: .whitespaces) }

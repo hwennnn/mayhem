@@ -238,6 +238,7 @@ final class AppModel: ObservableObject {
         update {
             if champion != before.champion {
                 $0.grades = self.cachedGrades(for: champion)
+                $0.gradesPending = self.augmentTiers != nil && champion.flatMap(self.store.champion(named:))?.key != nil && $0.grades.isEmpty
                 $0.itemPaths = self.cachedPaths(for: champion)
                 $0.overallGrades = self.augmentTiers?.overallGrades() ?? [:]
             }
@@ -268,15 +269,24 @@ final class AppModel: ObservableObject {
     /// Fetches the champion's augment letters when a game starts; they are on disk for the rest of the patch.
     private func loadGrades(for champion: String?) {
         guard let tiers = augmentTiers, let key = champion.flatMap(store.champion(named:))?.key else { return }
+        let id = feedID
         Task {
-            await tiers.refresh(championKey: key)
-            guard store.championName(of: state.snapshot) == champion else { return }
+            await tiers.refresh(championKey: key) { [weak self] overall in
+                await self?.publishOverall(overall, champion: champion, feedID: id)
+            }
+            guard id == feedID, store.championName(of: state.snapshot) == champion else { return }
             update {
+                $0.gradesPending = false
                 $0.grades = tiers.grades(championKey: key)
                 $0.itemPaths = tiers.itemPaths(championKey: key)
                 $0.overallGrades = tiers.overallGrades()
             }
         }
+    }
+
+    private func publishOverall(_ overall: [String: AugmentRating], champion: String?, feedID id: Int) {
+        guard id == feedID, store.championName(of: state.snapshot) == champion else { return }
+        update { $0.overallGrades = overall }
     }
 
     /// Fetches the champion's portrait and build item icons when a game starts, so they are ready for the first offer.
@@ -326,7 +336,9 @@ final class AppModel: ObservableObject {
         }
 
         Task {
-            let outcome = await source.capture(place)
+            let outcome = await source.captureWithRetry(place) {
+                id == self.feedID && self.state.snapshot != nil && self.permissionOverride != .missing
+            }
             guard id == feedID else { return }
             switch outcome {
             case .failed(let reason):
@@ -360,6 +372,11 @@ final class AppModel: ObservableObject {
                     try? await Task.sleep(for: .seconds(hold))
                 }
                 guard id == feedID else { return }
+                let output = tracker.reading(detailed.reading, generation: generation, now: now)
+                if output.events.contains(where: { if case .readingDiscarded = $0 { return true }; return false }) {
+                    finish(output, startedAt)
+                    return
+                }
                 shopMisses = stats.shopOpen ? 0 : shopMisses + 1
                 let shopOpen: Bool = stats.shopOpen || (state.shopOpen && shopMisses < 2)
                 update {
@@ -367,7 +384,7 @@ final class AppModel: ObservableObject {
                     $0.lastRead = stats
                     $0.shopOpen = shopOpen
                 }
-                finish(tracker.reading(detailed.reading, generation: generation, now: now), startedAt)
+                finish(output, startedAt)
             }
         }
     }
@@ -419,7 +436,14 @@ final class AppModel: ObservableObject {
 
     private func finish(_ output: SessionTracker.Output, _ captureStartedAt: TimeInterval) {
         probe.applied += 1
+        let previous = state.offer?.augmentIDs
         apply(output)
+        if let ids = state.offer?.augmentIDs, ids != previous, state.gameFront, !state.overlayHidden {
+            let own = ids.filter { state.grades[$0] != nil }.count
+            let overall = ids.filter { state.grades[$0] == nil && state.overallGrades[$0] != nil }.count
+            log.record(.suggestion(elapsedMs: Int((now - captureStartedAt) * 1000),
+                                   champion: own, overall: overall, missing: ids.count - own - overall))
+        }
         probe.onApplied?(captureStartedAt)
         wake()
     }

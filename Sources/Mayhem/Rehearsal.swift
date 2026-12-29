@@ -30,6 +30,7 @@ struct RehearsalReport: Codable, Equatable {
         var count: Int
         var medianMs: Int
         var worstMs: Int
+        var p95Ms: Int = 0
     }
 
     var schema = 1
@@ -70,7 +71,8 @@ struct RehearsalReport: Codable, Equatable {
 
     static func latency(_ kind: String, _ values: [Int]) -> Latency {
         let sorted = values.sorted()
-        return Latency(kind: kind, count: sorted.count, medianMs: sorted.isEmpty ? 0 : sorted[sorted.count / 2], worstMs: sorted.last ?? 0)
+        return Latency(kind: kind, count: sorted.count, medianMs: sorted.isEmpty ? 0 : sorted[sorted.count / 2], worstMs: sorted.last ?? 0,
+                       p95Ms: sorted.isEmpty ? 0 : sorted[sorted.count - 1 - sorted.count / 20])
     }
 
     /// The short table printed at the end of a run.
@@ -100,11 +102,11 @@ struct RehearsalReport: Codable, Equatable {
             lines.append(pad(section, 52) + pad(String(group.count), 8) + result)
         }
         lines.append("")
-        lines.append(pad("measure", 48) + pad("count", 8) + pad("median", 10) + "worst")
+        lines.append(pad("measure", 48) + pad("count", 8) + pad("median", 10) + pad("p95", 10) + "worst")
         for row in latencies + [readMs, probeIntervalMs] {
             let median: String = "\(row.medianMs) ms"
             let worst: String = "\(row.worstMs) ms"
-            lines.append(pad(row.kind, 48) + pad(String(row.count), 8) + pad(median, 10) + worst)
+            lines.append(pad(row.kind, 48) + pad(String(row.count), 8) + pad(median, 10) + pad("\(row.p95Ms) ms", 10) + worst)
         }
         lines.append("")
         lines.append("captures \(captures), readings applied \(readingsApplied), stale readings discarded \(staleReadingsDiscarded)")
@@ -228,6 +230,7 @@ final class Rehearsal {
     private var lastOverlayChange: (at: TimeInterval, kind: String)?
     private var shownBefore: (slots: [String?], frame: CGRect)?
     private var latencies: [String: [Int]] = [:]
+    private var missedCards = 0
     private var partialReads = 0
     private var falsePositives = 0
     private var wrongNotes = 0
@@ -343,13 +346,7 @@ final class Rehearsal {
         var intervals: [Int] = []
         for (later, earlier) in zip(starts.dropFirst(), starts) {
             let gap: Int = Int((later - earlier) * 1000)
-            if gap < 900 { intervals.append(gap) }
-        }
-        var missed: Int = 0
-        for check in checks where check.overlayVisible {
-            for (shown, onStage) in zip(check.shown, check.onStage) where shown == nil && onStage != nil {
-                missed += 1
-            }
+            intervals.append(gap)
         }
         let cpuTotal: Double = cpuSamples.reduce(0, +)
         let cpuAverage: Double = cpuSamples.isEmpty ? 0 : cpuTotal / Double(cpuSamples.count)
@@ -371,14 +368,14 @@ final class Rehearsal {
             checks: checks,
             latencies: latencyRows,
             readMs: RehearsalReport.latency("card reading (OCR)", model.probe.readTimes),
-            probeIntervalMs: RehearsalReport.latency("probe interval while cards show", intervals),
+            probeIntervalMs: RehearsalReport.latency("interval between capture starts", intervals),
             captures: model.probe.captures,
             readingsApplied: model.probe.applied,
             staleReadingsDiscarded: model.probe.discarded,
             lobbyReadings: lobby.readings,
             lobbyReadingsDiscarded: lobby.discarded,
             partialReads: partialReads,
-            missedCards: missed,
+            missedCards: missedCards,
             falsePositives: falsePositives,
             wrongOrStaleNotes: wrongNotes,
             ownFocusChanges: ownFocusChanges,
@@ -749,6 +746,12 @@ final class Rehearsal {
         if frontmostIsMayhem { found.append("Mayhem became the frontmost app") }
         if !overlay.panel.ignoresMouseEvents { found.append("the overlay takes mouse events") }
 
+        if expectation.overlayShown, let truth {
+            let shown = content?.slots ?? []
+            for slot in truth.indices where truth[slot] != nil {
+                if !shown.indices.contains(slot) || shown[slot] == nil { missedCards += 1 }
+            }
+        }
         let cpu = ProcessUsage.cpuSeconds()
         let percent = (cpu - lastCPU.seconds) / max(now - lastCPU.at, 0.001) * 100
         lastCPU = (now, cpu)

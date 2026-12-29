@@ -5,9 +5,11 @@ public struct SessionTracker: Sendable {
     /// A game clock that went back by more than this is another game. Less is the same game catching up
     /// after a reconnect or a pause, and must not wipe an offer that is still on screen.
     public static let rewindMeansNewGame: Double = 5
-    public static let offerDelay: TimeInterval = 0.5
+    public static let offerDelay: TimeInterval = 0.25
     public static let negativesToHide = 2
     public static let captureWatchdog: TimeInterval = 5
+    /// One early recovery for a visible offer. A persistent stall falls back to the normal watchdog.
+    static let visibleWatchdog: TimeInterval = 0.8
     public static let slots = 3
 
     public struct Offer: Equatable, Sendable {
@@ -43,7 +45,7 @@ public struct SessionTracker: Sendable {
     private var negatives = 0
     private var generation = 0
     private var appliedGeneration = 0
-    private var inFlight: (generation: Int, startedAt: TimeInterval)?
+    private var inFlight: (generation: Int, deadline: TimeInterval)?
     private var nextProbeAt: TimeInterval?
     private var events: [DiagnosticEvent] = []
 
@@ -196,20 +198,23 @@ public struct SessionTracker: Sendable {
         if pollFailing, snapshot != nil, now - lastGoodAt > Self.apiGrace {
             endGame(idle: .noGame)
         }
-        if let flying = inFlight, now - flying.startedAt >= Self.captureWatchdog {
+        let timedOut = inFlight.map { now >= $0.deadline } ?? false
+        if timedOut {
+            appliedGeneration = generation
             inFlight = nil
         }
 
         var capture: Int?
         var delay: TimeInterval?
         if let flying = inFlight {
-            delay = flying.startedAt + Self.captureWatchdog - now
+            delay = flying.deadline - now
         } else if let due = nextProbeAt {
             if due <= now {
                 generation += 1
-                inFlight = (generation, now)
+                let timeout = offer != nil && !timedOut ? Self.visibleWatchdog : Self.captureWatchdog
+                inFlight = (generation, now + timeout)
                 capture = generation
-                delay = Self.captureWatchdog
+                delay = timeout
             } else {
                 delay = due - now
             }

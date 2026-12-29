@@ -41,7 +41,7 @@
   "ARAM_BigBrain": {
     "effect": "Gain a shield equal to 300% of ability power. Returns on death or 70s after breaking.",
     "rules": [
-      {"when": ["abilityPower"], "kind": "synergy", "weight": 3, "note": "The shield is three times your ability power, so it grows with every item."},
+      {"when": ["abilityPower"], "kind": "synergy", "weight": 3, "note": "Ability power increases the shield. Attack damage alone does not."},
       {"when": ["attackDamage"], "kind": "conflict", "weight": 3, "note": "With little ability power the shield is very small."}
     ]
   },
@@ -168,7 +168,7 @@
     "rules": [
       {"when": ["crit", "onHit"], "kind": "synergy", "weight": 3, "note": "Every crit applies on-hit effects twice."},
       {"when": ["autoAttacker", "crit"], "kind": "synergy", "weight": 2, "note": "A crit build attacks often enough to double on-hit effects constantly."},
-      {"when": ["abilityPower"], "unless": ["crit", "autoAttacker"], "kind": "conflict", "weight": 2, "note": "Spell damage does not crit by default, so the second on-hit never happens."}
+      {"when": ["abilityPower"], "unless": ["crit", "autoAttacker"], "kind": "tradeoff", "weight": 2, "note": "Basic attacks can crit with this bonus. Most spells cannot trigger the extra on-hit on their own."}
     ]
   },
   "ARAM_DrawYourSword": {
@@ -370,7 +370,7 @@
   "ARAM_JeweledGauntlet": {
     "effect": "Abilities can crit for 45% more damage. Gain 25% crit chance, more with ability power.",
     "rules": [
-      {"when": ["abilityPower", "burst"], "kind": "synergy", "weight": 3, "note": "Ability power raises crit chance, so spells crit more with every item."},
+      {"when": ["abilityPower", "burst"], "kind": "synergy", "weight": 3, "note": "Items that grant ability power raise the chance for spells to crit."},
       {"when": ["crit"], "kind": "synergy", "weight": 3, "note": "A crit build already has the chance to make every ability crit often."},
       {"when": ["autoAttacker"], "kind": "tradeoff", "note": "A kit that deals damage mostly with attacks gains little from ability crits."}
     ]
@@ -1399,7 +1399,7 @@
     "effect": "Gain a shield for 2 seconds after a dash or blink. 5 second cooldown.",
     "rules": [
       {"when": ["dashes", "melee"], "kind": "synergy", "weight": 3, "note": "Dashing in comes with a shield for the first seconds of the fight."},
-      {"when": ["immobile"], "kind": "conflict", "weight": 3, "note": "No ability counts as a dash, so the shield never triggers."}
+      {"when": ["immobile"], "kind": "conflict", "weight": 3, "note": "Your kit lacks a dash. A blink or dash from another source can still trigger the shield."}
     ]
   },
   "TakeemDownDownDown": {

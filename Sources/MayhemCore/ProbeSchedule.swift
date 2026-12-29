@@ -1,11 +1,11 @@
 import Foundation
 
 public struct ProbeSchedule: Equatable, Sendable {
-    /// Around a pick level and while the picker is open: look once a second.
-    public static let fastDelay: TimeInterval = 1
+    /// Around a pick level and while the picker is open: leave a short rest after each completed read.
+    public static let fastDelay: TimeInterval = 0.375
     /// The rest of the game. In real games the picker often opens long after the level that earned it, on death or
     /// back at base, so the quiet pace must still be quick. A look costs little since only the title strip is read.
-    public static let slowDelay: TimeInterval = 2
+    public static let slowDelay: TimeInterval = 0.625
     public static let fastWindow: TimeInterval = 60
     public static let pickerLinger: TimeInterval = 3
 

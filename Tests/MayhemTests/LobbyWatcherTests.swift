@@ -17,6 +17,14 @@ final class LobbyWatcherTests: XCTestCase {
         return defaults
     }
 
+    @MainActor
+    func testLobbyPaceSlowsDownDuringPlayOrWithoutPermission() {
+        XCTAssertEqual(LobbyWatcher.interval(for: nil), 0.5)
+        XCTAssertEqual(LobbyWatcher.interval(for: .clientNotFront), 0.5)
+        XCTAssertEqual(LobbyWatcher.interval(for: .gameRunning), 2)
+        XCTAssertEqual(LobbyWatcher.interval(for: .permissionMissing), 2)
+    }
+
     func testChampionSelectIsOnlyReadWithNoGameAndTheClientInFront() {
         func reason(enabled: Bool = true, phase: GamePhase = .noGame, snapshot: Bool = false, front: Bool = true,
                     permission: ScreenPermission = .granted, needs: Bool = true) -> LobbyWatcher.Idle? {
