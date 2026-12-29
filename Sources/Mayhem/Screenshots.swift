@@ -25,11 +25,11 @@ struct OverlayFixture: Equatable {
     var unreadSlot: Int?
     var backdrop = Stage.Backdrop.calm
     var offline = false
-    /// A letter per card, best first in standing. The pictures use fixed letters, not fetched ones.
-    var grades: [AugmentGrade?] = [.s, .b, .d]
+    var items: [String] = []
+
 
     static func make(_ view: ScreenshotView, store: ContentStore) -> OverlayFixture? {
-        let demo = OverlayFixture(names: Stage.demoNames, champion: Stage.demoSnapshot.championName)
+        let demo = OverlayFixture(names: Stage.demoNames, champion: Stage.demoSnapshot.championName, items: Stage.demoSnapshot.items)
         switch view {
         case .picker:
             return demo
@@ -48,7 +48,7 @@ struct OverlayFixture: Equatable {
         case .pickerFour:
             // An offer from a real game: four cards.
             return OverlayFixture(
-                names: ["Ultimate Recursion", "Slime Time", "FireFox", "Erosion"], champion: "Jarvan IV", grades: [.c, .a, .b, nil]
+                names: ["Ultimate Recursion", "Slime Time", "FireFox", "Erosion"], champion: "Jarvan IV", items: ["Heartsteel"]
             )
         case .pickerLong:
             return longest(store: store)
@@ -85,22 +85,15 @@ struct OverlayFixture: Equatable {
 
     func content(store: ContentStore, frame: CGRect) -> OverlayContent {
         let ids = names.compactMap { name in store.augments.first { $0.name == name }?.id }
-        let notes = NoteEngine(store: store).notes(champion: champion, augmentIDs: ids)
+        let notes = NoteEngine(store: store).notes(champion: champion, augmentIDs: ids, ownedItems: items)
         let shownChampion = OverlayContent.champion(named: champion, store: store)
-        var ratings: [AugmentRating?] = []
-        var slots = names.enumerated().map { index, name -> OverlayContent.Card? in
+        let scores = FitEngine(store: store).scores(champion: champion, candidates: ids, items: items)
+        let slots = names.enumerated().map { index, name -> OverlayContent.Card? in
             guard index != unreadSlot, var card = notes.cards.first(where: { $0.title == name }).map(OverlayContent.card) else {
-                ratings.append(nil)
                 return nil
             }
-            let grade: AugmentGrade? = grades.indices.contains(index) ? grades[index] : nil
-            card.grade = grade
-            card.verdict = grade.map { OverlayContent.verdict($0, champion: shownChampion?.name) }
-            ratings.append(grade.map { AugmentRating(grade: $0, order: 10 - $0.rank) })
+            card.score = scores[card.augmentID]
             return card
-        }
-        if let best = OverlayContent.best(of: ratings) {
-            slots[best]?.best = true
         }
         return OverlayContent(
             frame: frame, windowLayer: 0, slots: slots,

@@ -23,6 +23,9 @@ struct RehearsalReport: Codable, Equatable {
         var latencyMs: Int?
         var cpuPercent: Double
         var memoryMB: Double
+        var waitMs: Int?
+        var captureMs: Int?
+        var readMs: Int?
     }
 
     struct Latency: Codable, Equatable {
@@ -227,7 +230,8 @@ final class Rehearsal {
     private var heldGeneration: Int?
 
     private var changeAt: TimeInterval?
-    private var lastOverlayChange: (at: TimeInterval, kind: String)?
+    private var capturedAt: TimeInterval?
+    private var lastOverlayChange: (at: TimeInterval, kind: String, start: TimeInterval?, captured: TimeInterval?, read: Int?)?
     private var shownBefore: (slots: [String?], frame: CGRect)?
     private var latencies: [String: [Int]] = [:]
     private var missedCards = 0
@@ -287,6 +291,8 @@ final class Rehearsal {
                 continue
             }
             switch line.step {
+            case .checkFit:
+                await checkFit(line)
             case .section(let name):
                 section = name
             case .size(let size, let optional):
@@ -403,6 +409,76 @@ final class Rehearsal {
         markSectionFailed()
     }
 
+    /// Keep the drawn offer fixed. Exercise a purchase through the loopback Live Client,
+    /// then the same confirmation and correction action the status menu uses.
+    private func checkFit(_ line: Scenario.Line) async {
+        func values() -> [Int] { overlay.content?.slots.compactMap { $0?.score?.value } ?? [] }
+        let initial = values()
+        guard initial.count == 3, model.state.confirmed.isEmpty else { return fail(line, "missing or stale Fit") }
+        game?.hasDeathcap = true
+        answer(.resume, line)
+        let deadline = now + 5
+        while now < deadline && values() == initial { try? await Task.sleep(for: .milliseconds(20)) }
+        let bought = [initial[0] + 2, initial[1], initial[2]]
+        guard values() == bought else { return fail(line, "inventory did not update Fit") }
+        let session = model.pickSession
+        model.togglePick("ARAM_CelestialBody", session: session)
+        if values() != [bought[0], bought[1] + 2, bought[2]] { fail(line, "confirmed pick did not update Fit") }
+        model.togglePick("ARAM_CelestialBody", session: session)
+        if values() != bought { fail(line, "correction did not restore Fit") }
+
+        await show(.combat, line)
+        let closed = now + 4
+        while now < closed && model.state.offer != nil { try? await Task.sleep(for: .milliseconds(20)) }
+        guard model.state.offer == nil, model.state.confirmed.isEmpty else { return fail(line, "picker closure recorded a pick") }
+        game?.bladeWaltz = true
+        answer(.resume, line)
+        let observed = now + 6
+        while now < observed && model.state.confirmed.isEmpty { try? await Task.sleep(for: .milliseconds(20)) }
+        guard model.state.confirmed == [PickDetection.id] else { return fail(line, "missing local spell transition") }
+        await show(.picker(["Eureka", "Heavy Hitter", "Recursion"]), line)
+        let reopened = now + 4
+        while now < reopened && values().count != 3 { try? await Task.sleep(for: .milliseconds(20)) }
+        guard model.state.scores["ARAM_HeavyHitter"]?.context == 2 else { return fail(line, "detected pick did not affect Fit") }
+        model.togglePick(PickDetection.id, session: session)
+        if model.state.scores["ARAM_HeavyHitter"]?.context != 0 { fail(line, "automatic pick correction failed") }
+        await checkInferredPick(line)
+    }
+
+    /// Feed values only to the fake stage. No OS input or user button state.
+    private func checkInferredPick(_ line: Scenario.Line) async {
+        var samples = 0
+        let selected = "ARAM_Goliath"
+        await show(.picker(["Eureka", "Goliath", "Recursion"]), line)
+        model.fixtureButton = { target in
+            samples += 1
+            return ((3...8).contains(samples) ? 1 : 0, CGPoint(x: target.frame.midX, y: target.frame.midY))
+        }
+        model.setClickInference(true)
+        defer {
+            model.setClickInference(false)
+            model.fixtureButton = nil
+        }
+        let ready = now + 4
+        while now < ready && !model.fixtureReleased { try? await Task.sleep(for: .milliseconds(10)) }
+        guard model.fixtureReleased, model.state.offer?.augmentIDs.contains(selected) == true,
+              model.state.inferred.isEmpty else { return fail(line, "missing or premature click inference") }
+        await show(.combat, line)
+        let closed = now + 3
+        while now < closed && model.state.offer != nil { try? await Task.sleep(for: .milliseconds(20)) }
+        guard model.state.inferred == [selected], model.state.confirmed.isEmpty else {
+            return fail(line, "unverified click transition")
+        }
+        await show(.picker(["Eureka", "Heavy Hitter", "Recursion"]), line)
+        let reopened = now + 4
+        while now < reopened && model.state.offer == nil { try? await Task.sleep(for: .milliseconds(20)) }
+        guard model.state.scores["ARAM_HeavyHitter"]?.context == 2 else { return fail(line, "missing inferred Fit") }
+        model.rejectInference(selected, session: model.pickSession)
+        guard model.state.scores["ARAM_HeavyHitter"]?.context == 0, model.state.inferred.isEmpty else {
+            return fail(line, "inferred correction did not restore Fit")
+        }
+    }
+
     private func answer(_ api: ScenarioStep.API, _ line: Scenario.Line) {
         let next: FakeAnswer
         switch api {
@@ -462,7 +538,7 @@ final class Rehearsal {
             mock = .shop(items: Array(model.store.items.prefix(30)))
             next = nil
         case .combat:
-            mock = .combat
+            mock = model.fixtureButton == nil ? .combat : .afterPick
             next = nil
         case .scoreboard(let sentence, let stacked):
             mock = .scoreboard(sentenceAugment: sentence, stacked: stacked)
@@ -571,6 +647,7 @@ final class Rehearsal {
     }
 
     private func captured(_ generation: Int) {
+        capturedAt = now
         if holdNext > 0, heldGeneration == nil {
             heldGeneration = generation
         }
@@ -635,7 +712,7 @@ final class Rehearsal {
             kind = before.slots != slots! ? (lateReadingPending ? "cards change (late reading held back)" : "cards change") : (before.frame != now.frame ? "window move or resize followed" : "same")
         }
         shownBefore = content.map { (slots!, $0.frame) }
-        lastOverlayChange = (now, kind)
+        lastOverlayChange = (now, kind, model.probe.captureStarts.last, capturedAt, model.probe.readTimes.last)
         if let slots {
             judge(slots, after: "an overlay update")
             if Self.agrees(slots, with: truth), slots != truth! {
@@ -677,6 +754,9 @@ final class Rehearsal {
             problems.append("overlay window visibility does not match its content")
         }
         if expectation.overlayShown, let content {
+            if content.slots.compactMap({ $0 }).contains(where: { $0.score == nil }) {
+                problems.append("a read card has no final Fit")
+            }
             let shown = content.slots.map { $0?.augmentID }
             let expected: [String?] = truth ?? []
             let nothingShown: Bool = shown.allSatisfy { $0 == nil }
@@ -705,9 +785,16 @@ final class Rehearsal {
             found = problems(expectation)
         }
         var latency: Int?
+        var waitMs: Int?, captureMs: Int?, readMs: Int?
         if found.isEmpty, let changeAt, let change = lastOverlayChange, change.at >= changeAt, change.kind != "same" {
             latency = Int((change.at - changeAt) * 1000)
             latencies[change.kind, default: []].append(latency!)
+            if change.kind == "offer appears" || change.kind.hasPrefix("cards change"),
+               let start = change.start, let end = change.captured, start >= changeAt, end >= start {
+                waitMs = Int((start - changeAt) * 1000)
+                captureMs = Int((end - start) * 1000)
+                readMs = change.read
+            }
         }
         changeAt = nil
 
@@ -734,7 +821,7 @@ final class Rehearsal {
         if let content, let slot = content.slots.firstIndex(where: { $0 != nil }) {
             let sized = OverlayMetrics.fitted(to: content.frame.size)
             let metrics = content.centres.map { sized.columns(at: $0) } ?? sized.columns(content.slots.count)
-            let badge = BadgeLayout.make(window: content.frame.size, height: metrics.gradeSize, metrics: metrics).frames[slot]
+            let badge = BadgeLayout.make(window: content.frame.size, height: metrics.scoreSize, metrics: metrics).frames[slot]
             let point = CGPoint(x: content.frame.minX + badge.midX, y: content.frame.maxY - badge.midY)
             let number = NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0)
             hit = number == stage.window.windowNumber ? "stage" : (number == overlay.panel.windowNumber ? "overlay" : "another window")
@@ -766,7 +853,7 @@ final class Rehearsal {
             frameMatchesStage: content == nil || overlay.panel.frame == stage.window.frame,
             appActive: NSApp.isActive, overlayIsKey: overlayIsKey, frontmostIsMayhem: frontmostIsMayhem,
             clicksPassThrough: overlay.panel.ignoresMouseEvents, hitTest: hit,
-            latencyMs: latency, cpuPercent: percent, memoryMB: memory
+            latencyMs: latency, cpuPercent: percent, memoryMB: memory, waitMs: waitMs, captureMs: captureMs, readMs: readMs
         ))
         for problem in found {
             fail(line, problem)

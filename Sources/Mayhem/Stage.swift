@@ -8,7 +8,7 @@ import MayhemCore
 final class Stage {
     nonisolated static let demoNames = ["Jeweled Gauntlet", "Eureka", "Mystic Punch"]
     nonisolated static let demoSnapshot = GameSnapshot(
-        gameMode: "SIMULATION", gameTime: 0, championName: "Ahri", rawChampionName: "", level: 3, items: []
+        gameMode: "SIMULATION", gameTime: 0, championName: "Ahri", rawChampionName: "", level: 3, items: ["Rabadon's Deathcap"]
     )
     nonisolated static let defaultSize = CGSize(width: 1280, height: 720)
 

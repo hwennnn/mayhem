@@ -14,6 +14,7 @@ struct WindowPlace: Equatable {
 struct CapturedFrame: @unchecked Sendable {
     let image: CGImage
     let info: CaptureInfo
+    var titleCamera: TitleCamera?
 }
 
 enum CaptureOutcome: @unchecked Sendable {
@@ -135,7 +136,7 @@ enum ScreenCapture {
             return .frame(CapturedFrame(image: image, info: CaptureInfo(
                 windowSize: place.frame.size, pixelWidth: image.width, pixelHeight: image.height,
                 scale: Double(ScreenGeometry.captureScale(window: place.frame.size)), real: true
-            )))
+            ), titleCamera: TitleCamera(filter: filter)))
         } catch {
             return .failed(.captureFailed((error as NSError).code))
         }

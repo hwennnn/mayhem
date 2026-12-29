@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import XCTest
 @testable import Mayhem
@@ -63,16 +64,14 @@ final class StateTests: XCTestCase {
         XCTAssertFalse(shown.simulation)
     }
 
-    func testChampionGradeOverridesOverallAndMissingCardsStayUnrated() throws {
+    func testScoresFollowSlotsAndMissingEvidenceStaysUnavailable() throws {
         var state = picker(threeCards)
-        state.overallGrades = [ids[0]: AugmentRating(grade: .s, order: 1),
-                               ids[1]: AugmentRating(grade: .a, order: 2)]
-        state.grades = [ids[0]: AugmentRating(grade: .c, order: 80)]
+        let fit = FitEngine(store: store)
+        state.scores = fit.scores(champion: "Ahri", candidates: Array(ids.prefix(2)),
+                                  grades: [ids[0]: .init(grade: .c, order: 80)],
+                                  overall: [ids[0]: .init(grade: .s, order: 1), ids[1]: .init(grade: .s, order: 2)])
         let cards = try XCTUnwrap(content(state)).slots
-        XCTAssertEqual(cards.map { $0?.grade }, [.c, .a, nil])
-        XCTAssertTrue(cards[1]?.verdict?.hasSuffix(" overall") == true)
-        XCTAssertNil(cards[2]?.verdict)
-        XCTAssertFalse(cards[2]?.best == true)
+        XCTAssertEqual(cards.map { $0?.score?.baseline }, [-1, 1, nil])
     }
 
     func testOverlayIsHiddenUnlessThePickerIsInFront() {
@@ -144,23 +143,16 @@ final class StateTests: XCTestCase {
         let bare = try XCTUnwrap(store.augments.first { $0.effect == nil })
         let shown = try XCTUnwrap(content(picker([card(bare.id, at: 0.26), threeCards[1]])))
         XCTAssertEqual(shown.slots[0]?.title, bare.name)
-        XCTAssertNil(shown.slots[0]?.effect)
-        XCTAssertNil(shown.slots[0]?.fit)
-        XCTAssertNil(shown.slots[0]?.fitLabel)
+        XCTAssertTrue(shown.slots[0]?.spokenScore.contains("unavailable") == true)
     }
 
-    func testEveryCardHasTheSameStructureAndAPlainFitLabel() throws {
-        let shown = try XCTUnwrap(content(picker(threeCards)))
-        for card in shown.slots.compactMap({ $0 }) {
-            XCTAssertNotNil(card.effect, card.title)
-            if let label = card.fitLabel {
-                XCTAssertTrue(["Synergy", "Tradeoff", "Conflict"].contains(label), label)
-                XCTAssertNotNil(card.fit)
-            } else {
-                XCTAssertNil(card.fit)
-            }
-        }
-        XCTAssertEqual([NoteKind.synergy, .tradeoff, .conflict].map(OverlayContent.label), ["Synergy", "Tradeoff", "Conflict"])
+    func testUncertainAndMissingScoresAreDistinct() throws {
+        var state = picker(threeCards)
+        state.scores = FitEngine(store: store).scores(champion: "Ahri", candidates: [ids[1], ids[2]])
+        let cards = try XCTUnwrap(content(state)).slots
+        XCTAssertEqual(cards[0]?.spokenScore, "Jeweled Gauntlet, Fit unavailable")
+        XCTAssertEqual(cards[1]?.spokenScore, "Eureka, Fit 6")
+        XCTAssertEqual(cards[2]?.spokenScore, "Mystic Punch, Fit 5, limited evidence")
     }
 
     func testBuildsCarryItemsInPurchaseOrderWithTheirIDs() throws {
@@ -273,33 +265,163 @@ extension StateTests {
         XCTAssertEqual(source.attempts, 5)
     }
 
-    func testUnknownSlotAndCrossPopulationTieCannotDeclareWinner() throws {
-        var state = picker(threeCards)
-        state.grades = [ids[0]: .init(grade: .a, order: 10), ids[1]: .init(grade: .b, order: 20)]
-        XCTAssertFalse(try XCTUnwrap(content(state)).slots.contains { $0?.best == true })
-        state.overallGrades = [ids[2]: .init(grade: .a, order: 1)]
-        let mixed = try XCTUnwrap(content(state))
-        XCTAssertFalse(mixed.slots.contains { $0?.best == true })
-        XCTAssertEqual(mixed.slots[2]?.grade, .a)
-        state.grades[ids[2]] = .init(grade: .a, order: 15)
-        XCTAssertTrue(try XCTUnwrap(content(state)).slots[0]?.best == true)
-        state.offer = SessionTracker.Offer(cards: Array(threeCards.prefix(2)), unreadSlots: 1)
-        XCTAssertFalse(try XCTUnwrap(content(state)).slots.contains { $0?.best == true })
-    }
+}
 
-    func testProvisionalOverallLettersStayVisibleWithoutAnEarlyWinner() throws {
-        var state = picker(threeCards)
-        state.overallGrades = [ids[0]: .init(grade: .a, order: 1), ids[1]: .init(grade: .b, order: 2),
-                               ids[2]: .init(grade: .c, order: 3)]
-        state.gradesPending = true
-        let provisional = try XCTUnwrap(content(state))
-        XCTAssertEqual(provisional.slots.map { $0?.grade }, [.a, .b, .c])
-        XCTAssertFalse(provisional.slots.contains { $0?.best == true })
-        state.gradesPending = false
-        XCTAssertTrue(try XCTUnwrap(content(state)).slots[0]?.best == true)
-        state.grades = [ids[1]: .init(grade: .s, order: 1)]
-        XCTAssertTrue(try XCTUnwrap(content(state)).slots[1]?.best == true)
-        state.snapshot = nil
-        XCTAssertFalse(try XCTUnwrap(content(state)).slots.contains { $0?.best == true })
+private actor ProviderProbe {
+    private(set) var calls = 0
+    func failSlowly() async throws -> (Data, URLResponse) {
+        calls += 1
+        try await Task.sleep(for: .milliseconds(300))
+        throw URLError(.timedOut)
+    }
+}
+
+extension StateTests {
+    @MainActor
+    func testLiveInventoryConfirmedPicksAndLateFailure() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let provider = ProviderProbe()
+        let model = AppModel(store: store, log: DiagnosticsLog(), icons: IconCache(store: nil), offscreen: true)
+        model.augmentTiers = AugmentTiers(patch: store.patch, augments: store.augments.map { ($0.id, $0.name) },
+                                          directory: folder, loader: { _ in try await provider.failSlowly() })
+        var tracker = SessionTracker(pickLevels: store.pickLevels)
+        func poll(_ seconds: Int, item: Int? = nil) -> SessionTracker.Output {
+            let inventory = item.map { #"[{"itemID":\#($0),"displayName":"localized"}]"# } ?? "[]"
+            let json = #"{"activePlayer":{"level":7,"riotId":"Test#1"},"allPlayers":[{"riotId":"Test#1","championName":"Ahri","items":\#(inventory)}],"gameData":{"gameMode":"KIWI","gameTime":\#(seconds)}}"#
+            let fetch = LiveFetch(state: LiveClient.parse(Data(json.utf8)), outcome: .ok)
+            return tracker.apiResult(fetch, now: 0)
+        }
+        let first = poll(50)
+        let generation = try XCTUnwrap(first.capture)
+        // The test owns the capture, so only forward outputs without a capture request.
+        model.apply(tracker.tick(now: 0))
+        let reading = PickerReading(slots: threeCards.map(SlotReading.matched), exactTriple: true, headingVisible: true)
+        model.apply(tracker.reading(reading, generation: generation, now: 0.01))
+        let initial = try XCTUnwrap(model.state.scores["ARAM_Eureka"])
+        XCTAssertEqual(initial.context, 0)
+        model.apply(poll(51, item: 3089))
+        XCTAssertEqual(model.state.scores["ARAM_Eureka"]?.context, 2)
+        model.apply(poll(52, item: 999999))
+        XCTAssertEqual(model.state.scores["ARAM_Eureka"], initial)
+        XCTAssertTrue(model.state.confirmed.isEmpty)
+        let session = model.pickSession
+        let menu = StatusMenu(model: model, openWindow: {})
+        let root = NSMenu()
+        menu.menuNeedsUpdate(root)
+        let choices = try XCTUnwrap(root.item(withTitle: "Confirmed picks (0)")?.submenu)
+        XCTAssertNotNil(choices.item(withTitle: "Eureka"))
+        let catalog = try XCTUnwrap(choices.item(withTitle: "All augments")?.submenu)
+        let index = catalog.indexOfItem(withTitle: "Witchful Thinking")
+        guard index >= 0 else { return XCTFail("missing confirmation item") }
+        catalog.performActionForItem(at: index)
+        XCTAssertEqual(model.state.scores["ARAM_Eureka"]?.context, 2)
+        catalog.performActionForItem(at: index)
+        XCTAssertEqual(model.state.scores["ARAM_Eureka"], initial)
+        model.togglePick("ARAM_WitchfulThinking", session: session)
+        model.apply(tracker.apiResult(LiveFetch(state: .noGame, outcome: .malformed), now: 0.1))
+        model.apply(poll(50))
+        XCTAssertEqual(model.state.confirmed, ["ARAM_WitchfulThinking"])
+        let scores = model.state.scores
+        try await Task.sleep(for: .milliseconds(450))
+        let calls = await provider.calls
+        XCTAssertEqual(calls, 1, "one match-start request and none for offers, inventory or pick edits")
+        XCTAssertEqual(model.state.scores, scores)
+        _ = poll(1)
+        model.apply(tracker.tick(now: 0))
+        model.togglePick("ARAM_WitchfulThinking", session: session)
+        XCTAssertTrue(model.state.confirmed.isEmpty)
+        XCTAssertTrue(model.state.scores.isEmpty)
+        XCTAssertTrue(model.state.recent.isEmpty)
+    }
+}
+
+extension StateTests {
+    @MainActor
+    func testLocalSpellTransitionThroughTrackerAndScoring() throws {
+        enum Fixture: CaseIterable {
+            case positive, wrongRow, duplicateSpell, sameIcon, ambiguousPlayer, staleClock, reroll, occlusion
+            case changedPlayer, reconnect, rewind, override, alreadyOwned, mismatchedName
+        }
+        for fixture in Fixture.allCases {
+            let model = AppModel(store: store, log: DiagnosticsLog(), icons: IconCache(store: nil), offscreen: true)
+            var tracker = SessionTracker(pickLevels: store.pickLevels)
+            func poll(_ time: Double, _ changed: Bool) throws {
+                let data = FakeGame.payload(champion: "Ahri", level: 7, mode: "KIWI", gameTime: time,
+                                            bladeWaltz: changed || fixture == .alreadyOwned)
+                var root = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+                var local = try XCTUnwrap((root["allPlayers"] as? [[String: Any]])?.first)
+                var spells = try XCTUnwrap(local["summonerSpells"] as? [String: [String: String]])
+                var extras = [[String: Any]]()
+                if changed {
+                    switch fixture {
+                    case .wrongRow:
+                        var other = local
+                        other["riotId"] = "Other#22"
+                        other["summonerName"] = "Other#22"
+                        extras.append(other)
+                        spells.removeAll()
+                    case .duplicateSpell: spells["summonerSpellOne"] = spells["summonerSpellTwo"]
+                    case .sameIcon:
+                        spells["summonerSpellTwo"] = ["displayName": "Heal", "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerHeal_DisplayName"]
+                        for key in spells.keys { spells[key]?["icon"] = "identical" }
+                    case .ambiguousPlayer: extras.append(local)
+                    case .changedPlayer:
+                        local["riotId"] = "Different#1"
+                        root["activePlayer"] = ["level": 7, "riotId": "Different#1"]
+                    case .mismatchedName: spells["summonerSpellTwo"]?["displayName"] = "Blade Waltz II"
+                    default: break
+                    }
+                }
+                local["summonerSpells"] = spells
+                root["allPlayers"] = [local] + extras
+                let parsed = LiveClient.parse(try JSONSerialization.data(withJSONObject: root))
+                _ = tracker.apiResult(LiveFetch(state: parsed, outcome: .ok), now: 0)
+                model.apply(tracker.tick(now: 0))
+            }
+            func read(_ first: String?) throws {
+                let generation = try XCTUnwrap(tracker.manualRead(now: 0).capture)
+                var cards = threeCards
+                if let first { cards[0] = card(first, at: 0.285) }
+                let reading = PickerReading(slots: cards.map(SlotReading.matched), exactTriple: true, headingVisible: true)
+                model.apply(tracker.reading(first == nil ? nil : reading, generation: generation, now: 0))
+            }
+            try poll(50, false)
+            try read(PickDetection.id)
+            if fixture == .reroll { try read("ARAM_Recursion"); try read("ARAM_Recursion") }
+            if fixture == .override {
+                model.togglePick(PickDetection.id, session: model.pickSession)
+                model.togglePick(PickDetection.id, session: model.pickSession)
+            }
+            try read(nil)
+            if fixture == .occlusion { try read(PickDetection.id) }
+            try read(nil)
+            XCTAssertTrue(model.state.confirmed.isEmpty)
+            try poll(fixture == .rewind ? 1 : 52, true)
+            model.apply(tracker.tick(now: 0))
+            XCTAssertTrue(model.state.confirmed.isEmpty)
+            if fixture == .reconnect {
+                model.apply(tracker.apiResult(LiveFetch(state: .noGame, outcome: .timeout), now: 11))
+            }
+            try poll(fixture == .staleClock ? 52 : 54, true)
+            let detected = fixture == .positive
+            XCTAssertEqual(model.state.confirmed.contains(PickDetection.id), detected, "\(fixture)")
+            try read("ARAM_HeavyHitter")
+            try read("ARAM_HeavyHitter")
+            if fixture == .ambiguousPlayer {
+                XCTAssertTrue(model.state.scores.isEmpty)
+            } else {
+                XCTAssertEqual(model.state.scores["ARAM_HeavyHitter"]?.context, detected ? 2 : 0, "\(fixture)")
+            }
+            if detected {
+                model.apply(tracker.apiResult(LiveFetch(state: .noGame, outcome: .timeout), now: 0.1))
+                try poll(56, true)
+                XCTAssertTrue(model.state.confirmed.contains(PickDetection.id))
+                model.togglePick(PickDetection.id, session: model.pickSession)
+                try poll(58, true)
+                XCTAssertTrue(model.state.confirmed.isEmpty)
+                XCTAssertEqual(model.state.scores["ARAM_HeavyHitter"]?.context, 0)
+            }
+        }
     }
 }

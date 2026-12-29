@@ -7,6 +7,7 @@ struct LaunchOptions: Equatable {
     var screenshot: Screenshots.Request?
     var selfTest = false
     var rehearse = false
+    var rehearseClicks = false
     var reportPath: String?
     var seed: UInt64?
     var assumeNoPermission = false
@@ -19,6 +20,7 @@ struct LaunchOptions: Equatable {
            Mayhem --self-test [--json]
            Mayhem --diagnostics [--json]
            Mayhem --read-image <picture.png>
+           Mayhem --rehearse-clicks
            Mayhem --rehearse [--report <path.json>] [--seed <number>]
            Mayhem --demo-screenshot <path.png>
            Mayhem --screenshot <view> <path.png> [--size <width>x<height>] [--appearance light|dark] [--no-art]
@@ -42,6 +44,7 @@ struct LaunchOptions: Equatable {
                 options.demo = true
             case "--self-test":
                 options.selfTest = true
+            case "--rehearse-clicks": options.rehearseClicks = true
             case "--rehearse":
                 options.rehearse = true
             case "--diagnostics":
@@ -90,7 +93,7 @@ struct LaunchOptions: Equatable {
 
     /// Modes that print a result and exit, and so show no menu or window.
     var isHeadless: Bool {
-        selfTest || rehearse || diagnostics || readImagePath != nil || screenshotPath != nil || screenshot != nil
+        selfTest || rehearse || rehearseClicks || diagnostics || readImagePath != nil || screenshotPath != nil || screenshot != nil
     }
 }
 
@@ -139,6 +142,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             fail("Mayhem could not load its notes.")
         }
         AppDiagnostics.recordVersions(in: log, contentPatch: store.patch)
+
+        if options.rehearseClicks {
+            Task {
+                do {
+                    try await FastClickTrial.run(store: store)
+                    exit(0)
+                } catch {
+                    fail("Click rehearsal needs Screen Recording access and a visible synthetic stage.")
+                }
+            }
+            return
+        }
 
         if options.rehearse {
             rehearse(store: store, log: log)

@@ -43,6 +43,7 @@ final class OverlayController {
     /// `offscreen` lays the panel out without showing it; the screenshot flag and self-test use that.
     init(model: AppModel, offscreen: Bool = false) {
         self.offscreen = offscreen
+        model.clickThroughPanel = panel
         icons = model.icons
         let store = model.store
         subscription = model.$state

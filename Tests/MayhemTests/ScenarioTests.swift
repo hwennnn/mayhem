@@ -121,6 +121,14 @@ final class ScenarioTests: XCTestCase {
         let games = scenario.lines.compactMap { line -> String? in
             if case .api(.game(let champion, _, _)) = line.step { return champion } else { return nil }
         }
+        // The optional high-resolution stage may be skipped on a laptop.
+        var skipping = false
+        var checksFit = false
+        for line in scenario.lines {
+            if case .size(_, let optional) = line.step { skipping = optional }
+            if case .checkFit = line.step { checksFit = !skipping }
+        }
+        XCTAssertTrue(checksFit)
         XCTAssertEqual(games.count, 2)
         XCTAssertNotEqual(games[0], games[1])
     }

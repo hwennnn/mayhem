@@ -14,19 +14,11 @@ struct OverlayMetrics: Equatable {
     /// A badge sits just above its card: its bottom edge is at this share of the window's height.
     /// Three cards: the picker's heading starts at 15%. Four cards (measured in a real game): the cards start at 17.8%.
     var badgeBottomFraction: CGFloat = 0.145
-    /// A badge is this share of the distance between two cards wide, which is about one card.
-    var badgeWidthShare: CGFloat = 0.86
-    var badgeMaxWidth: CGFloat = 300
-    var badgePadding: CGFloat = 8
-    /// The square that holds the letter.
-    var gradeSize: CGFloat = 40
-    /// The diamond on the best card's badge, and the width of every frame line.
-    var diamondSize: CGFloat = 8
+    /// Keep the same footprint for a single digit, two digits and uncertain scores.
+    var badgeMaxWidth: CGFloat = 76
+    var scoreSize: CGFloat = 42
+    /// The width of the frame line.
     var edgeWidth: CGFloat = 1
-    var gradeGap: CGFloat = 8
-    var lineGap: CGFloat = 2
-    var noteMaxLines = 3
-
     /// The build column starts below this share of the height, clear of the badges.
     var buildTopFraction: CGFloat = 0.18
     var buildWidthFraction: CGFloat = 0.14
@@ -42,11 +34,11 @@ struct OverlayMetrics: Equatable {
     /// Dark enough to read light text over a white backdrop as well as a dark one.
     var backingOpacity: Double = 0.94
 
-    // One type scale: three sizes, two weights (regular and semibold). The letter is the one exception.
+    // One type scale: three sizes, two weights (regular and semibold). The score is the one exception.
     var leadSize: CGFloat = 13
     var bodySize: CGFloat = 11
     var captionSize: CGFloat = 10
-    var gradeLetterSize: CGFloat = 34
+    var scoreFontSize: CGFloat = 28
     var primaryOpacity: Double = 1
     var secondaryOpacity: Double = 0.82
     var mutedOpacity: Double = 0.58
@@ -112,12 +104,8 @@ struct OverlayMetrics: Equatable {
         guard factor != 1 else { return self }
         var next = self
         next.badgeMaxWidth = (badgeMaxWidth * factor).rounded()
-        next.badgePadding = (badgePadding * factor).rounded()
-        next.gradeSize = (gradeSize * factor).rounded()
-        next.gradeGap = (gradeGap * factor).rounded()
-        next.diamondSize = (diamondSize * factor).rounded()
+        next.scoreSize = (scoreSize * factor).rounded()
         next.edgeWidth = max(1, (edgeWidth * factor).rounded(.down))
-        next.lineGap = (lineGap * factor).rounded()
         next.buildMaxWidth = (buildMaxWidth * factor).rounded()
         next.buildPadding = (buildPadding * factor).rounded()
         next.portraitSize = (portraitSize * factor).rounded()
@@ -129,7 +117,7 @@ struct OverlayMetrics: Equatable {
         next.leadSize = leadSize * factor
         next.bodySize = bodySize * factor
         next.captionSize = captionSize * factor
-        next.gradeLetterSize = gradeLetterSize * factor
+        next.scoreFontSize = scoreFontSize * factor
         return next
     }
 }
@@ -150,15 +138,9 @@ struct BadgeLayout: Equatable {
                 spacing = min(spacing, centres[index] - centres[index - 1])
             }
         }
-        return min((spacing * metrics.badgeWidthShare * window.width).rounded(.down), metrics.badgeMaxWidth)
+        return min((spacing * 0.86 * window.width).rounded(.down), metrics.badgeMaxWidth)
     }
 
-    /// Width a badge leaves for its text, beside the letter.
-    static func textWidth(badgeWidth: CGFloat, metrics: OverlayMetrics = .standard) -> CGFloat {
-        badgeWidth - 2 * metrics.badgePadding - metrics.gradeSize - metrics.gradeGap
-    }
-
-    /// `height` is what the tallest badge needs; every badge takes it, so the row is level.
     static func make(window: CGSize, height: CGFloat, metrics: OverlayMetrics = .standard) -> BadgeLayout {
         let width: CGFloat = width(window: window, metrics: metrics)
         let bottom: CGFloat = (window.height * metrics.badgeBottomFraction).rounded(.down)
@@ -169,30 +151,6 @@ struct BadgeLayout: Equatable {
             frames.append(CGRect(x: min(max(0, left), max(0, window.width - width)), y: bottom - tall, width: width, height: tall))
         }
         return BadgeLayout(frames: frames)
-    }
-}
-
-/// How tall one badge is. Measured with Core Text, so it can be tested without a screen.
-struct BadgePlan: Equatable {
-    let noteLines: Int
-    let height: CGFloat
-    /// True when the note is longer than the lines a badge allows; it then ends in an ellipsis.
-    let truncated: Bool
-
-    static func make(_ card: OverlayContent.Card?, textWidth: CGFloat, metrics: OverlayMetrics = .standard) -> BadgePlan {
-        var text: CGFloat = NotePlan.lineHeight(metrics.leadSize)
-        var noteLines = 0
-        var truncated = false
-        if let note = card?.fit {
-            let needed: Int = NotePlan.lines(
-                NotePlan.fitText(label: card?.fitLabel, note: note, size: metrics.captionSize, metrics: metrics),
-                width: textWidth - NotePlan.safety
-            )
-            noteLines = min(needed, metrics.noteMaxLines)
-            truncated = needed > metrics.noteMaxLines
-            text += metrics.lineGap + CGFloat(noteLines) * NotePlan.lineHeight(metrics.captionSize)
-        }
-        return BadgePlan(noteLines: noteLines, height: 2 * metrics.badgePadding + max(metrics.gradeSize, text), truncated: truncated)
     }
 }
 
@@ -251,7 +209,7 @@ struct BuildColumnLayout: Equatable {
     }
 }
 
-/// Text measuring shared by the badges and the build column.
+/// Text measurement for builds and champion select.
 enum NotePlan {
     /// Narrower than the real column by this much, so a small difference in line breaking cannot cut a word.
     static let safety: CGFloat = 4
@@ -267,15 +225,6 @@ enum NotePlan {
         return (CTFrameGetLines(frame) as? [CTLine])?.count ?? 0
     }
 
-    static func fitText(label: String?, note: String, size: CGFloat, metrics: OverlayMetrics) -> NSAttributedString {
-        let text = NSMutableAttributedString()
-        if let label {
-            let font = NSFont.systemFont(ofSize: metrics.captionSize, weight: .semibold)
-            text.append(NSAttributedString(string: label + "  ", attributes: [.font: font]))
-        }
-        text.append(NSAttributedString(string: note, attributes: [.font: NSFont.systemFont(ofSize: size)]))
-        return text
-    }
 }
 
 /// Cards are placed by slot (left, middle, right), not by the text boxes the reader reports,
@@ -329,16 +278,12 @@ struct OverlayContent: Equatable {
     struct Card: Equatable {
         let augmentID: String
         let title: String
-        let effect: String?
-        /// "Synergy", "Tradeoff" or "Conflict": a plain label, drawn the same for every kind.
-        let fitLabel: String?
-        let fit: String?
-        /// How the augment has done on this champion. Nil when there is no data for the pair.
-        var grade: AugmentGrade?
-        /// The grade in words: "Strong on Jarvan IV".
-        var verdict: String?
-        /// The highest placed card of this offer.
-        var best = false
+        var score: FitScore?
+
+        var spokenScore: String {
+            guard let score else { return "\(title), Fit unavailable" }
+            return "\(title), Fit \(score.value)" + (score.limited ? ", limited evidence" : "")
+        }
     }
 
     struct Champion: Equatable {
@@ -381,30 +326,13 @@ struct OverlayContent: Equatable {
         var metrics = metrics
         metrics.slotCentres = WexiSlots.Layout.of(count: offer.slotCount).centres
         let champion = champion(named: store.championName(of: state.snapshot), store: store)
-        var slots = SlotLayout.assign(offer.cards, metrics: metrics).map { read -> Card? in
+        let slots = SlotLayout.assign(offer.cards, metrics: metrics).map { read -> Card? in
             guard let read, let note = notes.cards.first(where: { $0.augmentID == read.augmentID }) else { return nil }
             var shown = card(note)
-            // The champion's own letter; failing that, the augment's letter across every champion, said as such.
-            if let own = state.grades[read.augmentID] {
-                shown.grade = own.grade
-                shown.verdict = verdict(own.grade, champion: champion?.name)
-            } else if let overall = state.overallGrades[read.augmentID] {
-                shown.grade = overall.grade
-                shown.verdict = verdict(overall.grade, champion: nil) + " overall"
-            }
+            shown.score = state.scores[read.augmentID]
             return shown
         }
         guard slots.contains(where: { $0 != nil }) else { return nil }
-        // Positions break ties only within one population. An unread or unrated card
-        // can outrank every visible letter, and a pending champion response can reverse them.
-        let ratings = slots.map { card in
-            card.flatMap { state.grades[$0.augmentID] ?? state.overallGrades[$0.augmentID] }
-        }
-        if !state.gradesPending, champion?.id != nil, let winner = best(of: ratings) {
-            let tied = slots.compactMap { $0 }.filter { $0.grade == ratings[winner]?.grade }
-            let own = tied.filter { state.grades[$0.augmentID] != nil }
-            if own.isEmpty || own.count == tied.count { slots[winner]?.best = true }
-        }
         return OverlayContent(
             frame: frame,
             windowLayer: state.windowLayer,
@@ -417,11 +345,7 @@ struct OverlayContent: Equatable {
     }
 
     static func card(_ note: CardNote) -> Card {
-        let fit = note.effect == nil ? nil : note.fit.first
-        return Card(
-            augmentID: note.augmentID, title: note.title, effect: note.effect,
-            fitLabel: fit == nil ? nil : note.kind.map(label), fit: fit
-        )
+        Card(augmentID: note.augmentID, title: note.title)
     }
 
     /// The overlay while the item shop is open: what to buy next, beside the shop, and nothing else.
@@ -445,37 +369,6 @@ struct OverlayContent: Equatable {
     static func builds(notes: OfferNotes, state: AppState) -> [BuildPath] {
         let next = ItemPath.next(state.itemPaths, owned: state.snapshot?.items ?? [], limit: NoteEngine.maxBuilds)
         return next.isEmpty ? Array(notes.builds.prefix(NoteEngine.maxBuilds)) : next
-    }
-
-    /// The slot that stands highest among this champion's augments. Only a complete offer supports a winner.
-    static func best(of ratings: [AugmentRating?]) -> Int? {
-        let rated: [(slot: Int, rating: AugmentRating)] = ratings.enumerated().compactMap { slot, rating in rating.map { (slot, $0) } }
-        guard rated.count >= 2, rated.count == ratings.count else { return nil }
-        // The letter decides; the position only separates two cards with the same letter.
-        return rated.min { a, b in
-            if a.rating.grade != b.rating.grade { return a.rating.grade > b.rating.grade }
-            return a.rating.order != b.rating.order ? a.rating.order < b.rating.order : a.slot < b.slot
-        }?.slot
-    }
-
-    static func verdict(_ grade: AugmentGrade, champion: String?) -> String {
-        let word: String
-        switch grade {
-        case .s: word = "Great"
-        case .a: word = "Strong"
-        case .b: word = "Fine"
-        case .c: word = "Weak"
-        case .d: word = "Poor"
-        }
-        return champion.map { "\(word) on \($0)" } ?? word
-    }
-
-    static func label(_ kind: NoteKind) -> String {
-        switch kind {
-        case .synergy: return "Synergy"
-        case .tradeoff: return "Tradeoff"
-        case .conflict: return "Conflict"
-        }
     }
 
     static func champion(named name: String?, store: ContentStore) -> Champion? {

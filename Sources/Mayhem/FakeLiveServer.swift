@@ -7,19 +7,29 @@ struct FakeGame: Equatable {
     var level: Int
     var mode: String
     /// Game clock at `startedAt` (uptime seconds); it runs on from there.
+    var hasDeathcap = false
+    var bladeWaltz = false
     var baseTime: Double = 0
     var startedAt: TimeInterval = 0
 
     static let player = "Rehearsal#0000"
 
     /// The `allgamedata` fields the production parser reads, shaped like the game's own answer.
-    static func payload(champion: String, level: Int, mode: String, gameTime: Double) -> Data {
+    static func payload(champion: String, level: Int, mode: String, gameTime: Double, hasDeathcap: Bool = false,
+                        bladeWaltz: Bool = false) -> Data {
+        let spells = [
+            "summonerSpellOne": ["displayName": "Flash", "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"],
+            "summonerSpellTwo": bladeWaltz
+                ? ["displayName": "Blade Waltz", "rawDisplayName": "GeneratedTip_SummonerSpell_ARAM_BladeWaltz_DisplayName"]
+                : ["displayName": "Heal", "rawDisplayName": "GeneratedTip_SummonerSpell_SummonerHeal_DisplayName"],
+        ]
         let root: [String: Any] = [
             "activePlayer": ["level": level, "riotId": player, "summonerName": player],
             "allPlayers": [[
                 "riotId": player, "summonerName": player, "championName": champion,
+                "summonerSpells": spells,
                 "rawChampionName": "game_character_displayname_\(champion.filter(\.isLetter))",
-                "level": level, "items": [[String: Any]](),
+                "level": level, "items": hasDeathcap ? [["itemID": 3089, "displayName": "Rabadon's Deathcap"]] : [[String: Any]](),
             ]],
             "gameData": ["gameMode": mode, "gameTime": gameTime, "mapNumber": 12],
         ]
@@ -27,7 +37,7 @@ struct FakeGame: Equatable {
     }
 
     func payload(now: TimeInterval) -> Data {
-        Self.payload(champion: champion, level: level, mode: mode, gameTime: baseTime + max(0, now - startedAt))
+        Self.payload(champion: champion, level: level, mode: mode, gameTime: baseTime + max(0, now - startedAt), hasDeathcap: hasDeathcap, bladeWaltz: bladeWaltz)
     }
 }
 

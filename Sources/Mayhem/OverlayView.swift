@@ -1,7 +1,7 @@
 import MayhemCore
 import SwiftUI
 
-/// The in-game overlay: a badge above each card with its letter, and a narrow build column on the left.
+/// The in-game overlay: a badge above each card with its Fit score, and a narrow build column on the left.
 struct OverlayView: View {
     let content: OverlayContent
     @ObservedObject var icons: IconCache
@@ -12,20 +12,18 @@ struct OverlayView: View {
         GeometryReader { proxy in
             let sized = fixedMetrics ?? OverlayMetrics.fitted(to: proxy.size)
             let metrics = content.slots.isEmpty ? sized : (content.centres.map { sized.columns(at: $0) } ?? sized.columns(content.slots.count))
-            let textWidth = BadgeLayout.textWidth(badgeWidth: BadgeLayout.width(window: proxy.size, metrics: metrics), metrics: metrics)
-            let plans = content.slots.map { BadgePlan.make($0, textWidth: textWidth, metrics: metrics) }
-            let badges = BadgeLayout.make(window: proxy.size, height: plans.map(\.height).max() ?? 0, metrics: metrics)
+            let badges = BadgeLayout.make(window: proxy.size, height: metrics.scoreSize, metrics: metrics)
             let builds = content.shop ? BuildColumnLayout.beside(shop: proxy.size, metrics: metrics) : BuildColumnLayout.make(window: proxy.size, metrics: metrics)
             ZStack(alignment: .topLeading) {
                 ForEach(Array(content.slots.enumerated()), id: \.offset) { index, card in
                     let frame = badges.frames[index]
-                    Badge(card: card, plan: plans[index], metrics: metrics)
+                    Badge(card: card, metrics: metrics)
                         .frame(width: frame.width, height: frame.height)
                         .offset(x: frame.minX, y: frame.minY)
                 }
 
                 if let champion = content.champion {
-                    BuildColumn(champion: champion, builds: content.builds, credit: content.slots.contains { $0?.grade != nil }, icons: icons, metrics: metrics)
+                    BuildColumn(champion: champion, builds: content.builds, credit: !content.simulation, icons: icons, metrics: metrics)
                         .frame(width: builds.frame.width)
                         .frame(height: builds.frame.height, alignment: content.shop ? .topLeading : .leading)
                         .offset(x: builds.frame.minX, y: builds.frame.minY)
@@ -45,132 +43,44 @@ enum Palette {
     static let slate = Color(red: 0.52, green: 0.58, blue: 0.61)
     static let ember = Color(red: 0.80, green: 0.36, blue: 0.27)
     static let brightGold = Color(red: 0.98, green: 0.84, blue: 0.47)
-    /// The game's own keyword colours.
-    static let heal = Color(red: 0.36, green: 0.80, blue: 0.52)
 }
 
 /// The panel everything on the overlay is drawn on: the card's face with a thin steel edge.
-/// `tab` squares the bottom corners, so a badge reads as a tab on the card below it.
 struct Plate: View {
     let metrics: OverlayMetrics
     var edge: Color = Palette.steel.opacity(0.45)
-    var tab = false
 
     var body: some View {
-        let shape = UnevenRoundedRectangle(
-            topLeadingRadius: metrics.cornerRadius, bottomLeadingRadius: tab ? 0 : metrics.cornerRadius,
-            bottomTrailingRadius: tab ? 0 : metrics.cornerRadius, topTrailingRadius: metrics.cornerRadius
-        )
+        let shape = RoundedRectangle(cornerRadius: metrics.cornerRadius)
         shape.fill(Palette.face.opacity(metrics.backingOpacity))
             .overlay(shape.strokeBorder(edge, lineWidth: metrics.edgeWidth))
     }
 }
 
-/// One ramp for every grade and tier: the brighter, the better. Gold at the top, ember at the bottom.
-enum GradeColor {
-    static let best = Palette.gold
-
-    static func fill(_ grade: AugmentGrade?) -> Color {
-        switch grade {
-        case .s: return Palette.brightGold
-        case .a: return Palette.cream
-        case .b: return Palette.steel
-        case .c: return Palette.slate
-        case .d: return Palette.ember
-        case nil: return Palette.slate.opacity(0.6)
-        }
-    }
-
-    /// The word that opens a note takes the game's keyword colour for its kind.
-    static func kind(_ label: String?) -> Color {
-        switch label {
-        case "Synergy": return Palette.heal
-        case "Conflict": return Palette.ember
-        default: return Palette.gold
-        }
-    }
-}
-
-/// The small gold diamond the client uses on its rules. It marks the best card's badge.
-private struct Diamond: View {
-    let size: CGFloat
-
-    var body: some View {
-        Rectangle()
-            .fill(Palette.brightGold)
-            .overlay(Rectangle().strokeBorder(Palette.face, lineWidth: 1))
-            .frame(width: size, height: size)
-            .rotationEffect(.degrees(45))
-    }
-}
-
-/// One card's badge: a tab on the card with its letter, the grade in words, and one line on how the card relates to the champion.
+/// Keep the digit on the card centre even when a limited-evidence cue is present.
 private struct Badge: View {
     let card: OverlayContent.Card?
-    let plan: BadgePlan
     let metrics: OverlayMetrics
 
-    private var best: Bool { card?.best == true }
-
     var body: some View {
-        HStack(alignment: .center, spacing: metrics.gradeGap) {
-            Text(card?.grade?.rawValue ?? "\u{2013}")
-                .font(.system(size: metrics.gradeLetterSize, weight: .bold, design: .serif))
-                .foregroundStyle(GradeColor.fill(card?.grade))
-                .frame(width: metrics.gradeSize, height: metrics.gradeSize)
-            VStack(alignment: .leading, spacing: metrics.lineGap) {
-                headline
-                if let card, let fit = card.fit, plan.noteLines > 0 {
-                    note(label: card.fitLabel, note: fit)
-                        .lineLimit(plan.noteLines)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .multilineTextAlignment(.leading)
-            .truncationMode(.tail)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(metrics.badgePadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Plate(metrics: metrics, edge: best ? Palette.gold : Palette.steel.opacity(0.45), tab: true))
-        .overlay(alignment: .top) {
-            if best {
-                Diamond(size: metrics.diamondSize).offset(y: -metrics.diamondSize / 2)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder private var headline: some View {
-        let words = Text(card == nil ? "Not read" : (card?.verdict ?? "No data yet"))
-            .font(.system(size: metrics.leadSize, weight: .semibold, design: .serif))
-            .foregroundStyle(card?.verdict == nil ? Palette.slate : Palette.cream)
+        let score = card?.score
+        let limited = score?.limited == true
+        Text(score.map { String($0.value) } ?? "—")
+            .font(.system(size: metrics.scoreFontSize, weight: .semibold).monospacedDigit())
+            .foregroundStyle(score == nil || limited ? Palette.steel : Palette.cream)
             .lineLimit(1)
-        // The verdict is never squeezed: in a narrow badge the gold edge and the diamond alone mark the best card.
-        ViewThatFits(in: .horizontal) {
-            if best {
-                HStack(alignment: .firstTextBaseline, spacing: metrics.gradeGap) {
-                    words.fixedSize()
-                    Spacer(minLength: 0)
-                    Text("Best of these")
-                        .font(.system(size: metrics.captionSize, weight: .medium, design: .serif).italic())
-                        .foregroundStyle(Palette.brightGold)
-                        .fixedSize()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .trailing) {
+                if limited {
+                    Text("?")
+                        .font(.system(size: metrics.scoreFontSize * 0.58, weight: .semibold))
+                        .foregroundStyle(Palette.steel)
+                        .padding(.trailing, metrics.scoreSize * 0.18)
                 }
             }
-            words.minimumScaleFactor(0.7)
-        }
-        .frame(height: NotePlan.lineHeight(metrics.leadSize), alignment: .leading)
-    }
-
-    private func note(label: String?, note: String) -> Text {
-        let body = Text(note)
-            .font(.system(size: metrics.captionSize))
-            .foregroundColor(Palette.cream.opacity(metrics.secondaryOpacity))
-        guard let label else { return body }
-        return Text(label + "  ")
-            .font(.system(size: metrics.captionSize, weight: .semibold))
-            .foregroundColor(GradeColor.kind(label)) + body
+            .background(Plate(metrics: metrics))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(card?.spokenScore ?? "Card unread")
     }
 }
 
@@ -234,7 +144,7 @@ private struct BuildColumn: View {
                     .foregroundStyle(Palette.slate)
             }
             if credit {
-                Text(AugmentTiers.attribution)
+                Link(AugmentTiers.attribution, destination: ChampionTiers.siteURL)
                     .font(.system(size: metrics.captionSize))
                     .foregroundStyle(Palette.slate)
             }
