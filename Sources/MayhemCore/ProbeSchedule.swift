@@ -49,7 +49,7 @@ public struct ProbeSchedule: Equatable, Sendable {
         return Self.slowDelay
     }
 
-    private func startsFastWindow(from previous: Int?, to level: Int) -> Bool {
+    func startsFastWindow(from previous: Int?, to level: Int) -> Bool {
         guard let previous else { return true }
         return level > previous && pickLevels.contains { $0 > previous && $0 <= level }
     }

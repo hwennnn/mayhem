@@ -16,6 +16,7 @@ public enum MockPicker {
         case pickerWithoutHeading(names: [String])
         case shop(items: [String])
         case combat
+        case afterPick
         case scoreboard(sentenceAugment: String, stacked: [String])
     }
 
@@ -30,7 +31,7 @@ public enum MockPicker {
         _ scene: Scene, size: CGSize, scale: CGFloat = 1, offset: CGSize = .zero, backdrop: MockBackdrop = .stress
     ) -> CGImage {
         MockCanvas.draw(size: size, scale: scale, backdrop: backdrop) { canvas in
-            canvas.draw(scene, offset: offset)
+            canvas.draw(scene, offset: offset, backdrop: backdrop)
         }
     }
 }
@@ -60,10 +61,10 @@ struct MockCanvas {
         return context.makeImage()!
     }
 
-    func draw(_ scene: MockPicker.Scene, offset: CGSize) {
+    func draw(_ scene: MockPicker.Scene, offset: CGSize, backdrop: MockBackdrop) {
         switch scene {
         case let .picker(names):
-            cards(names, offset: offset)
+            cards(names, offset: offset, compact: backdrop == .calm && names.count == 4)
         case let .pickerUnreadable(names, unreadable):
             cards(names, covered: unreadable, offset: offset)
         case let .pickerGarbled(names, garbled):
@@ -74,6 +75,8 @@ struct MockCanvas {
             shop(items)
         case .combat:
             combat()
+        case .afterPick:
+            combat(ambiguousText: false)
         case let .scoreboard(sentenceAugment, stacked):
             scoreboard(sentenceAugment: sentenceAugment, stacked: stacked)
         }
@@ -152,13 +155,15 @@ struct MockCanvas {
         CTFrameDraw(CTFramesetterCreateFrame(framesetter, CFRange(location: 0, length: 0), path, nil), context)
     }
 
-    func cards(_ names: [String], covered: Int? = nil, heading: Bool = true, offset: CGSize) {
-        let cardWidth: CGFloat = 0.2
+    func cards(_ names: [String], covered: Int? = nil, heading: Bool = true, offset: CGSize, compact: Bool = false) {
+        // Align the four-card demo with the measured game columns. Keep the off-centre OCR stress fixture.
+        let cardWidth: CGFloat = compact ? 0.164 : 0.2
         let cardHeight: CGFloat = 0.56
         let top = 0.24 + offset.height
-        let spacing = WexiSlots.centres[1] - WexiSlots.centres[0]
+        let centres = WexiSlots.Layout.of(count: compact ? 4 : 3).centres
+        let spacing = centres[1] - centres[0]
         if heading {
-            text(WexiSlots.headings[0], x: 0.2 + offset.width, top: 0.15 + offset.height, width: 0.6, size: 0.034, bold: true, centred: true)
+            text(WexiSlots.headings[0], x: 0.2 + offset.width, top: (compact ? 0.185 : 0.15) + offset.height, width: 0.6, size: 0.034, bold: true, centred: true)
         }
 
         for (index, name) in names.enumerated() {
@@ -200,7 +205,7 @@ struct MockCanvas {
         }
     }
 
-    func combat() {
+    func combat(ambiguousText: Bool = true) {
         text("12:34", x: 0.93, top: 0.01, width: 0.06, size: 0.02)
         text("3 / 1 / 5", x: 0.84, top: 0.01, width: 0.08, size: 0.02)
         text("FPS 144", x: 0.01, top: 0.01, width: 0.1, size: 0.016, gray: 0.7)
@@ -213,9 +218,11 @@ struct MockCanvas {
         text("1250 / 2100", x: 0.44, top: 0.94, width: 0.14, size: 0.018, centred: true)
         text("640 / 980", x: 0.44, top: 0.962, width: 0.14, size: 0.016, gray: 0.7, centred: true)
         text("7", x: 0.325, top: 0.95, width: 0.02, size: 0.018)
-        text("Power", x: 0.2, top: 0.3, width: 0.1, size: 0.02)
-        text("Terror", x: 0.62, top: 0.52, width: 0.1, size: 0.02)
-        text("Double kill", x: 0.42, top: 0.2, width: 0.2, size: 0.03, bold: true, centred: true)
+        if ambiguousText {
+            text("Power", x: 0.2, top: 0.3, width: 0.1, size: 0.02)
+            text("Terror", x: 0.62, top: 0.52, width: 0.1, size: 0.02)
+            text("Double kill", x: 0.42, top: 0.2, width: 0.2, size: 0.03, bold: true, centred: true)
+        }
         for (index, damage) in ["128", "64", "311", "87"].enumerated() {
             text(damage, x: 0.4 + CGFloat(index) * 0.06, top: 0.4 + CGFloat(index % 2) * 0.05, width: 0.05, size: 0.022, bold: true)
         }

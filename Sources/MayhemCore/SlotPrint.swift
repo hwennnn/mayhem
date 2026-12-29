@@ -24,13 +24,17 @@ public struct SlotPrint: Equatable, Sendable {
         return CGRect(x: layout.centres[slot] - half, y: band.minY, width: 2 * half, height: band.height)
     }
 
-    public static func prints(of image: CGImage, count: Int = WexiSlots.count) -> [SlotPrint?] {
+    public static func prints(of image: CGImage, count: Int = WexiSlots.count, croppedBand: Bool = false) -> [SlotPrint?] {
         let layout = WexiSlots.Layout.of(count: count)
-        return (0..<layout.count).map { make(image, slot: $0, layout: layout) }
+        return (0..<layout.count).map { make(image, slot: $0, layout: layout, croppedBand: croppedBand) }
     }
 
-    static func make(_ image: CGImage, slot: Int, layout: WexiSlots.Layout = .three) -> SlotPrint? {
-        let region = region(slot: slot, layout: layout)
+    static func make(_ image: CGImage, slot: Int, layout: WexiSlots.Layout = .three, croppedBand: Bool = false) -> SlotPrint? {
+        var region = region(slot: slot, layout: layout)
+        if croppedBand {
+            region.origin.y = 0
+            region.size.height = 1
+        }
         let pixels = CGRect(
             x: (region.minX * CGFloat(image.width)).rounded(), y: (region.minY * CGFloat(image.height)).rounded(),
             width: (region.width * CGFloat(image.width)).rounded(), height: (region.height * CGFloat(image.height)).rounded()
@@ -47,6 +51,11 @@ public struct SlotPrint: Equatable, Sendable {
             return true
         }
         return drawn ? SlotPrint(cells: cells) : nil
+    }
+
+    /// Uniform covers and black frames are not evidence of a return to gameplay.
+    public var hasContrast: Bool {
+        Int(cells.max() ?? 0) - Int(cells.min() ?? 0) >= Self.cellDelta
     }
 
     /// True when enough cells moved that the title area cannot be showing the same thing.
