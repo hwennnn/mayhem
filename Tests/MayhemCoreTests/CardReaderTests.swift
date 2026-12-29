@@ -454,3 +454,17 @@ func XCTAssertEqual(_ a: [CGFloat], _ b: [CGFloat], accuracy: CGFloat, file: Sta
         XCTAssertEqual(x, y, accuracy: accuracy, file: file, line: line)
     }
 }
+
+extension CardReaderTests {
+    func testFourCardsAndSingleRerollAt1080p() async throws {
+        var titles = ["Eureka", "Mystic Punch", "Jeweled Gauntlet", "Recursion"]
+        for first in ["Eureka", "Goliath"] {
+            titles[0] = first
+            let image = MockPicker.render(names: titles, size: size)
+            XCTAssertEqual([image.width, image.height], [1920, 1080])
+            let read = await CardReader.read(image, matcher: matcher)
+            XCTAssertEqual(names(read), titles)
+            XCTAssertEqual(read?.cards.map(\.slot), [0, 1, 2, 3])
+        }
+    }
+}

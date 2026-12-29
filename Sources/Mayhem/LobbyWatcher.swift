@@ -126,11 +126,17 @@ struct LobbyShown: Equatable {
     let clientLayer: Int
 }
 
-/// Follows champion select on its own slow loop, apart from the in-game loop: it only ever runs while
-/// no game is answering and the League client is the frontmost app, and reads at most every 2 seconds.
+/// Follows champion select on its own loop, apart from the in-game loop: it only ever runs while
+/// no game is answering and the League client is the frontmost app.
 @MainActor
 final class LobbyWatcher: ObservableObject {
-    static let interval: TimeInterval = 2
+    // While waiting for the client to come forward, just check eligibility. No image is taken.
+    static func interval(for idle: Idle?) -> TimeInterval {
+        switch idle {
+        case nil, .clientNotFront, .noWindow: return 0.5
+        case .off, .gameRunning, .permissionMissing: return 2
+        }
+    }
     static let enabledKey = "showLobbyTiers"
 
     /// Why the watcher is not reading right now.
@@ -247,7 +253,7 @@ final class LobbyWatcher: ObservableObject {
             while !Task.isCancelled {
                 guard let self else { return }
                 await self.tick()
-                try? await Task.sleep(for: .seconds(Self.interval))
+                try? await Task.sleep(for: .seconds(Self.interval(for: self.idle)))
             }
         }
     }

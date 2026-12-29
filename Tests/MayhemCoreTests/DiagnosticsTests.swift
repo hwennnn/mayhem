@@ -53,6 +53,14 @@ final class DiagnosticsTests: XCTestCase {
         """)
     }
 
+    func testFourCardReadAndGradeCoverageUseCountsOnly() {
+        let log = log(Clock())
+        log.record(.ocr(durationMs: 72, lines: 5, slots: 4, lowest: .high))
+        log.record(.suggestion(elapsedMs: 140, champion: 2, overall: 1, missing: 1))
+        XCTAssertTrue(log.report().contains("slots=4"))
+        XCTAssertTrue(log.report().contains("suggestion captureToPanel=140ms champion=2 overall=1 missing=1"))
+    }
+
     func testKeepsOnlyTheLast400Events() {
         let clock = Clock()
         let log = log(clock)
