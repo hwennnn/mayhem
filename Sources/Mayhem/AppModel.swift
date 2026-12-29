@@ -26,6 +26,8 @@ struct Feed {
 
 /// Counters and test hooks. The rehearsal reads the counters and uses the hooks; nothing else does.
 struct LoopProbe {
+    /// Offscreen stage only. Replay readings made by Vision before the timed gesture.
+    var stageReading: ((MockPicker.Scene) -> DetailedReading?)?
     var captures = 0
     var applied = 0
     var discarded = 0
@@ -452,15 +454,21 @@ final class AppModel: ObservableObject {
                 ))
                 probe.onCaptured?(generation)
                 let trace = self.trace
-                let detailed = await CardReader.readDetailed(frame.image, matcher: matcher, trace: trace.map { trace in
-                    { seen in
-                        var fields = FieldTrace.fields(seen)
-                        fields["window"] = [Int(info.windowSize.width), Int(info.windowSize.height)]
-                        fields["pixels"] = [info.pixelWidth, info.pixelHeight]
-                        fields["generation"] = generation
-                        trace.write("read", fields)
-                    }
-                })
+                let detailed: DetailedReading
+                if feed.simulation, !info.real, let source = source as? StageSource,
+                   source.stage.offscreen, let reading = probe.stageReading?(source.stage.scene) {
+                    detailed = reading
+                } else {
+                    detailed = await CardReader.readDetailed(frame.image, matcher: matcher, trace: trace.map { trace in
+                        { seen in
+                            var fields = FieldTrace.fields(seen)
+                            fields["window"] = [Int(info.windowSize.width), Int(info.windowSize.height)]
+                            fields["pixels"] = [info.pixelWidth, info.pixelHeight]
+                            fields["generation"] = generation
+                            trace.write("read", fields)
+                        }
+                    })
+                }
                 let stats = detailed.stats
                 log.record(.ocr(
                     durationMs: stats.durationMs, lines: stats.lineCount, slots: stats.matchedSlots,

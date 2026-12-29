@@ -156,6 +156,28 @@ extension ClickInferenceTests {
             return LiveFetch(state: LiveClient.parse(game), outcome: .ok)
         }, source: source, simulation: true)
         let model = AppModel(store: store, log: DiagnosticsLog(), icons: IconCache(store: nil), feed: feed, offscreen: true)
+        // Vision on a virtual Mac can take longer than the entire click.
+        // Read every distinct stage image first, then replay its result while
+        // the real app loop enforces the same frame and gesture deadlines.
+        let matcher = NameMatcher(augments: store.augments)
+        var scenes: [MockPicker.Scene] = [.afterPick]
+        for name in ["Goliath", "Heavy Hitter", "Celestial Body"] {
+            scenes.append(.picker(names: ["Eureka", name, "Recursion"]))
+        }
+        var readings: [(MockPicker.Scene, DetailedReading)] = []
+        for scene in scenes {
+            stage.show(scene)
+            let detail = await CardReader.readDetailed(stage.render().image, matcher: matcher)
+            if scene == .afterPick {
+                XCTAssertTrue(detail.stats.cleanExit)
+            } else {
+                let reading = try XCTUnwrap(detail.reading)
+                let place = try XCTUnwrap(source.place())
+                XCTAssertNotNil(ClickInference.Row(reading, place: place))
+            }
+            readings.append((scene, detail))
+        }
+        model.probe.stageReading = { scene in readings.first { $0.0 == scene }?.1 }
         let status = StatusMenu(model: model, openWindow: {})
         func waitFor(_ test: () -> Bool) async -> Bool {
             let end = model.now + 3
